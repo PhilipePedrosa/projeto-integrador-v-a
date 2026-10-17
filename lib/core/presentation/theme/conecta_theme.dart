@@ -22,4 +22,8 @@ abstract final class ConectaTheme {
       scaffoldBackgroundColor: CupertinoColors.black,
     );
   }
+
+  static CupertinoThemeData forBrightness(Brightness brightness) {
+    return brightness == Brightness.dark ? dark() : light();
+  }
 }
