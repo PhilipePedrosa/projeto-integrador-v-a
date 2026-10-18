@@ -36,12 +36,17 @@ check_analysis() {
 
 run_app_tests() {
   step 'App tests'
-  flutter test --coverage --exclude-tags architecture
+  flutter test --coverage --exclude-tags 'architecture || complexity'
 }
 
 run_architecture_test() {
   step 'Architecture test'
   flutter test --tags architecture
+}
+
+run_complexity_check() {
+  step 'Cyclomatic complexity'
+  flutter test --tags complexity
 }
 
 start_database() {
@@ -84,6 +89,7 @@ main() {
   check_analysis
   run_app_tests
   run_architecture_test
+  run_complexity_check
   run_database_tests
   run_edge_function_tests
   step 'All checks passed'
