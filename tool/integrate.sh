@@ -36,7 +36,12 @@ check_analysis() {
 
 run_app_tests() {
   step 'App tests'
-  flutter test --coverage
+  flutter test --coverage --exclude-tags architecture
+}
+
+run_architecture_test() {
+  step 'Architecture test'
+  flutter test --tags architecture
 }
 
 start_database() {
@@ -78,6 +83,7 @@ main() {
   check_format
   check_analysis
   run_app_tests
+  run_architecture_test
   run_database_tests
   run_edge_function_tests
   step 'All checks passed'
