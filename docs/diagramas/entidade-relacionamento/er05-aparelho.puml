@@ -1,0 +1,32 @@
+@startuml
+!include ../estilo.iuml
+mainframe Modelo de dados: aparelho (Drift)
+
+entity preferences {
+  * key : text <<PK>>
+  --
+  * value : text
+}
+entity sync_states {
+  * table_name : text <<PK>>
+  --
+  * last_synced_at : datetime
+}
+entity cache_entries {
+  * table_name : text <<PK>> <<FK>>
+  * id : text <<PK>>
+  --
+  * data : text
+  * updated_at : datetime
+}
+entity pending_operations {
+  * id : integer <<PK>>
+  --
+  * table_name : text
+  * operation : text
+  * data : text
+  * attempts : integer
+  * created_at : datetime
+}
+sync_states ||--o{ cache_entries
+@enduml
