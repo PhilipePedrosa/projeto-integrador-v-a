@@ -1,6 +1,28 @@
+import 'dart:io';
+
 import 'package:conecta/core/data/local/local_database.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+typedef Column = ({String type, bool notNull, bool primaryKey});
+
+const er05 = 'docs/diagramas/entidade-relacionamento/er05-aparelho.puml';
+const sqliteTypes = {'text': 'TEXT'};
+
+Map<String, Column> diagramColumns(String entity) {
+  final diagram = File(er05).readAsStringSync();
+  final body = RegExp('entity $entity \\{([^}]*)\\}').firstMatch(diagram)!;
+  final column = RegExp(r'^\s*(\*?)\s*(\w+) : (\w+)(.*)$', multiLine: true);
+
+  return {
+    for (final match in column.allMatches(body.group(1)!))
+      match.group(2)!: (
+        type: sqliteTypes[match.group(3)]!,
+        notNull: match.group(1) == '*',
+        primaryKey: match.group(4)!.contains('<<PK>>'),
+      ),
+  };
+}
 
 void main() {
   late LocalDatabase database;
@@ -8,12 +30,10 @@ void main() {
   setUp(() => database = LocalDatabase(NativeDatabase.memory()));
   tearDown(() => database.close());
 
-  test('the preferences table has the columns of diagram er05', () async {
-    final rows = await database
-        .customSelect('PRAGMA table_info(preferences)')
-        .get();
+  Future<Map<String, Column>> tableColumns(String table) async {
+    final rows = await database.customSelect('PRAGMA table_info($table)').get();
 
-    final columns = {
+    return {
       for (final row in rows)
         row.read<String>('name'): (
           type: row.read<String>('type'),
@@ -21,10 +41,12 @@ void main() {
           primaryKey: row.read<int>('pk') == 1,
         ),
     };
+  }
 
-    expect(columns, {
-      'key': (type: 'TEXT', notNull: true, primaryKey: true),
-      'value': (type: 'TEXT', notNull: true, primaryKey: false),
-    });
-  });
+  test(
+    'the preferences table matches entity preferences of diagram er05',
+    () async {
+      expect(await tableColumns('preferences'), diagramColumns('preferences'));
+    },
+  );
 }
