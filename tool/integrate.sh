@@ -85,6 +85,7 @@ main() {
   run_app_tests
   run_quality_check 'Architecture test' architecture
   run_quality_check 'Cyclomatic complexity' complexity
+  run_quality_check 'Class diagram conformity' conformity
   run_database_tests
   run_edge_function_tests
   step 'All checks passed'
