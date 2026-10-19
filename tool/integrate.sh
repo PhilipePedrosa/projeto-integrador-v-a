@@ -85,6 +85,7 @@ main() {
   run_app_tests
   run_quality_check 'Architecture test' architecture
   run_quality_check 'Cyclomatic complexity' complexity
+  run_quality_check 'Dependency cycles' coupling
   run_quality_check 'Class diagram conformity' conformity
   run_quality_check 'Dependency licenses' licenses
   run_database_tests
