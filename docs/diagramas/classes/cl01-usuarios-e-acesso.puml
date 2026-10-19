@@ -1,0 +1,61 @@
+@startuml
+!include ../estilo.iuml
+mainframe class Domínio: usuários e acesso
+
+enum Role <<enumeration>> {
+  system
+  admin
+  attendant
+  customer
+  station
+}
+enum PersonType <<enumeration>> {
+  individual
+  company
+}
+class User {
+  + id : String
+  + identifier : String
+  + role : Role
+  + active : bool
+  + temporaryPassword : bool
+  + createdAt : DateTime
+  + canSignIn() : bool
+  + canRedeem() : bool
+  + mustChangePassword() : bool
+}
+class Profile {
+  + personType : PersonType?
+  + name : String?
+  + lastName : String?
+  + legalName : String?
+  + tradeName : String?
+  + registrationStatus : String?
+  + cpf : Cpf?
+  + phone : String?
+  + email : String?
+  + abbreviatedName() : String
+}
+class Address <<value object>>
+class TermsAcceptance {
+  + version : String
+  + acceptedAt : DateTime
+}
+class MarketingConsent {
+  + granted : bool
+  + changedAt : DateTime
+}
+class TrustedDevice {
+  + validatedAt : DateTime
+  + expiresAt : DateTime
+  + isValid(now : DateTime) : bool
+}
+
+User --> "1" Role
+User "1" *-- "0..1" Profile
+User "1" *-- "0..*" TermsAcceptance
+User "1" *-- "0..*" MarketingConsent
+User "1" *-- "0..*" TrustedDevice
+Profile --> "0..1" PersonType
+Profile *-- "0..1" Address
+@enduml
