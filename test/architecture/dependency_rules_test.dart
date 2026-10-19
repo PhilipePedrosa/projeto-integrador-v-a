@@ -1,4 +1,4 @@
-@Tags(['architecture'])
+@Tags(['quality', 'architecture'])
 library;
 
 import 'dart:io';

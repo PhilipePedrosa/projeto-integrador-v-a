@@ -1,4 +1,4 @@
-@Tags(['complexity'])
+@Tags(['quality', 'complexity'])
 library;
 
 import 'dart:io';
