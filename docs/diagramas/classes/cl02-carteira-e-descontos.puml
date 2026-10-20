@@ -1,0 +1,60 @@
+@startuml
+!include ../estilo.iuml
+mainframe class Domínio: carteira e descontos
+
+class User
+class Fuel
+enum TransactionType <<enumeration>> {
+  refueling
+  discountEarned
+  discountExpired
+  redemption
+}
+class Wallet {
+  + points : Decimal
+  + totalLiters() : Decimal
+  + litersOf(fuel : Fuel) : Decimal
+  + availableDiscounts(now : DateTime) : List<Discount>
+  + canDebit(points : Decimal) : bool
+}
+class FuelVolume {
+  + liters : Decimal
+}
+class DiscountMilestone {
+  + processedMilestones : int
+}
+class WalletTransaction {
+  + type : TransactionType
+  + points : Decimal?
+  + liters : Decimal?
+  + description : String
+  + occurredAt : DateTime
+}
+class DiscountType {
+  + amount : Decimal
+  + milestoneLiters : Decimal
+  + validityDays : int
+  + nonCumulative : bool
+  + reachedMilestones(liters : Decimal) : int
+  + litersToNext(liters : Decimal) : Decimal
+}
+class Discount {
+  + amount : Decimal
+  + earnedAt : DateTime
+  + validUntil : DateTime
+  + usedAt : DateTime?
+  + isExpired(now : DateTime) : bool
+  + isAvailable(now : DateTime) : bool
+}
+
+User "1" *-- "0..1" Wallet
+Wallet "1" *-- "0..*" FuelVolume
+Wallet "1" *-- "0..*" DiscountMilestone
+Wallet "1" *-- "0..*" Discount
+Wallet "1" *-- "0..*" WalletTransaction
+WalletTransaction --> "1" TransactionType
+FuelVolume "0..*" --> "1" Fuel
+DiscountMilestone "0..*" --> "1" DiscountType
+Discount "0..*" --> "1" DiscountType
+DiscountType "0..*" --> "1" Fuel
+@enduml

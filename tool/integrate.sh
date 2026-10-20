@@ -36,7 +36,12 @@ check_analysis() {
 
 run_app_tests() {
   step 'App tests'
-  flutter test --coverage
+  flutter test --coverage --exclude-tags quality
+}
+
+run_quality_check() {
+  step "$1"
+  flutter test --tags "$2"
 }
 
 start_database() {
@@ -78,6 +83,12 @@ main() {
   check_format
   check_analysis
   run_app_tests
+  run_quality_check 'Architecture test' architecture
+  run_quality_check 'Cyclomatic complexity' complexity
+  run_quality_check 'Dependency cycles' coupling
+  run_quality_check 'Class diagram conformity' conformity
+  run_quality_check 'Dependency licenses' licenses
+  run_quality_check 'Minimum coverage' coverage
   run_database_tests
   run_edge_function_tests
   step 'All checks passed'
