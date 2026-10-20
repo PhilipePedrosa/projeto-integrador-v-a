@@ -88,6 +88,7 @@ main() {
   run_quality_check 'Dependency cycles' coupling
   run_quality_check 'Class diagram conformity' conformity
   run_quality_check 'Dependency licenses' licenses
+  run_quality_check 'Minimum coverage' coverage
   run_database_tests
   run_edge_function_tests
   step 'All checks passed'

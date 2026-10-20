@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 part 'local_database.g.dart';
 
+// coverage:ignore-start
 class Preferences extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();
@@ -9,6 +10,7 @@ class Preferences extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+// coverage:ignore-end
 
 @DriftDatabase(tables: [Preferences])
 class LocalDatabase extends _$LocalDatabase {
