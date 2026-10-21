@@ -14,8 +14,8 @@ void main() {
     return CupertinoTheme.of(tester.element(find.byType(CustomerTabBar)));
   }
 
-  testWidgets('opens on the customer tab bar', (tester) async {
-    await tester.pumpWidget(const ConectaApp());
+  testWidgets('opens on the given home', (tester) async {
+    await tester.pumpWidget(const ConectaApp(home: CustomerTabBar()));
 
     expect(find.byType(CustomerTabBar), findsOneWidget);
   });
@@ -24,7 +24,7 @@ void main() {
     tester,
   ) async {
     setDeviceBrightness(tester, Brightness.light);
-    await tester.pumpWidget(const ConectaApp());
+    await tester.pumpWidget(const ConectaApp(home: CustomerTabBar()));
 
     expect(currentTheme(tester).primaryColor, BrandColors.green);
     expect(currentTheme(tester).scaffoldBackgroundColor, CupertinoColors.white);
@@ -34,7 +34,7 @@ void main() {
     'switches to the dark theme when the device changes to dark mode',
     (tester) async {
       setDeviceBrightness(tester, Brightness.light);
-      await tester.pumpWidget(const ConectaApp());
+      await tester.pumpWidget(const ConectaApp(home: CustomerTabBar()));
 
       setDeviceBrightness(tester, Brightness.dark);
       await tester.pump();
