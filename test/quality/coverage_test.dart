@@ -27,6 +27,21 @@ end_of_record
   final coverage = parseLcov(lcov);
 
   group('reading', () {
+    test('finds whether a source has executable code', () {
+      expect(hasExecutableCode('int sum(int a, int b) => a + b;'), isTrue);
+      expect(hasExecutableCode('void log() {}'), isTrue);
+      expect(hasExecutableCode('final limit = 10;'), isTrue);
+      expect(
+        hasExecutableCode('class A { A() : b = 1; final int b; }'),
+        isTrue,
+      );
+      expect(hasExecutableCode('enum Role { admin }'), isFalse);
+      expect(
+        hasExecutableCode('abstract interface class R { void save(); }'),
+        isFalse,
+      );
+    });
+
     test('reads the hits of each line of each file', () {
       expect(coverage['lib/core/domain/wallet.dart'], {1: 1, 2: 1, 3: 0, 4: 1});
     });
@@ -51,6 +66,28 @@ final c = 3;''';
 
       expect(ignoredLines(source), {1, 2, 3, 4});
       expect(ignoredLines('// coverage:ignore-file\nfinal a = 1;'), {1, 2});
+    });
+
+    test('ignores the const constructors, which run only at compile time', () {
+      const source = '''
+final class NotFound implements Exception {
+  const NotFound();
+}
+
+class Point {
+  const Point(this.x)
+    : assert(x >= 0);
+
+  final int x;
+}
+
+class Counter {
+  Counter() : count = 0;
+
+  int count;
+}''';
+
+      expect(ignoredLines(source), {2, 6, 7});
     });
   });
 
@@ -99,11 +136,29 @@ final c = 3;''';
           coverage: coverage,
           sources: {
             'lib/features/wallet/data/cached_wallet_repository.dart': '',
-            'lib/features/wallet/data/wallet_model.dart': '',
+            'lib/features/wallet/data/wallet_model.dart':
+                'int sum(int a, int b) => a + b;',
           },
           minimums: {'data': 80},
         ),
         ['lib/features/wallet/data/wallet_model.dart has no coverage'],
+      );
+    });
+
+    test('does not report a file without executable code', () {
+      expect(
+        coverageViolations(
+          coverage: coverage,
+          sources: {
+            'lib/core/domain/role.dart': 'enum Role { admin, customer }',
+            'lib/features/wallet/domain/wallet_repository.dart':
+                'abstract interface class WalletRepository {\n'
+                '  Future<int> points();\n'
+                '}',
+          },
+          minimums: {'domain': 90},
+        ),
+        isEmpty,
       );
     });
   });
