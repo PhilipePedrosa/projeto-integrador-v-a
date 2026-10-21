@@ -5,13 +5,15 @@ mainframe class Domínio: objetos de valor
 abstract class Document <<value object>> {
   + value : String
   + {abstract} isValid() : bool
-  + formatted() : String
+  + {abstract} formatted() : String
 }
 class Cpf <<value object>> {
   + isValid() : bool
+  + formatted() : String
 }
 class Cnpj <<value object>> {
   + isValid() : bool
+  + formatted() : String
 }
 class Password <<value object>> {
   + value : String

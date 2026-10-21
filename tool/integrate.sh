@@ -71,7 +71,7 @@ run_database_tests() {
 run_edge_function_tests() {
   step 'Edge Function tests'
   if [[ -d supabase/functions ]]; then
-    deno test --permit-no-files supabase/functions
+    (cd supabase/functions && deno fmt --check && deno lint && deno test --permit-no-files)
   else
     echo 'No Edge Functions yet.'
   fi

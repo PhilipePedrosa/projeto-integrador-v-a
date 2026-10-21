@@ -1,0 +1,44 @@
+import 'package:conecta/core/domain/address.dart';
+import 'package:conecta/core/domain/role.dart';
+import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/features/customer_account/domain/customer_registration.dart';
+import 'package:conecta/features/customer_account/domain/customer_repository.dart';
+import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
+import 'package:conecta/features/customer_account/domain/registration_errors.dart';
+
+import 'customer_registrations.dart';
+
+class FakeCustomerRepository implements CustomerRepository {
+  FakeCustomerRepository({this.failure});
+
+  final Exception? failure;
+  final registrations = <CustomerRegistration>[];
+
+  @override
+  Future<Session> register(CustomerRegistration registration) async {
+    registrations.add(registration);
+
+    if (failure case final failure?) {
+      throw failure;
+    }
+
+    return const Session(userId: 'new-user', role: Role.customer);
+  }
+}
+
+class FakePostalCodeLookup implements PostalCodeLookup {
+  FakePostalCodeLookup({this.failure});
+
+  final Exception? failure;
+
+  @override
+  Future<Address> lookUp(String postalCode) async {
+    if (failure case final failure?) {
+      throw failure;
+    }
+
+    return postalCode == sampleAddress.postalCode
+        ? sampleAddress
+        : throw const PostalCodeNotFound();
+  }
+}

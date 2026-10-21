@@ -50,8 +50,13 @@ class TrustedDevice {
   + expiresAt : DateTime
   + isValid(now : DateTime) : bool
 }
+class Session {
+  + userId : String
+  + role : Role
+}
 
 User --> "1" Role
+Session --> "1" Role
 User "1" *-- "0..1" Profile
 User "1" *-- "0..*" TermsAcceptance
 User "1" *-- "0..*" MarketingConsent
