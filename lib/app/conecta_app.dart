@@ -1,9 +1,10 @@
-import 'package:conecta/app/customer_tab_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 
 class ConectaApp extends StatelessWidget {
-  const ConectaApp({super.key});
+  const ConectaApp({required this.home, super.key});
+
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +17,7 @@ class ConectaApp extends StatelessWidget {
         ),
         child: child!,
       ),
-      home: const CustomerTabBar(),
+      home: home,
     );
   }
 }
