@@ -48,6 +48,10 @@ void main() {
       expect(theme.scaffoldBackgroundColor, CupertinoColors.black);
     });
 
+    test('uses black over the accent green, for contrast', () {
+      expect(theme.primaryContrastingColor, CupertinoColors.black);
+    });
+
     test('has dark brightness', () {
       expect(theme.brightness, Brightness.dark);
     });
