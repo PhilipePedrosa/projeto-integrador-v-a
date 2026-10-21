@@ -1,3 +1,7 @@
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+
 typedef LineHits = Map<int, int>;
 
 final _sourceFile = RegExp(r'^SF:(.+)$');
@@ -44,7 +48,32 @@ Set<int> ignoredLines(String source) {
     }
   }
 
-  return ignored;
+  return ignored..addAll(_constConstructorLines(source));
+}
+
+bool hasExecutableCode(String source) {
+  final finder = _ExecutableCodeFinder();
+
+  parseString(content: source, throwIfDiagnostics: false).unit.accept(finder);
+
+  return finder.found;
+}
+
+Set<int> _constConstructorLines(String source) {
+  final result = parseString(content: source, throwIfDiagnostics: false);
+  final constructors = <ConstructorDeclaration>[];
+
+  result.unit.accept(_ConstConstructorFinder(constructors));
+
+  return {
+    for (final constructor in constructors)
+      for (
+        var line = result.lineInfo.getLocation(constructor.offset).lineNumber;
+        line <= result.lineInfo.getLocation(constructor.end).lineNumber;
+        line++
+      )
+        line,
+  };
 }
 
 String? layerOf(String file) {
@@ -87,8 +116,44 @@ List<String> _layerViolations(
 
   return [
     for (final file in files)
-      if (!coverage.containsKey(file)) '$file has no coverage',
+      if (!coverage.containsKey(file) && hasExecutableCode(sources[file]!))
+        '$file has no coverage',
     if (percent < minimum)
       '$layer coverage is ${percent.toStringAsFixed(1)}%, minimum $minimum%',
   ];
+}
+
+class _ExecutableCodeFinder extends RecursiveAstVisitor<void> {
+  bool found = false;
+
+  @override
+  void visitBlockFunctionBody(BlockFunctionBody node) => found = true;
+
+  @override
+  void visitExpressionFunctionBody(ExpressionFunctionBody node) {
+    found = true;
+  }
+
+  @override
+  void visitConstructorFieldInitializer(ConstructorFieldInitializer node) {
+    found = true;
+  }
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    found = found || node.initializer != null;
+  }
+}
+
+class _ConstConstructorFinder extends RecursiveAstVisitor<void> {
+  _ConstConstructorFinder(this.constructors);
+
+  final List<ConstructorDeclaration> constructors;
+
+  @override
+  void visitConstructorDeclaration(ConstructorDeclaration node) {
+    if (node.constKeyword != null) {
+      constructors.add(node);
+    }
+  }
 }
