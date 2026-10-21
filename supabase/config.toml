@@ -390,6 +390,10 @@ deno_version = 2
 verify_jwt = false
 import_map = "./functions/deno.json"
 
+[functions.authenticate]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
 [analytics]
 enabled = true
 port = 54327
