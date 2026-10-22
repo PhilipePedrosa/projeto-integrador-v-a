@@ -38,6 +38,9 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<void> signOut() => _client.auth.signOut();
+
   static DateTime _lockEnd(FunctionException error) {
     final details = error.details as Map<String, Object?>;
 
