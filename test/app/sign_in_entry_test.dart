@@ -6,7 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/access_fakes.dart';
-import '../support/customer_account_fakes.dart';
+import '../support/app_dependencies.dart';
 import '../support/sign_up_driver.dart';
 
 void main() {
@@ -17,12 +17,9 @@ void main() {
     final repository = FakeAuthRepository(failure: failure);
 
     await tester.pumpWidget(
-      CupertinoApp(
-        home: SignInEntry(
-          authRepository: repository,
-          customerRepository: FakeCustomerRepository(),
-          postalCodeLookup: FakePostalCodeLookup(),
-        ),
+      withDependencies(
+        fakeDependencies(authRepository: repository),
+        const CupertinoApp(home: SignInEntry()),
       ),
     );
 
