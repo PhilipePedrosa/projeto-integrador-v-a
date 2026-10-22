@@ -1,6 +1,7 @@
 import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/customer_tab_bar.dart';
-import 'package:conecta/app/sign_up_entry.dart';
+import 'package:conecta/app/sign_in_entry.dart';
+import 'package:conecta/features/access/data/supabase_auth_repository.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:flutter/widgets.dart';
@@ -16,7 +17,8 @@ Future<void> main() async {
 
   final client = Supabase.instance.client;
   final home = client.auth.currentSession == null
-      ? SignUpEntry(
+      ? SignInEntry(
+          authRepository: SupabaseAuthRepository(client),
           customerRepository: SupabaseCustomerRepository(client),
           postalCodeLookup: ViaCepLookup(http.Client()),
         )
