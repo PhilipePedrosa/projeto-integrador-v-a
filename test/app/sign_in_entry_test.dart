@@ -1,5 +1,6 @@
+import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/customer_tab_bar.dart';
-import 'package:conecta/app/sign_in_entry.dart';
+import 'package:conecta/app/routes.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_page.dart';
 import 'package:flutter/cupertino.dart';
@@ -19,7 +20,7 @@ void main() {
     await tester.pumpWidget(
       withDependencies(
         fakeDependencies(authRepository: repository),
-        const CupertinoApp(home: SignInEntry()),
+        const ConectaApp(initialRoute: Routes.signIn),
       ),
     );
 

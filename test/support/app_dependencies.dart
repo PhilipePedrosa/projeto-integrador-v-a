@@ -8,11 +8,18 @@ import 'customer_account_fakes.dart';
 AppDependencies fakeDependencies({
   FakeAuthRepository? authRepository,
   FakeCustomerRepository? customerRepository,
+  FakePreferencesRepository? preferencesRepository,
+  FakeLinkOpener? linkOpener,
 }) {
+  final auth = authRepository ?? FakeAuthRepository();
+
   return AppDependencies(
-    authRepository: authRepository ?? FakeAuthRepository(),
+    authRepository: auth,
     customerRepository: customerRepository ?? FakeCustomerRepository(),
     postalCodeLookup: FakePostalCodeLookup(),
+    localCache: FakeLocalCache(auth.events),
+    preferencesRepository: preferencesRepository ?? FakePreferencesRepository(),
+    linkOpener: linkOpener ?? FakeLinkOpener(),
   );
 }
 
