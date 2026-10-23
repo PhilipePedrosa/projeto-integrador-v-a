@@ -7,3 +7,7 @@ final class SignInLocked implements Exception {
 
   final DateTime until;
 }
+
+final class OutsideStationNetwork implements Exception {
+  const OutsideStationNetwork();
+}
