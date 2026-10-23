@@ -1,6 +1,9 @@
+import 'package:conecta/features/access/domain/check_station_network.dart';
+import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
+import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/access_fakes.dart';
@@ -9,10 +12,16 @@ void main() {
   final now = DateTime.utc(2026, 10, 21, 22);
   late FakeAuthRepository repository;
 
-  SignInCubit cubit({Exception? failure}) {
+  SignInCubit cubit({Exception? failure, NetworkProof? proof}) {
     repository = FakeAuthRepository(failure: failure);
 
-    return SignInCubit(signIn: SignIn(repository), now: () => now);
+    return SignInCubit(
+      signIn: SignIn(repository),
+      checkStationNetwork: CheckStationNetwork(
+        FakeStationNetworkVerifier(proof),
+      ),
+      now: () => now,
+    );
   }
 
   Future<SignInCubit> signIn({
@@ -100,5 +109,34 @@ void main() {
       'Não foi possível entrar. Tente de novo.',
     );
     expect(signedIn.state.isBusy, isFalse);
+  });
+
+  group('station network', () {
+    test('offers the operator access with the proof of the station network '
+        '(HU02 criterion 1)', () async {
+      const proof = NetworkProof(nonce: 'nonce', signature: 'signature');
+      final signIn = cubit(proof: proof);
+
+      await signIn.checkStationNetwork();
+
+      expect(signIn.state.networkProof, same(proof));
+      expect(signIn.state.accessMode, AccessMode.customer);
+    });
+
+    test('keeps only the customer access outside the station network '
+        '(HU02 criterion 2)', () async {
+      final signIn = cubit();
+
+      await signIn.checkStationNetwork();
+
+      expect(signIn.state.networkProof, isNull);
+      expect(signIn.state.errorMessage, isNull);
+    });
+
+    test('switches between the customer and the operator access', () async {
+      final signIn = cubit()..chooseAccess(AccessMode.operator);
+
+      expect(signIn.state.accessMode, AccessMode.operator);
+    });
   });
 }
