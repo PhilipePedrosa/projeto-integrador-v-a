@@ -132,6 +132,14 @@ void main() {
     );
   });
 
+  test('ends the session in Supabase Auth', () async {
+    when(() => auth.signOut()).thenAnswer((_) async {});
+
+    await SupabaseAuthRepository(client).signOut();
+
+    verify(() => auth.signOut()).called(1);
+  });
+
   test('passes on the other failures', () async {
     respondWith(const FunctionException(status: 500));
 

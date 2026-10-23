@@ -1,12 +1,13 @@
+import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/customer_tab_bar.dart';
-import 'package:conecta/app/sign_in_entry.dart';
+import 'package:conecta/app/routes.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/access_fakes.dart';
-import '../support/customer_account_fakes.dart';
+import '../support/app_dependencies.dart';
 import '../support/sign_up_driver.dart';
 
 void main() {
@@ -17,12 +18,9 @@ void main() {
     final repository = FakeAuthRepository(failure: failure);
 
     await tester.pumpWidget(
-      CupertinoApp(
-        home: SignInEntry(
-          authRepository: repository,
-          customerRepository: FakeCustomerRepository(),
-          postalCodeLookup: FakePostalCodeLookup(),
-        ),
+      withDependencies(
+        fakeDependencies(authRepository: repository),
+        const ConectaApp(initialRoute: Routes.signIn),
       ),
     );
 

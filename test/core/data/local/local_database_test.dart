@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 typedef Column = ({String type, bool notNull, bool primaryKey});
 
 const er05 = 'docs/diagramas/entidade-relacionamento/er05-aparelho.puml';
-const sqliteTypes = {'text': 'TEXT'};
+const sqliteTypes = {'text': 'TEXT', 'datetime': 'INTEGER'};
 
 Map<String, Column> diagramColumns(String entity) {
   final diagram = File(er05).readAsStringSync();
@@ -38,7 +38,7 @@ void main() {
         row.read<String>('name'): (
           type: row.read<String>('type'),
           notNull: row.read<int>('notnull') == 1,
-          primaryKey: row.read<int>('pk') == 1,
+          primaryKey: row.read<int>('pk') > 0,
         ),
     };
   }
@@ -47,6 +47,32 @@ void main() {
     'the preferences table matches entity preferences of diagram er05',
     () async {
       expect(await tableColumns('preferences'), diagramColumns('preferences'));
+    },
+  );
+
+  for (final table in ['sync_states', 'cache_entries']) {
+    test('the $table table matches entity $table of diagram er05', () async {
+      expect(await tableColumns(table), diagramColumns(table));
+    });
+  }
+
+  test(
+    'each cache entry belongs to a synced table, as in diagram er05',
+    () async {
+      final keys = await database
+          .customSelect('PRAGMA foreign_key_list(cache_entries)')
+          .get();
+
+      expect(
+        keys.map(
+          (key) => (
+            key.read<String>('table'),
+            key.read<String>('from'),
+            key.read<String>('to'),
+          ),
+        ),
+        [('sync_states', 'table_name', 'table_name')],
+      );
     },
   );
 }

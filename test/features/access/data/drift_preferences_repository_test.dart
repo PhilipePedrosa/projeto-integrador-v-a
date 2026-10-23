@@ -1,0 +1,39 @@
+import 'package:conecta/core/data/local/local_database.dart';
+import 'package:conecta/features/access/data/drift_preferences_repository.dart';
+import 'package:conecta/features/access/domain/app_theme.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late LocalDatabase database;
+  late DriftPreferencesRepository repository;
+
+  setUp(() {
+    database = LocalDatabase(NativeDatabase.memory());
+    repository = DriftPreferencesRepository(database);
+  });
+
+  tearDown(() => database.close());
+
+  test('reads the automatic theme when nothing was chosen', () async {
+    expect(await repository.theme(), AppTheme.automatic);
+  });
+
+  test('stores the theme in the preferences table (sd43)', () async {
+    await repository.setTheme(AppTheme.dark);
+    await repository.setTheme(AppTheme.light);
+
+    final rows = await database.select(database.preferences).get();
+
+    expect(rows.map((row) => (row.key, row.value)), [('theme', 'light')]);
+    expect(await repository.theme(), AppTheme.light);
+  });
+
+  test('reads an unknown stored value as the automatic theme', () async {
+    await database
+        .into(database.preferences)
+        .insert(PreferencesCompanion.insert(key: 'theme', value: 'sepia'));
+
+    expect(await repository.theme(), AppTheme.automatic);
+  });
+}
