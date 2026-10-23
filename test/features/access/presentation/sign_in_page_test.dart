@@ -1,10 +1,13 @@
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/components/brand_logo.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/access/domain/check_station_network.dart';
+import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_in_page.dart';
+import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +24,7 @@ void main() {
     WidgetTester tester, {
     Exception? failure,
     CupertinoThemeData? theme,
+    NetworkProof? proof,
   }) async {
     repository = FakeAuthRepository(failure: failure);
     signedIn = [];
@@ -30,7 +34,12 @@ void main() {
       CupertinoApp(
         theme: theme ?? ConectaTheme.light(),
         home: BlocProvider(
-          create: (_) => SignInCubit(signIn: SignIn(repository)),
+          create: (_) => SignInCubit(
+            signIn: SignIn(repository),
+            checkStationNetwork: CheckStationNetwork(
+              FakeStationNetworkVerifier(proof),
+            ),
+          )..checkStationNetwork(),
           child: SignInPage(
             onSignedIn: signedIn.add,
             onCreateAccount: () => createAccountTaps++,
@@ -112,6 +121,31 @@ void main() {
     await tester.tapButton('Criar conta');
 
     expect(createAccountTaps, 1);
+  });
+
+  testWidgets('shows the "Cliente / Operador" control on the station network '
+      '(HU02 criterion 1, RN18)', (tester) async {
+    await pumpPage(
+      tester,
+      proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+    );
+    await tester.pump();
+
+    expect(find.byType(CupertinoSlidingSegmentedControl<AccessMode>), findsOne);
+    expect(find.text('Cliente'), findsOneWidget);
+    expect(find.text('Operador'), findsOneWidget);
+  });
+
+  testWidgets('shows only the customer access, without any warning, outside '
+      'the station network (HU02 criterion 2)', (tester) async {
+    await pumpPage(tester);
+    await tester.pump();
+
+    expect(
+      find.byType(CupertinoSlidingSegmentedControl<AccessMode>),
+      findsNothing,
+    );
+    expect(find.byType(Text), findsNWidgets(4));
   });
 
   for (final (name, theme) in [

@@ -1,4 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/features/access/domain/station_network_verifier.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,6 +11,7 @@ AppDependencies fakeDependencies({
   FakeCustomerRepository? customerRepository,
   FakePreferencesRepository? preferencesRepository,
   FakeLinkOpener? linkOpener,
+  StationNetworkVerifier? stationNetworkVerifier,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -20,6 +22,8 @@ AppDependencies fakeDependencies({
     localCache: FakeLocalCache(auth.events),
     preferencesRepository: preferencesRepository ?? FakePreferencesRepository(),
     linkOpener: linkOpener ?? FakeLinkOpener(),
+    stationNetworkVerifier:
+        stationNetworkVerifier ?? FakeStationNetworkVerifier(null),
   );
 }
 

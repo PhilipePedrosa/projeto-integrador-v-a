@@ -26,49 +26,70 @@ class SignInPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           child: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 32),
+            child: Column(
               children: [
-                const Center(child: BrandLogo(width: 180)),
-                const SizedBox(height: 24),
-                CupertinoFormSection.insetGrouped(
-                  children: [
-                    CupertinoTextFormFieldRow(
-                      prefix: const Text('CPF ou CNPJ'),
-                      initialValue: state.identifier,
-                      textAlign: TextAlign.end,
-                      onChanged: cubit.enterIdentifier,
-                    ),
-                  ],
-                ),
-                if (state.identifierError case final error?)
-                  _ErrorMessage(error),
-                CupertinoFormSection.insetGrouped(
-                  children: [
-                    CupertinoTextFormFieldRow(
-                      prefix: const Text('Senha'),
-                      initialValue: state.password,
-                      keyboardType: TextInputType.number,
-                      obscureText: true,
-                      textAlign: TextAlign.end,
-                      onChanged: cubit.enterPassword,
-                    ),
-                  ],
-                ),
-                for (final error in [?state.passwordError, ?state.errorMessage])
-                  _ErrorMessage(error),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: CupertinoButton.filled(
-                    onPressed: state.isBusy ? null : cubit.signIn,
-                    child: const Text('Entrar'),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.symmetric(vertical: 32),
+                    children: [
+                      const Center(child: BrandLogo(width: 180)),
+                      const SizedBox(height: 24),
+                      CupertinoFormSection.insetGrouped(
+                        children: [
+                          CupertinoTextFormFieldRow(
+                            prefix: const Text('CPF ou CNPJ'),
+                            initialValue: state.identifier,
+                            textAlign: TextAlign.end,
+                            onChanged: cubit.enterIdentifier,
+                          ),
+                        ],
+                      ),
+                      if (state.identifierError case final error?)
+                        _ErrorMessage(error),
+                      CupertinoFormSection.insetGrouped(
+                        children: [
+                          CupertinoTextFormFieldRow(
+                            prefix: const Text('Senha'),
+                            initialValue: state.password,
+                            keyboardType: TextInputType.number,
+                            obscureText: true,
+                            textAlign: TextAlign.end,
+                            onChanged: cubit.enterPassword,
+                          ),
+                        ],
+                      ),
+                      for (final error in [
+                        ?state.passwordError,
+                        ?state.errorMessage,
+                      ])
+                        _ErrorMessage(error),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: CupertinoButton.filled(
+                          onPressed: state.isBusy ? null : cubit.signIn,
+                          child: const Text('Entrar'),
+                        ),
+                      ),
+                      CupertinoButton(
+                        minimumSize: const Size.square(48),
+                        onPressed: onCreateAccount,
+                        child: const Text('Criar conta'),
+                      ),
+                    ],
                   ),
                 ),
-                CupertinoButton(
-                  minimumSize: const Size.square(48),
-                  onPressed: onCreateAccount,
-                  child: const Text('Criar conta'),
-                ),
+                if (state.networkProof != null)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: CupertinoSlidingSegmentedControl<AccessMode>(
+                      groupValue: state.accessMode,
+                      onValueChanged: (mode) => cubit.chooseAccess(mode!),
+                      children: const {
+                        AccessMode.customer: _Segment('Cliente'),
+                        AccessMode.operator: _Segment('Operador'),
+                      },
+                    ),
+                  ),
               ],
             ),
           ),
@@ -92,5 +113,16 @@ class _ErrorMessage extends StatelessWidget {
         style: TextStyle(color: ConectaTheme.errorColor.resolveFrom(context)),
       ),
     );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(height: 48, child: Center(child: Text(label)));
   }
 }

@@ -1,15 +1,20 @@
 import 'package:conecta/core/domain/cpf.dart';
 import 'package:conecta/core/domain/password.dart';
+import 'package:conecta/features/access/domain/check_station_network.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SignInCubit extends Cubit<SignInState> {
-  SignInCubit({required this._signIn, this._now = DateTime.now})
-    : super(const SignInState());
+  SignInCubit({
+    required this._signIn,
+    required this._checkStationNetwork,
+    this._now = DateTime.now,
+  }) : super(const SignInState());
 
   final SignIn _signIn;
+  final CheckStationNetwork _checkStationNetwork;
   final DateTime Function() _now;
 
   void enterIdentifier(String identifier) {
@@ -19,6 +24,14 @@ class SignInCubit extends Cubit<SignInState> {
   void enterPassword(String password) {
     emit(state.copyWith(password: password));
   }
+
+  Future<void> checkStationNetwork() async {
+    final proof = await _checkStationNetwork.execute();
+
+    emit(state.copyWith(networkProof: proof));
+  }
+
+  void chooseAccess(AccessMode mode) => emit(state.copyWith(accessMode: mode));
 
   Future<void> signIn() async {
     final document = Cpf(state.identifier);
