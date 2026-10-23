@@ -1,4 +1,6 @@
+import 'package:conecta/app/profile_entry.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/access/presentation/settings_page.dart';
 import 'package:flutter/cupertino.dart';
 
 class CustomerTabBar extends StatelessWidget {
@@ -32,7 +34,11 @@ class CustomerTabBar extends StatelessWidget {
           ),
         ],
       ),
-      tabBuilder: (context, index) => const SizedBox.shrink(),
+      tabBuilder: (context, index) => switch (index) {
+        3 => const ProfileEntry(),
+        4 => const SettingsPage(),
+        _ => const SizedBox.shrink(),
+      },
     );
   }
 }

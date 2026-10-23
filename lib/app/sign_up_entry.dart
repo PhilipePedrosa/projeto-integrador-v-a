@@ -1,5 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
-import 'package:conecta/app/customer_tab_bar.dart';
+import 'package:conecta/app/routes.dart';
 import 'package:conecta/features/customer_account/domain/register_customer.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_page.dart';
@@ -19,10 +19,9 @@ class SignUpEntry extends StatelessWidget {
         postalCodeLookup: dependencies.postalCodeLookup,
       ),
       child: SignUpPage(
-        onSignedUp: (_) => Navigator.of(context).pushAndRemoveUntil(
-          CupertinoPageRoute<void>(builder: (_) => const CustomerTabBar()),
-          (_) => false,
-        ),
+        onSignedUp: (_) =>
+            Navigator.of(context)
+                .pushNamedAndRemoveUntil(Routes.customerHome, (_) => false),
       ),
     );
   }

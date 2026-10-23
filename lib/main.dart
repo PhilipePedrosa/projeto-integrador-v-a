@@ -1,10 +1,14 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/conecta_app.dart';
-import 'package:conecta/app/customer_tab_bar.dart';
-import 'package:conecta/app/sign_in_entry.dart';
+import 'package:conecta/app/routes.dart';
+import 'package:conecta/core/data/local/local_database.dart';
+import 'package:conecta/features/access/data/drift_local_cache.dart';
+import 'package:conecta/features/access/data/drift_preferences_repository.dart';
 import 'package:conecta/features/access/data/supabase_auth_repository.dart';
+import 'package:conecta/features/access/data/url_launcher_link_opener.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
@@ -18,19 +22,27 @@ Future<void> main() async {
   );
 
   final client = Supabase.instance.client;
+  final database = LocalDatabase(driftDatabase(name: 'conecta'));
+  final preferences = DriftPreferencesRepository(database);
   final dependencies = AppDependencies(
     authRepository: SupabaseAuthRepository(client),
     customerRepository: SupabaseCustomerRepository(client),
     postalCodeLookup: ViaCepLookup(http.Client()),
+    localCache: DriftLocalCache(database),
+    preferencesRepository: preferences,
+    linkOpener: const UrlLauncherLinkOpener(),
   );
-  final home = client.auth.currentSession == null
-      ? const SignInEntry()
-      : const CustomerTabBar();
+  final initialRoute = client.auth.currentSession == null
+      ? Routes.signIn
+      : Routes.customerHome;
 
   runApp(
     RepositoryProvider.value(
       value: dependencies,
-      child: ConectaApp(home: home),
+      child: ConectaApp(
+        initialRoute: initialRoute,
+        initialTheme: await preferences.theme(),
+      ),
     ),
   );
 }
