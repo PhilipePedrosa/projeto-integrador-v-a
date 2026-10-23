@@ -1,0 +1,32 @@
+@startuml
+!include ../estilo.iuml
+mainframe class Domínio: objetos de valor
+
+abstract class Document <<value object>> {
+  + value : String
+  + {abstract} isValid() : bool
+  + {abstract} formatted() : String
+}
+class Cpf <<value object>> {
+  + isValid() : bool
+  + formatted() : String
+}
+class Cnpj <<value object>> {
+  + isValid() : bool
+  + formatted() : String
+}
+class Password <<value object>> {
+  + value : String
+  + {static} create(value : String) : Password
+  + isTemporary() : bool
+}
+class Address <<value object>> {
+  + postalCode : String
+  + street : String
+  + district : String
+  + city : String
+  + state : String
+}
+Document <|-- Cpf
+Document <|-- Cnpj
+@enduml

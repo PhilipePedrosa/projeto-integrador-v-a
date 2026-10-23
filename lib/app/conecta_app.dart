@@ -1,0 +1,59 @@
+import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/app/customer_tab_bar.dart';
+import 'package:conecta/app/routes.dart';
+import 'package:conecta/app/sign_in_entry.dart';
+import 'package:conecta/app/sign_up_entry.dart';
+import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/access/domain/app_theme.dart';
+import 'package:conecta/features/access/domain/configure_settings.dart';
+import 'package:conecta/features/access/presentation/settings_cubit.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class ConectaApp extends StatelessWidget {
+  const ConectaApp({
+    required this.initialRoute,
+    this.initialTheme = AppTheme.automatic,
+    super.key,
+  });
+
+  final String initialRoute;
+  final AppTheme initialTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final dependencies = context.read<AppDependencies>();
+
+    return BlocProvider(
+      create: (_) => SettingsCubit(
+        configureSettings: ConfigureSettings(
+          dependencies.preferencesRepository,
+        ),
+        linkOpener: dependencies.linkOpener,
+        initialTheme: initialTheme,
+      ),
+      child: CupertinoApp(
+        title: 'Conecta',
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => CupertinoTheme(
+          data: ConectaTheme.forBrightness(_brightness(context)),
+          child: child!,
+        ),
+        initialRoute: initialRoute,
+        routes: {
+          Routes.signIn: (_) => const SignInEntry(),
+          Routes.signUp: (_) => const SignUpEntry(),
+          Routes.customerHome: (_) => const CustomerTabBar(),
+        },
+      ),
+    );
+  }
+
+  static Brightness _brightness(BuildContext context) {
+    return switch (context.watch<SettingsCubit>().state) {
+      AppTheme.light => Brightness.light,
+      AppTheme.dark => Brightness.dark,
+      AppTheme.automatic => MediaQuery.platformBrightnessOf(context),
+    };
+  }
+}

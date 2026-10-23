@@ -1,0 +1,50 @@
+@startuml
+!include ../estilo.iuml
+mainframe class Domínio: vendas e catálogo
+
+class User
+class Document
+class Fuel {
+  + name : String
+  + pricePerLiter : Decimal
+  + pointsPerLiter : Decimal
+  + updatedAt : DateTime
+}
+class PointsRule {
+  + pointsPerLiter : Decimal
+  + effectiveFrom : DateTime
+}
+class SalesImport {
+  + fileName : String
+  + periodStart : DateTime
+  + periodEnd : DateTime
+  + eligibleCount : int
+  + uncreditedCount : int
+  + ignoredCount : int
+  + importedAt : DateTime
+}
+class Refueling {
+  + saleNumber : String
+  + soldAt : DateTime
+  + liters : Decimal
+  + amount : Decimal
+  + unitPrice : Decimal
+  + points : Decimal?
+  + creditedAt : DateTime?
+  + isEligibleFor(customer : User) : bool
+  + calculatePoints(rule : PointsRule) : Decimal
+}
+class Product {
+  + name : String
+  + imageUrl : String
+  + price : Decimal
+  + pointsCost : Decimal
+}
+
+Fuel "1" *-- "1..*" PointsRule
+SalesImport "0..*" --> "1" User : admin
+SalesImport "1" o-- "0..*" Refueling
+Refueling "0..*" --> "1" Fuel
+Refueling "0..*" --> "1" Document
+Refueling "0..*" --> "0..1" User : customer
+@enduml

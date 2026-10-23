@@ -1,0 +1,47 @@
+@startuml
+!include ../estilo.iuml
+mainframe class Domínio: resgate
+
+class User
+class Product
+class Discount
+enum RedemptionStatus <<enumeration>> {
+  pending
+  completed
+  notCompleted
+  refused
+  cancelled
+}
+enum NotCompletedReason <<enumeration>> {
+  insufficientBalance
+  expiredDiscount
+}
+class Redemption {
+  + number : int
+  + status : RedemptionStatus
+  + reason : NotCompletedReason?
+  + createdAt : DateTime
+  + completedAt : DateTime?
+  + totalPoints() : Decimal
+}
+abstract class RedemptionItem {
+  + quantity : int
+  + {abstract} points() : Decimal
+}
+class ProductItem {
+  + points() : Decimal
+}
+class DiscountItem {
+  + points() : Decimal
+}
+
+Redemption "1" *-- "1..*" RedemptionItem
+Redemption "0..*" --> "1" User : operator
+Redemption "0..*" --> "0..1" User : customer
+Redemption --> "1" RedemptionStatus
+Redemption --> "0..1" NotCompletedReason
+RedemptionItem <|-- ProductItem
+RedemptionItem <|-- DiscountItem
+ProductItem "0..*" --> "1" Product
+DiscountItem "0..1" --> "1" Discount
+@enduml
