@@ -8,6 +8,10 @@ void main() {
       expect(Cpf('52998224725').isValid(), isTrue);
     });
 
+    test('accepts a check digit 0 that comes from the remainder 10', () {
+      expect(Cpf('100.000.001-08').isValid(), isTrue);
+    });
+
     test('rejects a CPF with a wrong check digit', () {
       expect(Cpf('529.982.247-24').isValid(), isFalse);
     });
