@@ -6,7 +6,9 @@ import 'package:conecta/features/access/domain/app_theme.dart';
 import 'package:conecta/features/access/domain/auth_repository.dart';
 import 'package:conecta/features/access/domain/link_opener.dart';
 import 'package:conecta/features/access/domain/local_cache.dart';
+import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/preferences_repository.dart';
+import 'package:conecta/features/access/domain/station_network_verifier.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({this.failure});
@@ -54,4 +56,13 @@ class FakeLinkOpener implements LinkOpener {
 
   @override
   Future<void> open(Uri uri) async => opened.add(uri);
+}
+
+class FakeStationNetworkVerifier implements StationNetworkVerifier {
+  FakeStationNetworkVerifier(this.proof);
+
+  final NetworkProof? proof;
+
+  @override
+  Future<NetworkProof?> getProof() async => proof;
 }
