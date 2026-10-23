@@ -1,5 +1,8 @@
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:flutter/foundation.dart';
+
+enum AccessMode { customer, operator }
 
 @immutable
 class SignInState {
@@ -11,6 +14,8 @@ class SignInState {
     this.errorMessage,
     this.isBusy = false,
     this.session,
+    this.networkProof,
+    this.accessMode = AccessMode.customer,
   });
 
   final String identifier;
@@ -20,6 +25,8 @@ class SignInState {
   final String? errorMessage;
   final bool isBusy;
   final Session? session;
+  final NetworkProof? networkProof;
+  final AccessMode accessMode;
 
   SignInState copyWith({
     String? identifier,
@@ -29,6 +36,8 @@ class SignInState {
     String? errorMessage,
     bool? isBusy,
     Session? session,
+    NetworkProof? networkProof,
+    AccessMode? accessMode,
   }) {
     return SignInState(
       identifier: identifier ?? this.identifier,
@@ -38,6 +47,8 @@ class SignInState {
       errorMessage: errorMessage,
       isBusy: isBusy ?? this.isBusy,
       session: session ?? this.session,
+      networkProof: networkProof ?? this.networkProof,
+      accessMode: accessMode ?? this.accessMode,
     );
   }
 }
