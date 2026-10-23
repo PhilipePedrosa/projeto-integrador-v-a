@@ -77,6 +77,16 @@ run_edge_function_tests() {
   fi
 }
 
+run_station_server_tests() {
+  step 'Station server tests'
+  if command -v pwsh >/dev/null; then
+    pwsh -NoProfile -Command \
+      'Invoke-Pester -Path station -Output Normal -CI -ErrorAction Stop'
+  else
+    echo 'Skipped: PowerShell 7 (pwsh) is not installed on this computer.'
+  fi
+}
+
 main() {
   trap stop_database EXIT
   flutter pub get >/dev/null
@@ -91,6 +101,7 @@ main() {
   run_quality_check 'Minimum coverage' coverage
   run_database_tests
   run_edge_function_tests
+  run_station_server_tests
   step 'All checks passed'
 }
 
