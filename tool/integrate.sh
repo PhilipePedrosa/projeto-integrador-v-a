@@ -80,8 +80,11 @@ run_edge_function_tests() {
 run_station_server_tests() {
   step 'Station server tests'
   if command -v pwsh >/dev/null; then
-    pwsh -NoProfile -Command \
-      'Invoke-Pester -Path station -Output Normal -CI -ErrorAction Stop'
+    pwsh -NoProfile -Command '
+      $config = New-PesterConfiguration
+      $config.Run.Path = "station"
+      $config.Run.Exit = $true
+      Invoke-Pester -Configuration $config'
   else
     echo 'Skipped: PowerShell 7 (pwsh) is not installed on this computer.'
   fi
