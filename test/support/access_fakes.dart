@@ -1,35 +1,84 @@
-import 'package:conecta/core/domain/document.dart';
 import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
 import 'package:conecta/features/access/domain/auth_repository.dart';
+import 'package:conecta/features/access/domain/credential_vault.dart';
 import 'package:conecta/features/access/domain/link_opener.dart';
 import 'package:conecta/features/access/domain/local_cache.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/preferences_repository.dart';
+import 'package:conecta/features/access/domain/sign_in_outcome.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
 
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.failure});
+  FakeAuthRepository({
+    this.failure,
+    this.role = Role.customer,
+    this.issuedCredential,
+    this.current,
+  });
 
   final Exception? failure;
+  final Role role;
+  final String? issuedCredential;
+  final Session? current;
   final attempts = <(String, String)>[];
+  final proofs = <NetworkProof?>[];
+  final credentials = <String?>[];
   final events = <String>[];
 
   @override
-  Future<Session> signIn(Document identifier, Password password) async {
-    attempts.add((identifier.value, password.value));
+  Future<SignInOutcome> signIn(
+    String identifier,
+    Password password, {
+    NetworkProof? proof,
+    String? deviceCredential,
+  }) async {
+    attempts.add((identifier, password.value));
+    proofs.add(proof);
+    credentials.add(deviceCredential);
 
     if (failure case final failure?) {
       throw failure;
     }
 
-    return const Session(userId: 'customer-1', role: Role.customer);
+    return SignInOutcome(
+      session: Session(
+        userId: role == Role.customer ? 'customer-1' : 'operator-1',
+        role: role,
+      ),
+      deviceCredential: issuedCredential,
+    );
   }
 
   @override
+  Future<Session?> currentSession() async => current;
+
+  @override
   Future<void> signOut() async => events.add('sign out');
+}
+
+class FakeCredentialVault implements CredentialVault {
+  FakeCredentialVault({this.stored, List<String>? events})
+    : events = events ?? [];
+
+  String? stored;
+  final List<String> events;
+
+  @override
+  Future<String?> readDeviceCredential() async => stored;
+
+  @override
+  Future<void> saveDeviceCredential(String credential) async {
+    stored = credential;
+  }
+
+  @override
+  Future<void> deleteDeviceCredential() async {
+    stored = null;
+    events.add('delete credential');
+  }
 }
 
 class FakeLocalCache implements LocalCache {
