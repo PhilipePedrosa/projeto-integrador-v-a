@@ -1,3 +1,5 @@
+import { isValidProof, sha256Hex, type StationProof } from '../_shared/station_proof.ts';
+
 export interface Account {
   id: string;
   role: number;
@@ -15,14 +17,37 @@ export interface Dependencies {
   recordFailure(identifier: string): Promise<Date | null>;
   clearFailures(identifier: string): Promise<void>;
   now(): Date;
+  stationKey: string;
+  newCredential(): string;
+  isTrustedDevice(userId: string, credentialHash: string): Promise<boolean>;
+  renewTrustedDevice(userId: string, credentialHash: string, expiresAt: Date): Promise<boolean>;
+  trustDevice(userId: string, credentialHash: string, expiresAt: Date): Promise<void>;
+  endSession(accessToken: string): Promise<void>;
 }
 
 type Body = Record<string, unknown>;
 
+const role = { admin: 2, attendant: 3, customer: 4 };
+const signInRoles = [role.admin, role.attendant, role.customer];
+const validationInMilliseconds = 7 * 24 * 60 * 60 * 1000;
+
+const isProof = (value: unknown) =>
+  typeof value === 'object' && value !== null &&
+  typeof (value as Body).nonce === 'string' && typeof (value as Body).signature === 'string';
+
 const rules: Record<string, (value: unknown) => boolean> = {
   identifier: (value) => typeof value === 'string' && value.trim() !== '',
   password: (value) => typeof value === 'string' && /^\d{6}$/.test(value),
+  proof: (value) => value === undefined || isProof(value),
+  credential: (value) => value === undefined || typeof value === 'string',
 };
+
+interface Attempt {
+  identifier: string;
+  password: string;
+  proof?: StationProof;
+  credential?: string;
+}
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -63,31 +88,35 @@ export async function handleSignIn(
     return json(400, { reason: 'invalid_field', field });
   }
 
-  const identifier = body.identifier as string;
-  const lockEnd = await dependencies.lockedUntil(identifier);
+  const attempt = body as unknown as Attempt;
+  const lockEnd = await dependencies.lockedUntil(attempt.identifier);
 
   if (lockEnd !== null && lockEnd > dependencies.now()) {
     return locked(lockEnd);
   }
 
-  return checkCredentials(identifier, body.password as string, dependencies);
+  return checkCredentials(attempt, dependencies);
 }
 
-async function checkCredentials(
-  identifier: string,
-  password: string,
-  dependencies: Dependencies,
-): Promise<Response> {
-  const account = await dependencies.findAccount(identifier);
-  const session = account?.active ? await dependencies.signIn(account.id, password) : null;
+async function checkCredentials(attempt: Attempt, dependencies: Dependencies): Promise<Response> {
+  const account = await dependencies.findAccount(attempt.identifier);
+  const session = account?.active ? await dependencies.signIn(account.id, attempt.password) : null;
 
   if (account === null || session === null) {
-    const lockEnd = await dependencies.recordFailure(identifier);
+    const lockEnd = await dependencies.recordFailure(attempt.identifier);
 
     return lockEnd === null ? json(401, { reason: 'invalid_credentials' }) : locked(lockEnd);
   }
 
-  await dependencies.clearFailures(identifier);
+  const access = await checkAccess(account, attempt, dependencies);
+
+  if (access.refusal !== undefined) {
+    await dependencies.endSession(session.accessToken);
+
+    return json(403, { reason: access.refusal });
+  }
+
+  await dependencies.clearFailures(attempt.identifier);
 
   return json(200, {
     user_id: account.id,
@@ -95,5 +124,72 @@ async function checkCredentials(
     temporary_password: account.temporaryPassword,
     access_token: session.accessToken,
     refresh_token: session.refreshToken,
+    credential: access.credential ?? null,
   });
+}
+
+interface Access {
+  refusal?: string;
+  credential?: string;
+}
+
+async function checkAccess(
+  account: Account,
+  attempt: Attempt,
+  dependencies: Dependencies,
+): Promise<Access> {
+  if (!signInRoles.includes(account.role)) {
+    return { refusal: 'role_not_allowed' };
+  }
+
+  if (account.role === role.customer) {
+    return {};
+  }
+
+  const onStationNetwork = attempt.proof !== undefined &&
+    await isValidProof(attempt.proof, dependencies.stationKey, dependencies.now());
+
+  if (account.role === role.attendant) {
+    return onStationNetwork ? {} : { refusal: 'outside_station_network' };
+  }
+
+  return onStationNetwork
+    ? await validateDevice(account, attempt, dependencies)
+    : await checkValidatedDevice(account, attempt, dependencies);
+}
+
+async function validateDevice(
+  account: Account,
+  attempt: Attempt,
+  dependencies: Dependencies,
+): Promise<Access> {
+  const expiresAt = new Date(dependencies.now().getTime() + validationInMilliseconds);
+
+  if (
+    attempt.credential !== undefined &&
+    await dependencies.renewTrustedDevice(
+      account.id,
+      await sha256Hex(attempt.credential),
+      expiresAt,
+    )
+  ) {
+    return {};
+  }
+
+  const credential = dependencies.newCredential();
+
+  await dependencies.trustDevice(account.id, await sha256Hex(credential), expiresAt);
+
+  return { credential };
+}
+
+async function checkValidatedDevice(
+  account: Account,
+  attempt: Attempt,
+  dependencies: Dependencies,
+): Promise<Access> {
+  const trusted = attempt.credential !== undefined &&
+    await dependencies.isTrustedDevice(account.id, await sha256Hex(attempt.credential));
+
+  return trusted ? {} : { refusal: 'outside_station_network' };
 }
