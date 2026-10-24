@@ -1,9 +1,17 @@
-import 'package:conecta/core/domain/document.dart';
 import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/features/access/domain/network_proof.dart';
+import 'package:conecta/features/access/domain/sign_in_outcome.dart';
 
 abstract interface class AuthRepository {
-  Future<Session> signIn(Document identifier, Password password);
+  Future<SignInOutcome> signIn(
+    String identifier,
+    Password password, {
+    NetworkProof? proof,
+    String? deviceCredential,
+  });
+
+  Future<Session?> currentSession();
 
   Future<void> signOut();
 }

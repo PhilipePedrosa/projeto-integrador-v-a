@@ -16,16 +16,23 @@ class SignInEntry extends StatelessWidget {
 
     return BlocProvider(
       create: (_) => SignInCubit(
-        signIn: SignIn(dependencies.authRepository),
+        signIn: SignIn(
+          dependencies.authRepository,
+          dependencies.stationNetworkVerifier,
+          dependencies.credentialVault,
+        ),
         checkStationNetwork: CheckStationNetwork(
           dependencies.stationNetworkVerifier,
+          dependencies.credentialVault,
         ),
       )..checkStationNetwork(),
       child: SignInPage(
-        onSignedIn: (_) =>
+        onSignedIn: (session) =>
             Navigator.of(context)
-                .pushNamedAndRemoveUntil(Routes.customerHome, (_) => false),
+                .pushNamedAndRemoveUntil(homeRoute(session.role), (_) => false),
         onCreateAccount: () => Navigator.of(context).pushNamed(Routes.signUp),
+        onOperatorSignIn: () =>
+            Navigator.of(context).pushNamed(Routes.operatorSignIn),
       ),
     );
   }

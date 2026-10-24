@@ -12,14 +12,19 @@ void main() {
   final now = DateTime.utc(2026, 10, 21, 22);
   late FakeAuthRepository repository;
 
-  SignInCubit cubit({Exception? failure, NetworkProof? proof}) {
+  SignInCubit cubit({
+    Exception? failure,
+    NetworkProof? proof,
+    String? credential,
+  }) {
     repository = FakeAuthRepository(failure: failure);
 
+    final verifier = FakeStationNetworkVerifier(proof);
+    final vault = FakeCredentialVault(stored: credential);
+
     return SignInCubit(
-      signIn: SignIn(repository),
-      checkStationNetwork: CheckStationNetwork(
-        FakeStationNetworkVerifier(proof),
-      ),
+      signIn: SignIn(repository, verifier, vault),
+      checkStationNetwork: CheckStationNetwork(verifier, vault),
       now: () => now,
     );
   }
@@ -119,8 +124,17 @@ void main() {
 
       await signIn.checkStationNetwork();
 
-      expect(signIn.state.networkProof, same(proof));
+      expect(signIn.state.operatorAccess, isTrue);
       expect(signIn.state.accessMode, AccessMode.customer);
+    });
+
+    test('offers the operator access on a validated administrator device '
+        '(RF04)', () async {
+      final signIn = cubit(credential: 'credential');
+
+      await signIn.checkStationNetwork();
+
+      expect(signIn.state.operatorAccess, isTrue);
     });
 
     test('keeps only the customer access outside the station network '
@@ -129,7 +143,7 @@ void main() {
 
       await signIn.checkStationNetwork();
 
-      expect(signIn.state.networkProof, isNull);
+      expect(signIn.state.operatorAccess, isFalse);
       expect(signIn.state.errorMessage, isNull);
     });
 

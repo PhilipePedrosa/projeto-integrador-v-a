@@ -12,6 +12,7 @@ AppDependencies fakeDependencies({
   FakePreferencesRepository? preferencesRepository,
   FakeLinkOpener? linkOpener,
   StationNetworkVerifier? stationNetworkVerifier,
+  FakeCredentialVault? credentialVault,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -20,6 +21,8 @@ AppDependencies fakeDependencies({
     customerRepository: customerRepository ?? FakeCustomerRepository(),
     postalCodeLookup: FakePostalCodeLookup(),
     localCache: FakeLocalCache(auth.events),
+    credentialVault:
+        credentialVault ?? FakeCredentialVault(events: auth.events),
     preferencesRepository: preferencesRepository ?? FakePreferencesRepository(),
     linkOpener: linkOpener ?? FakeLinkOpener(),
     stationNetworkVerifier:

@@ -1,9 +1,10 @@
 begin;
-select plan(6);
+select plan(7);
 
 select has_role('anon');
 select has_role('authenticated');
 select has_role('service_role');
+select has_role('supabase_auth_admin');
 select has_table('auth', 'users', 'auth.users exists for foreign keys');
 select has_function('auth', 'uid', 'auth.uid() exists for row level security');
 

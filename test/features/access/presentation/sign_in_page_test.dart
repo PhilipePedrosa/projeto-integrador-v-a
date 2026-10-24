@@ -19,6 +19,7 @@ void main() {
   late FakeAuthRepository repository;
   late List<Session> signedIn;
   late int createAccountTaps;
+  late int operatorSignInTaps;
 
   Future<void> pumpPage(
     WidgetTester tester, {
@@ -29,20 +30,23 @@ void main() {
     repository = FakeAuthRepository(failure: failure);
     signedIn = [];
     createAccountTaps = 0;
+    operatorSignInTaps = 0;
+
+    final verifier = FakeStationNetworkVerifier(proof);
+    final vault = FakeCredentialVault();
 
     await tester.pumpWidget(
       CupertinoApp(
         theme: theme ?? ConectaTheme.light(),
         home: BlocProvider(
           create: (_) => SignInCubit(
-            signIn: SignIn(repository),
-            checkStationNetwork: CheckStationNetwork(
-              FakeStationNetworkVerifier(proof),
-            ),
+            signIn: SignIn(repository, verifier, vault),
+            checkStationNetwork: CheckStationNetwork(verifier, vault),
           )..checkStationNetwork(),
           child: SignInPage(
             onSignedIn: signedIn.add,
             onCreateAccount: () => createAccountTaps++,
+            onOperatorSignIn: () => operatorSignInTaps++,
           ),
         ),
       ),
@@ -146,6 +150,30 @@ void main() {
       findsNothing,
     );
     expect(find.byType(Text), findsNWidgets(4));
+  });
+
+  testWidgets('shows the operator access when "Operador" is chosen (T03, '
+      'RF05)', (tester) async {
+    await pumpPage(
+      tester,
+      proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('Operador'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(CupertinoTextFormFieldRow, 'CPF ou CNPJ'),
+      findsNothing,
+    );
+    expect(find.text('Modo Hot Petro'), findsOneWidget);
+    expect(find.text('Resgate de pontos'), findsOneWidget);
+
+    await tester.tap(find.text('Entrar como operador'));
+    await tester.pumpAndSettle();
+
+    expect(operatorSignInTaps, 1);
   });
 
   for (final (name, theme) in [

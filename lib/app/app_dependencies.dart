@@ -1,4 +1,5 @@
 import 'package:conecta/features/access/domain/auth_repository.dart';
+import 'package:conecta/features/access/domain/credential_vault.dart';
 import 'package:conecta/features/access/domain/link_opener.dart';
 import 'package:conecta/features/access/domain/local_cache.dart';
 import 'package:conecta/features/access/domain/preferences_repository.dart';
@@ -12,6 +13,7 @@ class AppDependencies {
     required this.customerRepository,
     required this.postalCodeLookup,
     required this.localCache,
+    required this.credentialVault,
     required this.preferencesRepository,
     required this.linkOpener,
     required this.stationNetworkVerifier,
@@ -21,6 +23,7 @@ class AppDependencies {
   final CustomerRepository customerRepository;
   final PostalCodeLookup postalCodeLookup;
   final LocalCache localCache;
+  final CredentialVault credentialVault;
   final PreferencesRepository preferencesRepository;
   final LinkOpener linkOpener;
   final StationNetworkVerifier stationNetworkVerifier;
