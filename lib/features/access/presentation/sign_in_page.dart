@@ -1,6 +1,6 @@
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/components/brand_logo.dart';
-import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/access/presentation/error_message.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter/cupertino.dart';
@@ -10,11 +10,13 @@ class SignInPage extends StatelessWidget {
   const SignInPage({
     required this.onSignedIn,
     required this.onCreateAccount,
+    required this.onOperatorSignIn,
     super.key,
   });
 
   final ValueChanged<Session> onSignedIn;
   final VoidCallback onCreateAccount;
+  final VoidCallback onOperatorSignIn;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +25,8 @@ class SignInPage extends StatelessWidget {
       listener: (context, state) => onSignedIn(state.session!),
       builder: (context, state) {
         final cubit = context.read<SignInCubit>();
+        final operator =
+            state.operatorAccess && state.accessMode == AccessMode.operator;
 
         return CupertinoPageScaffold(
           child: SafeArea(
@@ -34,51 +38,14 @@ class SignInPage extends StatelessWidget {
                     children: [
                       const Center(child: BrandLogo(width: 180)),
                       const SizedBox(height: 24),
-                      CupertinoFormSection.insetGrouped(
-                        children: [
-                          CupertinoTextFormFieldRow(
-                            prefix: const Text('CPF ou CNPJ'),
-                            initialValue: state.identifier,
-                            textAlign: TextAlign.end,
-                            onChanged: cubit.enterIdentifier,
-                          ),
-                        ],
-                      ),
-                      if (state.identifierError case final error?)
-                        _ErrorMessage(error),
-                      CupertinoFormSection.insetGrouped(
-                        children: [
-                          CupertinoTextFormFieldRow(
-                            prefix: const Text('Senha'),
-                            initialValue: state.password,
-                            keyboardType: TextInputType.number,
-                            obscureText: true,
-                            textAlign: TextAlign.end,
-                            onChanged: cubit.enterPassword,
-                          ),
-                        ],
-                      ),
-                      for (final error in [
-                        ?state.passwordError,
-                        ?state.errorMessage,
-                      ])
-                        _ErrorMessage(error),
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: CupertinoButton.filled(
-                          onPressed: state.isBusy ? null : cubit.signIn,
-                          child: const Text('Entrar'),
-                        ),
-                      ),
-                      CupertinoButton(
-                        minimumSize: const Size.square(48),
-                        onPressed: onCreateAccount,
-                        child: const Text('Criar conta'),
-                      ),
+                      if (operator)
+                        _OperatorAccess(onOperatorSignIn: onOperatorSignIn)
+                      else
+                        ..._customerAccess(state, cubit),
                     ],
                   ),
                 ),
-                if (state.networkProof != null)
+                if (state.operatorAccess)
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: CupertinoSlidingSegmentedControl<AccessMode>(
@@ -97,20 +64,82 @@ class SignInPage extends StatelessWidget {
       },
     );
   }
+
+  List<Widget> _customerAccess(SignInState state, SignInCubit cubit) {
+    return [
+      CupertinoFormSection.insetGrouped(
+        children: [
+          CupertinoTextFormFieldRow(
+            prefix: const Text('CPF ou CNPJ'),
+            initialValue: state.identifier,
+            textAlign: TextAlign.end,
+            onChanged: cubit.enterIdentifier,
+          ),
+        ],
+      ),
+      if (state.identifierError case final error?) ErrorMessage(error),
+      CupertinoFormSection.insetGrouped(
+        children: [
+          CupertinoTextFormFieldRow(
+            prefix: const Text('Senha'),
+            initialValue: state.password,
+            keyboardType: TextInputType.number,
+            obscureText: true,
+            textAlign: TextAlign.end,
+            onChanged: cubit.enterPassword,
+          ),
+        ],
+      ),
+      for (final error in [?state.passwordError, ?state.errorMessage])
+        ErrorMessage(error),
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: CupertinoButton.filled(
+          onPressed: state.isBusy ? null : cubit.signIn,
+          child: const Text('Entrar'),
+        ),
+      ),
+      CupertinoButton(
+        minimumSize: const Size.square(48),
+        onPressed: onCreateAccount,
+        child: const Text('Criar conta'),
+      ),
+    ];
+  }
 }
 
-class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage(this.message);
+class _OperatorAccess extends StatelessWidget {
+  const _OperatorAccess({required this.onOperatorSignIn});
 
-  final String message;
+  final VoidCallback onOperatorSignIn;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 36),
-      child: Text(
-        message,
-        style: TextStyle(color: ConectaTheme.errorColor.resolveFrom(context)),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            height: 96,
+            child: CupertinoButton.filled(
+              onPressed: onOperatorSignIn,
+              child: const Text('Entrar como operador'),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const SizedBox(
+            width: double.infinity,
+            height: 96,
+            child: CupertinoButton.tinted(
+              onPressed: null,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text('Modo Hot Petro'), Text('Resgate de pontos')],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

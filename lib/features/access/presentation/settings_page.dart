@@ -1,10 +1,15 @@
 import 'package:conecta/features/access/domain/app_theme.dart';
+import 'package:conecta/features/access/presentation/error_message.dart';
 import 'package:conecta/features/access/presentation/settings_cubit.dart';
+import 'package:conecta/features/access/presentation/sign_out_cubit.dart';
+import 'package:conecta/features/access/presentation/sign_out_state.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({this.onSignedOut, super.key});
+
+  final VoidCallback? onSignedOut;
 
   static const _themeLabels = {
     AppTheme.automatic: 'Automático',
@@ -41,6 +46,8 @@ class SettingsPage extends StatelessWidget {
                         ),
                     ],
                   ),
+                  if (onSignedOut case final onSignedOut?)
+                    _SignOutSection(onSignedOut: onSignedOut),
                 ],
               ),
             ),
@@ -83,5 +90,37 @@ class SettingsPage extends StatelessWidget {
     if (open ?? false) {
       await settings.openDeveloperPage();
     }
+  }
+}
+
+class _SignOutSection extends StatelessWidget {
+  const _SignOutSection({required this.onSignedOut});
+
+  final VoidCallback onSignedOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<SignOutCubit, SignOutState>(
+      listenWhen: (previous, current) => current.signedOut,
+      listener: (context, state) => onSignedOut(),
+      builder: (context, state) {
+        return Column(
+          children: [
+            CupertinoListSection.insetGrouped(
+              children: [
+                CupertinoButton(
+                  minimumSize: const Size.square(48),
+                  onPressed: state.isBusy
+                      ? null
+                      : context.read<SignOutCubit>().signOut,
+                  child: const Text('Sair'),
+                ),
+              ],
+            ),
+            if (state.errorMessage case final message?) ErrorMessage(message),
+          ],
+        );
+      },
+    );
   }
 }
