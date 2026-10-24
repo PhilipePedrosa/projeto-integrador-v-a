@@ -1,8 +1,10 @@
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
 import 'package:conecta/features/access/domain/configure_settings.dart';
+import 'package:conecta/features/access/domain/sign_out.dart';
 import 'package:conecta/features/access/presentation/settings_cubit.dart';
 import 'package:conecta/features/access/presentation/settings_page.dart';
+import 'package:conecta/features/access/presentation/sign_out_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +89,51 @@ void main() {
 
     expect(find.byType(CupertinoAlertDialog), findsNothing);
     expect(linkOpener.opened, isEmpty);
+  });
+
+  testWidgets('does not offer "Sair" to the customer, who signs out in '
+      'Perfil', (tester) async {
+    await pumpPage(tester);
+
+    expect(find.widgetWithText(CupertinoButton, 'Sair'), findsNothing);
+  });
+
+  testWidgets('signs the operator out from "Sair" (T46, RF08)', (tester) async {
+    final repository = FakeAuthRepository();
+    var signedOut = 0;
+
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => SettingsCubit(
+                configureSettings: ConfigureSettings(
+                  FakePreferencesRepository(),
+                ),
+                linkOpener: FakeLinkOpener(),
+              ),
+            ),
+            BlocProvider(
+              create: (_) => SignOutCubit(
+                signOut: SignOut(
+                  repository,
+                  FakeCredentialVault(events: repository.events),
+                  FakeLocalCache(repository.events),
+                ),
+              ),
+            ),
+          ],
+          child: SettingsPage(onSignedOut: () => signedOut++),
+        ),
+      ),
+    );
+
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Sair'));
+    await tester.pumpAndSettle();
+
+    expect(repository.events, ['sign out', 'delete credential', 'clear cache']);
+    expect(signedOut, 1);
   });
 
   for (final (name, theme) in [
