@@ -9,12 +9,14 @@ import 'package:conecta/features/access/domain/station_network_verifier.dart';
 class SignIn {
   const SignIn(this._repository, this._verifier, this._vault);
 
+  static final _systemPassword = RegExp(r'^\d{12}$');
+
   final AuthRepository _repository;
   final StationNetworkVerifier _verifier;
   final CredentialVault _vault;
 
   Future<Session> execute(Document identifier, Password password) async {
-    final outcome = await _repository.signIn(identifier.value, password);
+    final outcome = await _repository.signIn(identifier.value, password.value);
 
     return outcome.session;
   }
@@ -23,7 +25,7 @@ class SignIn {
     try {
       final outcome = await _repository.signIn(
         username,
-        password,
+        password.value,
         proof: await _verifier.getProof(),
         deviceCredential: await _vault.readDeviceCredential(),
       );
@@ -38,5 +40,19 @@ class SignIn {
 
       rethrow;
     }
+  }
+
+  Future<Session> executeAsSystem(String password) async {
+    if (!_systemPassword.hasMatch(password)) {
+      throw const FormatException('The system password has 12 digits.');
+    }
+
+    final outcome = await _repository.signIn(
+      '',
+      password,
+      proof: await _verifier.getProof(),
+    );
+
+    return outcome.session;
   }
 }
