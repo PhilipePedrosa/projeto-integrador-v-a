@@ -77,7 +77,7 @@ void main() {
 
     expect(find.byType(SignInPage), findsOneWidget);
     expect(find.byType(CustomerTabBar), findsNothing);
-    expect(auth.events, ['sign out', 'clear cache']);
+    expect(auth.events, ['sign out', 'delete credential', 'clear cache']);
   });
 
   testWidgets('HU07 criterion 3: the developer link opens only after "Abrir" '
