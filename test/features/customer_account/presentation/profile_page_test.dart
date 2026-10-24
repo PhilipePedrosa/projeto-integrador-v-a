@@ -24,7 +24,11 @@ void main() {
         theme: theme ?? ConectaTheme.light(),
         home: BlocProvider(
           create: (_) => ProfileCubit(
-            signOut: SignOut(repository, FakeLocalCache(repository.events)),
+            signOut: SignOut(
+              repository,
+              FakeCredentialVault(events: repository.events),
+              FakeLocalCache(repository.events),
+            ),
           ),
           child: ProfilePage(onSignedOut: () => signedOut++),
         ),
@@ -38,7 +42,7 @@ void main() {
     await tester.tap(find.widgetWithText(CupertinoButton, 'Sair'));
     await tester.pumpAndSettle();
 
-    expect(repository.events, ['sign out', 'clear cache']);
+    expect(repository.events, ['sign out', 'delete credential', 'clear cache']);
     expect(signedOut, 1);
   });
 
