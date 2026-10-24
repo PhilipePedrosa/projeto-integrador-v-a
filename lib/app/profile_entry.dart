@@ -15,7 +15,11 @@ class ProfileEntry extends StatelessWidget {
 
     return BlocProvider(
       create: (_) => ProfileCubit(
-        signOut: SignOut(dependencies.authRepository, dependencies.localCache),
+        signOut: SignOut(
+          dependencies.authRepository,
+          dependencies.credentialVault,
+          dependencies.localCache,
+        ),
       ),
       child: ProfilePage(
         onSignedOut: () => Navigator.of(

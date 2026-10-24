@@ -5,6 +5,7 @@ import 'package:conecta/core/data/local/local_database.dart';
 import 'package:conecta/features/access/data/drift_local_cache.dart';
 import 'package:conecta/features/access/data/drift_preferences_repository.dart';
 import 'package:conecta/features/access/data/http_station_network_verifier.dart';
+import 'package:conecta/features/access/data/secure_storage_credential_vault.dart';
 import 'package:conecta/features/access/data/supabase_auth_repository.dart';
 import 'package:conecta/features/access/data/url_launcher_link_opener.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
@@ -12,6 +13,7 @@ import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -25,11 +27,13 @@ Future<void> main() async {
   final client = Supabase.instance.client;
   final database = LocalDatabase(driftDatabase(name: 'conecta'));
   final preferences = DriftPreferencesRepository(database);
+  final authRepository = SupabaseAuthRepository(client);
   final dependencies = AppDependencies(
-    authRepository: SupabaseAuthRepository(client),
+    authRepository: authRepository,
     customerRepository: SupabaseCustomerRepository(client),
     postalCodeLookup: ViaCepLookup(http.Client()),
     localCache: DriftLocalCache(database),
+    credentialVault: const SecureStorageCredentialVault(FlutterSecureStorage()),
     preferencesRepository: preferences,
     linkOpener: const UrlLauncherLinkOpener(),
     stationNetworkVerifier: HttpStationNetworkVerifier(
@@ -37,9 +41,10 @@ Future<void> main() async {
       key: const String.fromEnvironment('STATION_KEY'),
     ),
   );
-  final initialRoute = client.auth.currentSession == null
+  final session = await authRepository.currentSession();
+  final initialRoute = session == null
       ? Routes.signIn
-      : Routes.customerHome;
+      : homeRoute(session.role);
 
   runApp(
     RepositoryProvider.value(

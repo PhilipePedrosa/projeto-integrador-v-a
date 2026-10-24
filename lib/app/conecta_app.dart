@@ -1,5 +1,8 @@
+import 'package:conecta/app/admin_tab_bar.dart';
 import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/app/attendant_tab_bar.dart';
 import 'package:conecta/app/customer_tab_bar.dart';
+import 'package:conecta/app/operator_sign_in_entry.dart';
 import 'package:conecta/app/routes.dart';
 import 'package:conecta/app/sign_in_entry.dart';
 import 'package:conecta/app/sign_up_entry.dart';
@@ -43,7 +46,10 @@ class ConectaApp extends StatelessWidget {
         routes: {
           Routes.signIn: (_) => const SignInEntry(),
           Routes.signUp: (_) => const SignUpEntry(),
+          Routes.operatorSignIn: (_) => const OperatorSignInEntry(),
           Routes.customerHome: (_) => const CustomerTabBar(),
+          Routes.adminHome: (_) => const AdminTabBar(),
+          Routes.attendantHome: (_) => const AttendantTabBar(),
         },
       ),
     );
