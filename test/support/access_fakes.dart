@@ -1,3 +1,4 @@
+import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
@@ -16,12 +17,17 @@ class FakeAuthRepository implements AuthRepository {
     this.role = Role.customer,
     this.issuedCredential,
     this.current,
+    this.temporaryPassword = false,
+    this.changeFailure,
   });
 
   final Exception? failure;
   final Role role;
   final String? issuedCredential;
   final Session? current;
+  final bool temporaryPassword;
+  final Exception? changeFailure;
+  final changedPasswords = <String>[];
   final attempts = <(String, String)>[];
   final proofs = <NetworkProof?>[];
   final credentials = <String?>[];
@@ -46,9 +52,21 @@ class FakeAuthRepository implements AuthRepository {
       session: Session(
         userId: role == Role.customer ? 'customer-1' : 'operator-1',
         role: role,
+        temporaryPassword: temporaryPassword,
       ),
       deviceCredential: issuedCredential,
     );
+  }
+
+  @override
+  Future<Session> changePassword(Password newPassword) async {
+    if (changeFailure case final failure?) {
+      throw failure;
+    }
+
+    changedPasswords.add(newPassword.value);
+
+    return Session(userId: 'operator-1', role: role);
   }
 
   @override
