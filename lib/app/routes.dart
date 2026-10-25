@@ -7,6 +7,7 @@ abstract final class Routes {
   static const customerHome = 'customer-home';
   static const adminHome = 'admin-home';
   static const attendantHome = 'attendant-home';
+  static const systemHome = 'system-home';
 }
 
 String homeRoute(Role role) {
@@ -14,6 +15,7 @@ String homeRoute(Role role) {
     Role.customer => Routes.customerHome,
     Role.admin => Routes.adminHome,
     Role.attendant => Routes.attendantHome,
-    Role.system || Role.station => Routes.signIn,
+    Role.system => Routes.systemHome,
+    Role.station => Routes.signIn,
   };
 }
