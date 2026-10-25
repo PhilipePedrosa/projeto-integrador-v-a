@@ -22,9 +22,8 @@ class OperatorSignInEntry extends StatelessWidget {
         ),
       ),
       child: OperatorSignInPage(
-        onSignedIn: (session) =>
-            Navigator.of(context)
-                .pushNamedAndRemoveUntil(homeRoute(session.role), (_) => false),
+        onSignedIn: (session) => Navigator.of(context)
+            .pushNamedAndRemoveUntil(routeAfterSignIn(session), (_) => false),
       ),
     );
   }
