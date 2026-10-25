@@ -1,3 +1,4 @@
+import 'package:conecta/app/admin_registration_entry.dart';
 import 'package:conecta/app/admin_tab_bar.dart';
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/attendant_tab_bar.dart';
@@ -50,6 +51,7 @@ class ConectaApp extends StatelessWidget {
           Routes.customerHome: (_) => const CustomerTabBar(),
           Routes.adminHome: (_) => const AdminTabBar(),
           Routes.attendantHome: (_) => const AttendantTabBar(),
+          Routes.systemHome: (_) => const AdminRegistrationEntry(),
         },
       ),
     );

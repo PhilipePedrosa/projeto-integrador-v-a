@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/features/access/domain/auth_repository.dart';
@@ -21,7 +20,7 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<SignInOutcome> signIn(
     String identifier,
-    Password password, {
+    String password, {
     NetworkProof? proof,
     String? deviceCredential,
   }) async {
@@ -30,7 +29,7 @@ class SupabaseAuthRepository implements AuthRepository {
         'authenticate',
         body: {
           'identifier': identifier,
-          'password': password.value,
+          'password': password,
           if (proof != null)
             'proof': {'nonce': proof.nonce, 'signature': proof.signature},
           'credential': ?deviceCredential,

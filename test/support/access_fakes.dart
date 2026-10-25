@@ -1,4 +1,3 @@
-import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
@@ -31,11 +30,11 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<SignInOutcome> signIn(
     String identifier,
-    Password password, {
+    String password, {
     NetworkProof? proof,
     String? deviceCredential,
   }) async {
-    attempts.add((identifier, password.value));
+    attempts.add((identifier, password));
     proofs.add(proof);
     credentials.add(deviceCredential);
 

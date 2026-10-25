@@ -45,6 +45,13 @@ function fakeDependencies(overrides: Partial<Dependencies> = {}) {
 
       return Promise.resolve();
     },
+    activeAdminExists: () => Promise.resolve(false),
+    signInSystem: () =>
+      Promise.resolve({
+        userId: 'system-1',
+        accessToken: 'system-access',
+        refreshToken: 'system-refresh',
+      }),
     endSession: (accessToken) => {
       calls.push(`end ${accessToken}`);
 
@@ -100,10 +107,10 @@ Deno.test('rejects a password that is not made of 6 digits (RN14)', async () => 
   }
 });
 
-Deno.test('rejects a body without the identifier', async () => {
+Deno.test('rejects an identifier that is not a text', async () => {
   const { dependencies } = fakeDependencies();
 
-  const result = await signIn({ password: '482915' }, dependencies);
+  const result = await signIn({ identifier: 7, password: '482915' }, dependencies);
 
   assertEquals(result, { status: 400, body: { reason: 'invalid_field', field: 'identifier' } });
 });
@@ -362,4 +369,85 @@ Deno.test('rejects a proof or a credential with the wrong shape', async () => {
     status: 400,
     body: { reason: 'invalid_field', field: 'credential' },
   });
+});
+
+const systemPassword = '211020261900';
+
+Deno.test(
+  'signs in the system user with the date and the minute of Brasília on the ' +
+    'station network while there is no active administrator (HU04 criterion 1, RN09)',
+  async () => {
+    const { dependencies, calls } = fakeDependencies();
+
+    const result = await signIn(
+      { identifier: '', password: systemPassword, proof: await proof() },
+      dependencies,
+    );
+
+    assertEquals(result, {
+      status: 200,
+      body: {
+        user_id: 'system-1',
+        role: 1,
+        temporary_password: false,
+        access_token: 'system-access',
+        refresh_token: 'system-refresh',
+        credential: null,
+      },
+    });
+    assertEquals(calls, ['clear ']);
+  },
+);
+
+Deno.test('refuses the password of the previous minute (HU04 criterion 2)', async () => {
+  const { dependencies, calls } = fakeDependencies();
+
+  const result = await signIn(
+    { identifier: '', password: '211020261859', proof: await proof() },
+    dependencies,
+  );
+
+  assertEquals(result, { status: 401, body: { reason: 'invalid_credentials' } });
+  assertEquals(calls, ['failure ']);
+});
+
+Deno.test(
+  'refuses the system user while there is an active administrator ' +
+    '(HU04 criterion 3, RN10)',
+  async () => {
+    const { dependencies, calls } = fakeDependencies({
+      activeAdminExists: () => Promise.resolve(true),
+    });
+
+    const result = await signIn(
+      { identifier: '', password: systemPassword, proof: await proof() },
+      dependencies,
+    );
+
+    assertEquals(result, { status: 401, body: { reason: 'invalid_credentials' } });
+    assertEquals(calls, ['failure ']);
+  },
+);
+
+Deno.test('refuses the system user outside the station network (RN19A)', async () => {
+  const { dependencies, calls } = fakeDependencies();
+
+  const result = await signIn({ identifier: '', password: systemPassword }, dependencies);
+
+  assertEquals(result, { status: 401, body: { reason: 'invalid_credentials' } });
+  assertEquals(calls, ['failure ']);
+});
+
+Deno.test('takes 12 digits only with the blank user name and 6 digits otherwise (RN16)', async () => {
+  const { dependencies } = fakeDependencies();
+
+  const blankWithSix = await signIn({ identifier: '', password: '482915' }, dependencies);
+  const nameWithTwelve = await signIn(
+    { identifier: 'ana', password: systemPassword },
+    dependencies,
+  );
+
+  for (const result of [blankWithSix, nameWithTwelve]) {
+    assertEquals(result, { status: 400, body: { reason: 'invalid_field', field: 'password' } });
+  }
 });

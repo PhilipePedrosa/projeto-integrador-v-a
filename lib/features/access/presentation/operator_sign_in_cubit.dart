@@ -9,6 +9,10 @@ class OperatorSignInCubit extends Cubit<OperatorSignInState> {
   OperatorSignInCubit({required this._signIn, this._now = DateTime.now})
     : super(const OperatorSignInState());
 
+  static const invalidSystemPassword =
+      'Com o usuário em branco, a senha tem 12 números.';
+  static final _systemPassword = RegExp(r'^\d{12}$');
+
   final SignIn _signIn;
   final DateTime Function() _now;
 
@@ -22,13 +26,14 @@ class OperatorSignInCubit extends Cubit<OperatorSignInState> {
 
   Future<void> signIn() async {
     final username = state.username.trim();
-    final password = _password();
+    final system = username.isEmpty;
 
-    if (username.isEmpty || password == null) {
+    if (system
+        ? !_systemPassword.hasMatch(state.password)
+        : _password() == null) {
       emit(
         state.copyWith(
-          usernameError: username.isEmpty ? 'Informe o nome de usuário.' : null,
-          passwordError: password == null ? invalidPassword : null,
+          passwordError: system ? invalidSystemPassword : invalidPassword,
         ),
       );
 
@@ -38,7 +43,9 @@ class OperatorSignInCubit extends Cubit<OperatorSignInState> {
     emit(state.copyWith(isBusy: true));
 
     try {
-      final session = await _signIn.executeAsOperator(username, password);
+      final session = system
+          ? await _signIn.executeAsSystem(state.password)
+          : await _signIn.executeAsOperator(username, _password()!);
 
       emit(state.copyWith(isBusy: false, session: session));
     } on Exception catch (exception) {

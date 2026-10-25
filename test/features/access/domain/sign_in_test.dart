@@ -112,4 +112,46 @@ void main() {
       expect(vault.stored, isNull);
     });
   });
+
+  group('system user', () {
+    test('signs in with the blank user name, the 12 digits and a fresh proof '
+        '(RN09, RN16)', () async {
+      final repository = FakeAuthRepository(role: Role.system);
+      final signIn = SignIn(
+        repository,
+        FakeStationNetworkVerifier(proof),
+        FakeCredentialVault(stored: 'credential'),
+      );
+
+      final session = await signIn.executeAsSystem('241020261907');
+
+      expect(session.role, Role.system);
+      expect(repository.attempts, [('', '241020261907')]);
+      expect(repository.proofs, [same(proof)]);
+      expect(repository.credentials, [null]);
+    });
+
+    test('refuses a password that is not made of 12 digits', () async {
+      final repository = FakeAuthRepository(role: Role.system);
+      final signIn = SignIn(
+        repository,
+        FakeStationNetworkVerifier(proof),
+        FakeCredentialVault(),
+      );
+
+      for (final password in [
+        '482915',
+        '24102026190',
+        '2410202619071',
+        'a41020261907',
+      ]) {
+        await expectLater(
+          signIn.executeAsSystem(password),
+          throwsFormatException,
+          reason: password,
+        );
+      }
+      expect(repository.attempts, isEmpty);
+    });
+  });
 }

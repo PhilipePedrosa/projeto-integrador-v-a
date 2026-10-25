@@ -22,12 +22,14 @@ export interface Dependencies {
   isTrustedDevice(userId: string, credentialHash: string): Promise<boolean>;
   renewTrustedDevice(userId: string, credentialHash: string, expiresAt: Date): Promise<boolean>;
   trustDevice(userId: string, credentialHash: string, expiresAt: Date): Promise<void>;
+  activeAdminExists(): Promise<boolean>;
+  signInSystem(): Promise<{ userId: string; accessToken: string; refreshToken: string }>;
   endSession(accessToken: string): Promise<void>;
 }
 
 type Body = Record<string, unknown>;
 
-const role = { admin: 2, attendant: 3, customer: 4 };
+const role = { system: 1, admin: 2, attendant: 3, customer: 4 };
 const signInRoles = [role.admin, role.attendant, role.customer];
 const validationInMilliseconds = 7 * 24 * 60 * 60 * 1000;
 
@@ -35,9 +37,12 @@ const isProof = (value: unknown) =>
   typeof value === 'object' && value !== null &&
   typeof (value as Body).nonce === 'string' && typeof (value as Body).signature === 'string';
 
-const rules: Record<string, (value: unknown) => boolean> = {
-  identifier: (value) => typeof value === 'string' && value.trim() !== '',
-  password: (value) => typeof value === 'string' && /^\d{6}$/.test(value),
+const systemTimeZone = 'America/Sao_Paulo';
+
+const rules: Record<string, (value: unknown, body: Body) => boolean> = {
+  identifier: (value) => typeof value === 'string',
+  password: (value, body) =>
+    typeof value === 'string' && (body.identifier === '' ? /^\d{12}$/ : /^\d{6}$/).test(value),
   proof: (value) => value === undefined || isProof(value),
   credential: (value) => value === undefined || typeof value === 'string',
 };
@@ -82,7 +87,7 @@ export async function handleSignIn(
     return json(400, { reason: 'invalid_body' });
   }
 
-  const field = Object.keys(rules).find((name) => !rules[name](body[name]));
+  const field = Object.keys(rules).find((name) => !rules[name](body[name], body));
 
   if (field !== undefined) {
     return json(400, { reason: 'invalid_field', field });
@@ -95,7 +100,52 @@ export async function handleSignIn(
     return locked(lockEnd);
   }
 
-  return checkCredentials(attempt, dependencies);
+  return attempt.identifier === ''
+    ? checkSystemUser(attempt, dependencies)
+    : checkCredentials(attempt, dependencies);
+}
+
+function systemPassword(now: Date): string {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: systemTimeZone,
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(now).map((part) => [part.type, part.value]),
+  );
+
+  return `${parts.day}${parts.month}${parts.year}${parts.hour}${parts.minute}`;
+}
+
+async function checkSystemUser(attempt: Attempt, dependencies: Dependencies): Promise<Response> {
+  const now = dependencies.now();
+  const allowed = attempt.password === systemPassword(now) &&
+    attempt.proof !== undefined &&
+    await isValidProof(attempt.proof, dependencies.stationKey, now) &&
+    !await dependencies.activeAdminExists();
+
+  if (!allowed) {
+    const lockEnd = await dependencies.recordFailure(attempt.identifier);
+
+    return lockEnd === null ? json(401, { reason: 'invalid_credentials' }) : locked(lockEnd);
+  }
+
+  const session = await dependencies.signInSystem();
+
+  await dependencies.clearFailures(attempt.identifier);
+
+  return json(200, {
+    user_id: session.userId,
+    role: role.system,
+    temporary_password: false,
+    access_token: session.accessToken,
+    refresh_token: session.refreshToken,
+    credential: null,
+  });
 }
 
 async function checkCredentials(attempt: Attempt, dependencies: Dependencies): Promise<Response> {

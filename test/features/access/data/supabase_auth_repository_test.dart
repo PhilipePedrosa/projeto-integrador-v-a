@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/features/access/data/supabase_auth_repository.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
@@ -54,7 +53,7 @@ void main() {
   late MockSupabaseClient client;
   late MockFunctionsClient functions;
   late MockGoTrueClient auth;
-  final password = Password.create('482915');
+  const password = '482915';
 
   setUp(() {
     client = MockSupabaseClient();

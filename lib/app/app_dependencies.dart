@@ -6,12 +6,14 @@ import 'package:conecta/features/access/domain/preferences_repository.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
+import 'package:conecta/features/operators/domain/operator_repository.dart';
 
 class AppDependencies {
   const AppDependencies({
     required this.authRepository,
     required this.customerRepository,
     required this.postalCodeLookup,
+    required this.operatorRepository,
     required this.localCache,
     required this.credentialVault,
     required this.preferencesRepository,
@@ -22,6 +24,7 @@ class AppDependencies {
   final AuthRepository authRepository;
   final CustomerRepository customerRepository;
   final PostalCodeLookup postalCodeLookup;
+  final OperatorRepository operatorRepository;
   final LocalCache localCache;
   final CredentialVault credentialVault;
   final PreferencesRepository preferencesRepository;

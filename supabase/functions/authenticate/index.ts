@@ -105,6 +105,43 @@ const dependencies: Dependencies = {
     if (error) throw error;
   },
 
+  async activeAdminExists() {
+    const { count, error } = await admin.from('users').select('id', { count: 'exact', head: true })
+      .eq('role', 2).eq('active', true);
+
+    if (error) throw error;
+
+    return (count ?? 0) > 0;
+  },
+
+  async signInSystem() {
+    const { data: system, error: lookupError } = await admin.from('users').select('id')
+      .eq('role', 1).single();
+
+    if (lookupError) throw lookupError;
+
+    const password = dependencies.newCredential();
+    const { data: updated, error: updateError } = await admin.auth.admin.updateUserById(
+      system.id,
+      { password },
+    );
+
+    if (updateError) throw updateError;
+
+    const { data, error } = await anon.auth.signInWithPassword({
+      email: updated.user.email!,
+      password,
+    });
+
+    if (error) throw error;
+
+    return {
+      userId: system.id,
+      accessToken: data.session.access_token,
+      refreshToken: data.session.refresh_token,
+    };
+  },
+
   async endSession(accessToken: string) {
     const { error } = await admin.auth.admin.signOut(accessToken);
 

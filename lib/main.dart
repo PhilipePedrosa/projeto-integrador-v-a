@@ -10,6 +10,7 @@ import 'package:conecta/features/access/data/supabase_auth_repository.dart';
 import 'package:conecta/features/access/data/url_launcher_link_opener.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
+import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
     authRepository: authRepository,
     customerRepository: SupabaseCustomerRepository(client),
     postalCodeLookup: ViaCepLookup(http.Client()),
+    operatorRepository: SupabaseOperatorRepository(client),
     localCache: DriftLocalCache(database),
     credentialVault: const SecureStorageCredentialVault(FlutterSecureStorage()),
     preferencesRepository: preferences,

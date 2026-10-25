@@ -36,7 +36,6 @@ class OperatorSignInPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                if (state.usernameError case final error?) ErrorMessage(error),
                 CupertinoFormSection.insetGrouped(
                   children: [
                     CupertinoTextFormFieldRow(
