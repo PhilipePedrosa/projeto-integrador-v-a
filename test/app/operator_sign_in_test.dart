@@ -169,7 +169,7 @@ void main() {
       Role.customer: Routes.customerHome,
       Role.admin: Routes.adminHome,
       Role.attendant: Routes.attendantHome,
-      Role.system: Routes.signIn,
+      Role.system: Routes.systemHome,
       Role.station: Routes.signIn,
     };
 

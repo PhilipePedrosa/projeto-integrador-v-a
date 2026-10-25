@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'access_fakes.dart';
 import 'customer_account_fakes.dart';
+import 'operators_fakes.dart';
 
 AppDependencies fakeDependencies({
   FakeAuthRepository? authRepository,
@@ -13,6 +14,7 @@ AppDependencies fakeDependencies({
   FakeLinkOpener? linkOpener,
   StationNetworkVerifier? stationNetworkVerifier,
   FakeCredentialVault? credentialVault,
+  FakeOperatorRepository? operatorRepository,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -20,6 +22,7 @@ AppDependencies fakeDependencies({
     authRepository: auth,
     customerRepository: customerRepository ?? FakeCustomerRepository(),
     postalCodeLookup: FakePostalCodeLookup(),
+    operatorRepository: operatorRepository ?? FakeOperatorRepository(),
     localCache: FakeLocalCache(auth.events),
     credentialVault:
         credentialVault ?? FakeCredentialVault(events: auth.events),
