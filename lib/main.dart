@@ -46,7 +46,7 @@ Future<void> main() async {
   final session = await authRepository.currentSession();
   final initialRoute = session == null
       ? Routes.signIn
-      : homeRoute(session.role);
+      : routeAfterSignIn(session);
 
   runApp(
     RepositoryProvider.value(

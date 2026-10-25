@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/features/access/domain/auth_repository.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/access/domain/sign_in_outcome.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:supabase_flutter/supabase_flutter.dart' hide Session;
 
 class SupabaseAuthRepository implements AuthRepository {
@@ -43,6 +45,7 @@ class SupabaseAuthRepository implements AuthRepository {
         session: Session(
           userId: data['user_id']! as String,
           role: _role(data['role']! as int),
+          temporaryPassword: data['temporary_password'] == true,
         ),
         deviceCredential: data['credential'] as String?,
       );
@@ -58,14 +61,20 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<Session?> currentSession() async {
-    final current = _client.auth.currentSession;
-    final code = current == null
-        ? null
-        : _claims(current.accessToken)['user_role'];
+    return _session(_client.auth.currentSession);
+  }
 
-    return code is int
-        ? Session(userId: current!.user.id, role: _role(code))
-        : null;
+  @override
+  Future<Session> changePassword(Password newPassword) async {
+    await _client.functions.invoke(
+      'change-password',
+      body: {'new_password': newPassword.value},
+    );
+
+    final renewed = await _client.auth.refreshSession();
+
+    return _session(renewed.session) ??
+        (throw StateError('The renewed session has no role.'));
   }
 
   @override
@@ -77,6 +86,23 @@ class SupabaseAuthRepository implements AuthRepository {
     }
 
     await _client.auth.signOut();
+  }
+
+  static Session? _session(supabase.Session? current) {
+    if (current == null) {
+      return null;
+    }
+
+    final claims = _claims(current.accessToken);
+    final code = claims['user_role'];
+
+    return code is int
+        ? Session(
+            userId: current.user.id,
+            role: _role(code),
+            temporaryPassword: claims['temporary_password'] == true,
+          )
+        : null;
   }
 
   static Role _role(int code) => Role.values[code - 1];

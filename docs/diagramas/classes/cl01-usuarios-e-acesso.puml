@@ -53,6 +53,7 @@ class TrustedDevice {
 class Session {
   + userId : String
   + role : Role
+  + temporaryPassword : bool
 }
 
 User --> "1" Role

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/features/access/data/supabase_auth_repository.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
@@ -17,11 +18,15 @@ class MockFunctionsClient extends Mock implements FunctionsClient {}
 
 class MockGoTrueClient extends Mock implements GoTrueClient {}
 
-Map<String, Object?> success({int role = 4, String? credential}) {
+Map<String, Object?> success({
+  int role = 4,
+  String? credential,
+  bool temporaryPassword = false,
+}) {
   return {
     'user_id': 'user-1',
     'role': role,
-    'temporary_password': false,
+    'temporary_password': temporaryPassword,
     'access_token': 'access',
     'refresh_token': 'refresh',
     'credential': credential,
@@ -100,6 +105,15 @@ void main() {
       expect(outcome.session.userId, 'user-1');
       expect(outcome.session.role, Role.customer);
       expect(outcome.deviceCredential, isNull);
+      expect(outcome.session.temporaryPassword, isFalse);
+    });
+
+    test('marks the session that still has the temporary password', () async {
+      respondWith(success(role: 3, temporaryPassword: true));
+
+      final outcome = await repository().signIn('ana', '123123');
+
+      expect(outcome.session.temporaryPassword, isTrue);
     });
 
     test('sends the proof and the device credential of an operator', () async {
@@ -225,6 +239,21 @@ void main() {
 
       expect(session?.userId, 'user-1');
       expect(session?.role, Role.attendant);
+      expect(session?.temporaryPassword, isFalse);
+    });
+
+    test('reads the temporary password from its claim', () async {
+      when(() => auth.currentSession).thenReturn(
+        authSession({
+          'sub': 'user-1',
+          'user_role': 3,
+          'temporary_password': true,
+        }),
+      );
+
+      final session = await repository().currentSession();
+
+      expect(session?.temporaryPassword, isTrue);
     });
 
     test(
@@ -240,6 +269,48 @@ void main() {
         expect(await repository().currentSession(), isNull);
       },
     );
+  });
+
+  group('password change', () {
+    setUp(() {
+      when(() => functions.invoke('change-password', body: any(named: 'body')))
+          .thenAnswer((_) async => FunctionResponse(status: 204));
+    });
+
+    test('sends the new password to change-password and returns the renewed '
+        'session (sd08)', () async {
+      when(() => auth.refreshSession()).thenAnswer(
+        (_) async => AuthResponse(
+          session: authSession({
+            'sub': 'user-1',
+            'user_role': 3,
+            'temporary_password': false,
+          }),
+        ),
+      );
+
+      final session = await repository().changePassword(
+        Password.create('482915'),
+      );
+
+      verify(
+        () => functions.invoke(
+          'change-password',
+          body: {'new_password': '482915'},
+        ),
+      ).called(1);
+      expect(session.role, Role.attendant);
+      expect(session.temporaryPassword, isFalse);
+    });
+
+    test('fails when the renewed session has no role', () async {
+      when(() => auth.refreshSession()).thenAnswer((_) async => AuthResponse());
+
+      await expectLater(
+        repository().changePassword(Password.create('482915')),
+        throwsStateError,
+      );
+    });
   });
 
   test(
