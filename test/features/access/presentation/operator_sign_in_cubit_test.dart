@@ -43,10 +43,21 @@ void main() {
     },
   );
 
-  test('asks for the user name', () async {
-    final cubit = await signIn(username: ' ');
+  test('signs in the system user with the blank user name and the 12 digits '
+      '(RN09, RN16)', () async {
+    final cubit = await signIn(username: ' ', password: '241020261907');
 
-    expect(cubit.state.usernameError, 'Informe o nome de usuário.');
+    expect(repository.attempts, [('', '241020261907')]);
+    expect(cubit.state.session, isNotNull);
+  });
+
+  test('asks for the 12 digits when the user name is blank (RN16)', () async {
+    final cubit = await signIn(username: '', password: '482915');
+
+    expect(
+      cubit.state.passwordError,
+      'Com o usuário em branco, a senha tem 12 números.',
+    );
     expect(repository.attempts, isEmpty);
   });
 
@@ -58,11 +69,10 @@ void main() {
   });
 
   test('clears the field errors when the operator types again', () async {
-    final cubit = await signIn(username: '', password: '1')
+    final cubit = await signIn(password: '1')
       ..enterUsername('ana')
       ..enterPassword('482915');
 
-    expect(cubit.state.usernameError, isNull);
     expect(cubit.state.passwordError, isNull);
   });
 
