@@ -6,7 +6,6 @@ class OperatorSignInState {
   const OperatorSignInState({
     this.username = '',
     this.password = '',
-    this.usernameError,
     this.passwordError,
     this.errorMessage,
     this.isBusy = false,
@@ -15,7 +14,6 @@ class OperatorSignInState {
 
   final String username;
   final String password;
-  final String? usernameError;
   final String? passwordError;
   final String? errorMessage;
   final bool isBusy;
@@ -24,7 +22,6 @@ class OperatorSignInState {
   OperatorSignInState copyWith({
     String? username,
     String? password,
-    String? usernameError,
     String? passwordError,
     String? errorMessage,
     bool? isBusy,
@@ -33,7 +30,6 @@ class OperatorSignInState {
     return OperatorSignInState(
       username: username ?? this.username,
       password: password ?? this.password,
-      usernameError: usernameError,
       passwordError: passwordError,
       errorMessage: errorMessage,
       isBusy: isBusy ?? this.isBusy,
