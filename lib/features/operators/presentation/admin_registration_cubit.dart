@@ -24,19 +24,10 @@ class AdminRegistrationCubit extends Cubit<AdminRegistrationState> {
     final username = state.username.trim().toLowerCase();
     final name = state.name.trim();
     final cpf = Cpf(state.cpf);
-    final validUsername = _username.hasMatch(username);
+    final invalid = _invalidFields(username, name, cpf);
 
-    if (!validUsername || name.isEmpty || !cpf.isValid()) {
-      emit(
-        state.copyWith(
-          usernameError: validUsername
-              ? null
-              : 'Use de 3 a 30 letras minúsculas, números, ponto, hífen ou '
-                    'sublinhado, começando por uma letra.',
-          nameError: name.isEmpty ? 'Informe o nome.' : null,
-          cpfError: cpf.isValid() ? null : 'Informe um CPF válido.',
-        ),
-      );
+    if (invalid != null) {
+      emit(invalid);
 
       return;
     }
@@ -52,17 +43,7 @@ class AdminRegistrationCubit extends Cubit<AdminRegistrationState> {
 
       emit(state.copyWith(isBusy: false, temporaryPassword: password));
     } on DuplicatedOperatorField catch (error) {
-      emit(
-        state.copyWith(
-          isBusy: false,
-          usernameError: error.field == OperatorField.username
-              ? 'Este nome de usuário já pertence a outro operador.'
-              : null,
-          cpfError: error.field == OperatorField.cpf
-              ? 'Este CPF já pertence a outro operador.'
-              : null,
-        ),
-      );
+      emit(_duplicated(error.field));
     } on Exception {
       emit(
         state.copyWith(
@@ -71,5 +52,38 @@ class AdminRegistrationCubit extends Cubit<AdminRegistrationState> {
         ),
       );
     }
+  }
+
+  AdminRegistrationState? _invalidFields(
+    String username,
+    String name,
+    Cpf cpf,
+  ) {
+    final validUsername = _username.hasMatch(username);
+
+    if (validUsername && name.isNotEmpty && cpf.isValid()) {
+      return null;
+    }
+
+    return state.copyWith(
+      usernameError: validUsername
+          ? null
+          : 'Use de 3 a 30 letras minúsculas, números, ponto, hífen ou '
+                'sublinhado, começando por uma letra.',
+      nameError: name.isEmpty ? 'Informe o nome.' : null,
+      cpfError: cpf.isValid() ? null : 'Informe um CPF válido.',
+    );
+  }
+
+  AdminRegistrationState _duplicated(OperatorField field) {
+    return state.copyWith(
+      isBusy: false,
+      usernameError: field == OperatorField.username
+          ? 'Este nome de usuário já pertence a outro operador.'
+          : null,
+      cpfError: field == OperatorField.cpf
+          ? 'Este CPF já pertence a outro operador.'
+          : null,
+    );
   }
 }
