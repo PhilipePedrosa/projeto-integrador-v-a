@@ -40,6 +40,8 @@ void main() {
       expect(repository.attempts, [('ana', '482915')]);
       expect(cubit.state.session?.role, Role.attendant);
       expect(cubit.state.isBusy, isFalse);
+      expect(cubit.state.login?.identifier, 'ana');
+      expect(cubit.state.login?.password, '482915');
     },
   );
 
@@ -49,6 +51,7 @@ void main() {
 
     expect(repository.attempts, [('', '241020261907')]);
     expect(cubit.state.session, isNotNull);
+    expect(cubit.state.login, isNull);
   });
 
   test('asks for the 12 digits when the user name is blank (RN16)', () async {

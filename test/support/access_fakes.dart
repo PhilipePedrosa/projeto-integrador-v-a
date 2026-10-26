@@ -3,6 +3,9 @@ import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
 import 'package:conecta/features/access/domain/auth_repository.dart';
+import 'package:conecta/features/access/domain/biometric_authenticator.dart';
+import 'package:conecta/features/access/domain/biometric_kind.dart';
+import 'package:conecta/features/access/domain/biometric_preference.dart';
 import 'package:conecta/features/access/domain/credential_vault.dart';
 import 'package:conecta/features/access/domain/link_opener.dart';
 import 'package:conecta/features/access/domain/local_cache.dart';
@@ -10,6 +13,7 @@ import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/preferences_repository.dart';
 import 'package:conecta/features/access/domain/sign_in_outcome.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
@@ -77,11 +81,24 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 class FakeCredentialVault implements CredentialVault {
-  FakeCredentialVault({this.stored, List<String>? events})
+  FakeCredentialVault({this.stored, this.login, List<String>? events})
     : events = events ?? [];
 
   String? stored;
+  StoredLogin? login;
   final List<String> events;
+
+  @override
+  Future<void> saveLogin(StoredLogin login) async => this.login = login;
+
+  @override
+  Future<StoredLogin?> readLogin() async => login;
+
+  @override
+  Future<void> deleteLogin() async {
+    login = null;
+    events.add('delete login');
+  }
 
   @override
   Future<String?> readDeviceCredential() async => stored;
@@ -108,7 +125,18 @@ class FakeLocalCache implements LocalCache {
 }
 
 class FakePreferencesRepository implements PreferencesRepository {
+  FakePreferencesRepository({this.biometrics = BiometricPreference.notOffered});
+
   AppTheme stored = AppTheme.automatic;
+  BiometricPreference biometrics;
+
+  @override
+  Future<BiometricPreference> biometricPreference() async => biometrics;
+
+  @override
+  Future<void> setBiometricPreference(BiometricPreference preference) async {
+    biometrics = preference;
+  }
 
   @override
   Future<AppTheme> theme() async => stored;
@@ -131,4 +159,25 @@ class FakeStationNetworkVerifier implements StationNetworkVerifier {
 
   @override
   Future<NetworkProof?> getProof() async => proof;
+}
+
+class FakeBiometricAuthenticator implements BiometricAuthenticator {
+  FakeBiometricAuthenticator({
+    this.kind = BiometricKind.faceId,
+    this.recognizes = true,
+  });
+
+  final BiometricKind? kind;
+  final bool recognizes;
+  var prompts = 0;
+
+  @override
+  Future<BiometricKind?> availableKind() async => kind;
+
+  @override
+  Future<bool> authenticate() async {
+    prompts++;
+
+    return recognizes;
+  }
 }

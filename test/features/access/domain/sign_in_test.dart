@@ -56,7 +56,7 @@ void main() {
         FakeCredentialVault(stored: 'credential'),
       );
 
-      final session = await signIn.executeAsOperator('ana', password);
+      final session = await signIn.executeOnStation('ana', password);
 
       expect(session.role, Role.attendant);
       expect(repository.attempts, [('ana', '482915')]);
@@ -77,7 +77,7 @@ void main() {
           vault,
         );
 
-        await signIn.executeAsOperator('ana', password);
+        await signIn.executeOnStation('ana', password);
 
         expect(vault.stored, 'new-credential');
       },
@@ -91,7 +91,7 @@ void main() {
         vault,
       );
 
-      await signIn.executeAsOperator('ana', password);
+      await signIn.executeOnStation('ana', password);
 
       expect(vault.stored, 'credential');
     });
@@ -106,7 +106,7 @@ void main() {
       );
 
       await expectLater(
-        signIn.executeAsOperator('ana', password),
+        signIn.executeOnStation('ana', password),
         throwsA(isA<OutsideStationNetwork>()),
       );
       expect(vault.stored, isNull);
