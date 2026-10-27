@@ -21,10 +21,10 @@ class SignIn {
     return outcome.session;
   }
 
-  Future<Session> executeAsOperator(String username, Password password) async {
+  Future<Session> executeOnStation(String identifier, Password password) async {
     try {
       final outcome = await _repository.signIn(
-        username,
+        identifier,
         password.value,
         proof: await _verifier.getProof(),
         deviceCredential: await _vault.readDeviceCredential(),

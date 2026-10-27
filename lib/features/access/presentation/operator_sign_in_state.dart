@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable
@@ -10,6 +11,7 @@ class OperatorSignInState {
     this.errorMessage,
     this.isBusy = false,
     this.session,
+    this.login,
   });
 
   final String username;
@@ -18,6 +20,7 @@ class OperatorSignInState {
   final String? errorMessage;
   final bool isBusy;
   final Session? session;
+  final StoredLogin? login;
 
   OperatorSignInState copyWith({
     String? username,
@@ -26,6 +29,7 @@ class OperatorSignInState {
     String? errorMessage,
     bool? isBusy,
     Session? session,
+    StoredLogin? login,
   }) {
     return OperatorSignInState(
       username: username ?? this.username,
@@ -34,6 +38,7 @@ class OperatorSignInState {
       errorMessage: errorMessage,
       isBusy: isBusy ?? this.isBusy,
       session: session ?? this.session,
+      login: login ?? this.login,
     );
   }
 }

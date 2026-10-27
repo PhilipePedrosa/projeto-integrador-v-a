@@ -1,9 +1,9 @@
+import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/access/domain/biometric_preference.dart';
 import 'package:conecta/features/access/domain/remember_login.dart';
 import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:conecta/features/access/presentation/biometric_offer.dart';
-import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
