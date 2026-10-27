@@ -1,4 +1,5 @@
 import 'package:conecta/features/access/domain/auth_repository.dart';
+import 'package:conecta/features/access/domain/biometric_authenticator.dart';
 import 'package:conecta/features/access/domain/credential_vault.dart';
 import 'package:conecta/features/access/domain/link_opener.dart';
 import 'package:conecta/features/access/domain/local_cache.dart';
@@ -19,6 +20,7 @@ class AppDependencies {
     required this.preferencesRepository,
     required this.linkOpener,
     required this.stationNetworkVerifier,
+    required this.biometricAuthenticator,
   });
 
   final AuthRepository authRepository;
@@ -30,4 +32,5 @@ class AppDependencies {
   final PreferencesRepository preferencesRepository;
   final LinkOpener linkOpener;
   final StationNetworkVerifier stationNetworkVerifier;
+  final BiometricAuthenticator biometricAuthenticator;
 }

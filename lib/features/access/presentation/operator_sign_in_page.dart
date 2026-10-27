@@ -1,20 +1,20 @@
-import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/features/access/presentation/error_message.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_state.dart';
+import 'package:conecta/features/access/presentation/signed_in_callback.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OperatorSignInPage extends StatelessWidget {
   const OperatorSignInPage({required this.onSignedIn, super.key});
 
-  final ValueChanged<Session> onSignedIn;
+  final SignedInCallback onSignedIn;
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<OperatorSignInCubit, OperatorSignInState>(
       listenWhen: (previous, current) => previous.session != current.session,
-      listener: (context, state) => onSignedIn(state.session!),
+      listener: (context, state) => onSignedIn(state.session!, state.login),
       builder: (context, state) {
         final cubit = context.read<OperatorSignInCubit>();
 

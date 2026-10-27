@@ -35,7 +35,9 @@ void main() {
               FakeCredentialVault(),
             ),
           ),
-          child: OperatorSignInPage(onSignedIn: signedIn.add),
+          child: OperatorSignInPage(
+            onSignedIn: (session, _) => signedIn.add(session),
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_state.dart';
 import 'package:conecta/features/access/presentation/sign_in_messages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,9 +46,18 @@ class OperatorSignInCubit extends Cubit<OperatorSignInState> {
     try {
       final session = system
           ? await _signIn.executeAsSystem(state.password)
-          : await _signIn.executeAsOperator(username, _password()!);
+          : await _signIn.executeOnStation(username, _password()!);
+      final keepsLogin = !system && !session.temporaryPassword;
 
-      emit(state.copyWith(isBusy: false, session: session));
+      emit(
+        state.copyWith(
+          isBusy: false,
+          session: session,
+          login: keepsLogin
+              ? StoredLogin(identifier: username, password: state.password)
+              : null,
+        ),
+      );
     } on Exception catch (exception) {
       emit(state.copyWith(isBusy: false, errorMessage: _message(exception)));
     }
@@ -64,7 +74,7 @@ class OperatorSignInCubit extends Cubit<OperatorSignInState> {
   String _message(Exception exception) {
     return switch (exception) {
       InvalidCredentials() => 'Usuário ou senha incorretos.',
-      OutsideStationNetwork() => 'O login precisa ser feito na rede do posto.',
+      OutsideStationNetwork() => outsideStationNetwork,
       SignInLocked(:final until) => lockMessage(until, _now()),
       _ => signInFailed,
     };

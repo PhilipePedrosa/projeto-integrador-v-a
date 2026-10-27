@@ -1,4 +1,6 @@
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/features/access/domain/biometric_kind.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:flutter/foundation.dart';
 
 enum AccessMode { customer, operator }
@@ -15,6 +17,8 @@ class SignInState {
     this.session,
     this.operatorAccess = false,
     this.accessMode = AccessMode.customer,
+    this.biometricKind,
+    this.login,
   });
 
   final String identifier;
@@ -26,6 +30,8 @@ class SignInState {
   final Session? session;
   final bool operatorAccess;
   final AccessMode accessMode;
+  final BiometricKind? biometricKind;
+  final StoredLogin? login;
 
   SignInState copyWith({
     String? identifier,
@@ -37,6 +43,8 @@ class SignInState {
     Session? session,
     bool? operatorAccess,
     AccessMode? accessMode,
+    ValueGetter<BiometricKind?>? biometricKind,
+    StoredLogin? login,
   }) {
     return SignInState(
       identifier: identifier ?? this.identifier,
@@ -48,6 +56,10 @@ class SignInState {
       session: session ?? this.session,
       operatorAccess: operatorAccess ?? this.operatorAccess,
       accessMode: accessMode ?? this.accessMode,
+      biometricKind: biometricKind == null
+          ? this.biometricKind
+          : biometricKind(),
+      login: login ?? this.login,
     );
   }
 }

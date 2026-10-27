@@ -1,8 +1,9 @@
-import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/components/brand_logo.dart';
+import 'package:conecta/features/access/presentation/biometric_names.dart';
 import 'package:conecta/features/access/presentation/error_message.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
+import 'package:conecta/features/access/presentation/signed_in_callback.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,7 +15,7 @@ class SignInPage extends StatelessWidget {
     super.key,
   });
 
-  final ValueChanged<Session> onSignedIn;
+  final SignedInCallback onSignedIn;
   final VoidCallback onCreateAccount;
   final VoidCallback onOperatorSignIn;
 
@@ -22,7 +23,7 @@ class SignInPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<SignInCubit, SignInState>(
       listenWhen: (previous, current) => previous.session != current.session,
-      listener: (context, state) => onSignedIn(state.session!),
+      listener: (context, state) => onSignedIn(state.session!, state.login),
       builder: (context, state) {
         final cubit = context.read<SignInCubit>();
         final operator =
@@ -99,6 +100,12 @@ class SignInPage extends StatelessWidget {
           child: const Text('Entrar'),
         ),
       ),
+      if (state.biometricKind case final kind?)
+        CupertinoButton(
+          minimumSize: const Size.square(48),
+          onPressed: state.isBusy ? null : cubit.signInWithBiometrics,
+          child: Text('Entrar com ${biometricName(kind)}'),
+        ),
       CupertinoButton(
         minimumSize: const Size.square(48),
         onPressed: onCreateAccount,

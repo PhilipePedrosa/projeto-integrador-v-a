@@ -15,6 +15,7 @@ AppDependencies fakeDependencies({
   StationNetworkVerifier? stationNetworkVerifier,
   FakeCredentialVault? credentialVault,
   FakeOperatorRepository? operatorRepository,
+  FakeBiometricAuthenticator? biometricAuthenticator,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -30,6 +31,8 @@ AppDependencies fakeDependencies({
     linkOpener: linkOpener ?? FakeLinkOpener(),
     stationNetworkVerifier:
         stationNetworkVerifier ?? FakeStationNetworkVerifier(null),
+    biometricAuthenticator:
+        biometricAuthenticator ?? FakeBiometricAuthenticator(kind: null),
   );
 }
 

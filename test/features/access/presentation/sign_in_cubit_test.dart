@@ -1,7 +1,11 @@
+import 'package:conecta/features/access/domain/biometric_kind.dart';
+import 'package:conecta/features/access/domain/biometric_preference.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
+import 'package:conecta/features/access/domain/sign_in_with_biometrics.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,19 +16,39 @@ void main() {
   final now = DateTime.utc(2026, 10, 21, 22);
   late FakeAuthRepository repository;
 
+  late FakeCredentialVault vault;
+
   SignInCubit cubit({
     Exception? failure,
     NetworkProof? proof,
     String? credential,
+    BiometricPreference biometrics = BiometricPreference.notOffered,
+    bool recognizes = true,
+    bool temporaryPassword = false,
   }) {
-    repository = FakeAuthRepository(failure: failure);
+    repository = FakeAuthRepository(
+      failure: failure,
+      temporaryPassword: temporaryPassword,
+    );
 
     final verifier = FakeStationNetworkVerifier(proof);
-    final vault = FakeCredentialVault(stored: credential);
+
+    vault = FakeCredentialVault(
+      stored: credential,
+      login: const StoredLogin(identifier: '52998224725', password: '482915'),
+    );
+
+    final signIn = SignIn(repository, verifier, vault);
 
     return SignInCubit(
-      signIn: SignIn(repository, verifier, vault),
+      signIn: signIn,
       checkStationNetwork: CheckStationNetwork(verifier, vault),
+      signInWithBiometrics: SignInWithBiometrics(
+        signIn,
+        vault,
+        FakeBiometricAuthenticator(recognizes: recognizes),
+        FakePreferencesRepository(biometrics: biometrics),
+      ),
       now: () => now,
     );
   }
@@ -49,7 +73,23 @@ void main() {
     expect(repository.attempts, [('52998224725', '482915')]);
     expect(signedIn.state.session?.userId, 'customer-1');
     expect(signedIn.state.isBusy, isFalse);
+    expect(signedIn.state.login?.identifier, '52998224725');
+    expect(signedIn.state.login?.password, '482915');
   });
+
+  test(
+    'keeps no login for the biometrics while the password is temporary',
+    () async {
+      final signIn = cubit(temporaryPassword: true)
+        ..enterIdentifier('529.982.247-25')
+        ..enterPassword('123123');
+
+      await signIn.signIn();
+
+      expect(signIn.state.session, isNotNull);
+      expect(signIn.state.login, isNull);
+    },
+  );
 
   test('shows the error in the password field and does not send it '
       '(criterion 2)', () async {
@@ -151,6 +191,71 @@ void main() {
       final signIn = cubit()..chooseAccess(AccessMode.operator);
 
       expect(signIn.state.accessMode, AccessMode.operator);
+    });
+  });
+
+  group('biometrics', () {
+    test('shows the biometrics when it is active (HU06 criterion 2)', () async {
+      final signIn = cubit(biometrics: BiometricPreference.enabled);
+
+      await signIn.checkBiometrics();
+
+      expect(signIn.state.biometricKind, BiometricKind.faceId);
+    });
+
+    test(
+      'hides the biometrics when it is inactive (HU06 criterion 4)',
+      () async {
+        final signIn = cubit(biometrics: BiometricPreference.disabled);
+
+        await signIn.checkBiometrics();
+
+        expect(signIn.state.biometricKind, isNull);
+      },
+    );
+
+    test('signs in with the biometrics, without a login to keep', () async {
+      final signIn = cubit(biometrics: BiometricPreference.enabled);
+
+      await signIn.checkBiometrics();
+      await signIn.signInWithBiometrics();
+
+      expect(repository.attempts, [('52998224725', '482915')]);
+      expect(signIn.state.session?.userId, 'customer-1');
+      expect(signIn.state.login, isNull);
+      expect(signIn.state.isBusy, isFalse);
+    });
+
+    test('keeps the sign-in with the password when the biometrics is '
+        'cancelled', () async {
+      final signIn = cubit(
+        biometrics: BiometricPreference.enabled,
+        recognizes: false,
+      );
+
+      await signIn.signInWithBiometrics();
+
+      expect(signIn.state.session, isNull);
+      expect(signIn.state.isBusy, isFalse);
+      expect(signIn.state.errorMessage, isNull);
+    });
+
+    test('asks for the password and hides the biometrics when the server '
+        'refuses the kept password (HU06 criterion 3)', () async {
+      final signIn = cubit(
+        biometrics: BiometricPreference.enabled,
+        failure: const InvalidCredentials(),
+      );
+
+      await signIn.checkBiometrics();
+      await signIn.signInWithBiometrics();
+
+      expect(
+        signIn.state.errorMessage,
+        'A senha mudou. Entre com a senha para usar a biometria de novo.',
+      );
+      expect(signIn.state.biometricKind, isNull);
+      expect(vault.login, isNull);
     });
   });
 }

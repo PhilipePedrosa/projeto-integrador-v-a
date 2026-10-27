@@ -10,7 +10,9 @@ import 'package:conecta/app/sign_in_entry.dart';
 import 'package:conecta/app/sign_up_entry.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
+import 'package:conecta/features/access/domain/configure_biometrics.dart';
 import 'package:conecta/features/access/domain/configure_settings.dart';
+import 'package:conecta/features/access/presentation/biometric_setting_cubit.dart';
 import 'package:conecta/features/access/presentation/settings_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,14 +31,27 @@ class ConectaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final dependencies = context.read<AppDependencies>();
 
-    return BlocProvider(
-      create: (_) => SettingsCubit(
-        configureSettings: ConfigureSettings(
-          dependencies.preferencesRepository,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => SettingsCubit(
+            configureSettings: ConfigureSettings(
+              dependencies.preferencesRepository,
+            ),
+            linkOpener: dependencies.linkOpener,
+            initialTheme: initialTheme,
+          ),
         ),
-        linkOpener: dependencies.linkOpener,
-        initialTheme: initialTheme,
-      ),
+        BlocProvider(
+          create: (_) => BiometricSettingCubit(
+            configureBiometrics: ConfigureBiometrics(
+              dependencies.preferencesRepository,
+              dependencies.credentialVault,
+              dependencies.biometricAuthenticator,
+            ),
+          ),
+        ),
+      ],
       child: CupertinoApp(
         title: 'Conecta',
         debugShowCheckedModeBanner: false,

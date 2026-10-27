@@ -1,5 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
-import 'package:conecta/app/routes.dart';
+import 'package:conecta/app/signed_in_navigation.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_page.dart';
@@ -22,8 +22,8 @@ class OperatorSignInEntry extends StatelessWidget {
         ),
       ),
       child: OperatorSignInPage(
-        onSignedIn: (session) => Navigator.of(context)
-            .pushNamedAndRemoveUntil(routeAfterSignIn(session), (_) => false),
+        onSignedIn: (session, login) =>
+            openHomeAfterSignIn(context, dependencies, session, login),
       ),
     );
   }
