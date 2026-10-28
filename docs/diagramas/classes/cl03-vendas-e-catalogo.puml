@@ -5,6 +5,7 @@ mainframe class Domínio: vendas e catálogo
 class User
 class Document
 class Fuel {
+  + id : String
   + name : String
   + pricePerLiter : Decimal
   + pointsPerLiter : Decimal
