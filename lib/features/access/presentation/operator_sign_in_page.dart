@@ -1,4 +1,4 @@
-import 'package:conecta/features/access/presentation/error_message.dart';
+import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_state.dart';
 import 'package:conecta/features/access/presentation/signed_in_callback.dart';

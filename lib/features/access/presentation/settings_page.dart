@@ -1,8 +1,8 @@
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
+import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
 import 'package:conecta/features/access/presentation/biometric_names.dart';
 import 'package:conecta/features/access/presentation/biometric_setting_cubit.dart';
-import 'package:conecta/features/access/presentation/error_message.dart';
 import 'package:conecta/features/access/presentation/settings_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_out_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_out_state.dart';
