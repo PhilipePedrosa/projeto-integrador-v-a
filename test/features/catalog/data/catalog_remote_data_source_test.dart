@@ -45,7 +45,7 @@ void main() {
     expect(requests.single.queryParameters, {
       'select': '*',
       'updated_at': 'gt.2026-10-27T09:00:00.000Z',
-      'order': 'updated_at.asc,id.asc',
+      'order': 'updated_at.asc.nullslast,id.asc.nullslast',
       'offset': '50',
       'limit': '50',
     });

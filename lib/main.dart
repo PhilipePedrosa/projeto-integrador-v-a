@@ -2,6 +2,7 @@ import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/routes.dart';
 import 'package:conecta/core/data/local/local_database.dart';
+import 'package:conecta/core/data/synchronizer.dart';
 import 'package:conecta/features/access/data/drift_local_cache.dart';
 import 'package:conecta/features/access/data/drift_preferences_repository.dart';
 import 'package:conecta/features/access/data/http_station_network_verifier.dart';
@@ -9,6 +10,9 @@ import 'package:conecta/features/access/data/local_auth_biometric_authenticator.
 import 'package:conecta/features/access/data/secure_storage_credential_vault.dart';
 import 'package:conecta/features/access/data/supabase_auth_repository.dart';
 import 'package:conecta/features/access/data/url_launcher_link_opener.dart';
+import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
+import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
+import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
@@ -48,6 +52,11 @@ Future<void> main() async {
     biometricAuthenticator: LocalAuthBiometricAuthenticator(
       LocalAuthentication(),
       platform: defaultTargetPlatform,
+    ),
+    catalogRepository: CachedCatalogRepository(
+      CatalogRemoteDataSource(client),
+      CatalogLocalDataSource(database),
+      Synchronizer(database),
     ),
   );
   final session = await authRepository.currentSession();

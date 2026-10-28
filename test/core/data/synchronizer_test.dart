@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:conecta/core/data/local/local_database.dart';
 import 'package:conecta/core/data/synchronizer.dart';
-import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
