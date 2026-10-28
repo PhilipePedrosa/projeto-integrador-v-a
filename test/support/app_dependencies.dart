@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'access_fakes.dart';
+import 'catalog_fakes.dart';
 import 'customer_account_fakes.dart';
 import 'operators_fakes.dart';
 
@@ -16,6 +17,7 @@ AppDependencies fakeDependencies({
   FakeCredentialVault? credentialVault,
   FakeOperatorRepository? operatorRepository,
   FakeBiometricAuthenticator? biometricAuthenticator,
+  FakeCatalogRepository? catalogRepository,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -33,6 +35,7 @@ AppDependencies fakeDependencies({
         stationNetworkVerifier ?? FakeStationNetworkVerifier(null),
     biometricAuthenticator:
         biometricAuthenticator ?? FakeBiometricAuthenticator(kind: null),
+    catalogRepository: catalogRepository ?? FakeCatalogRepository(),
   );
 }
 

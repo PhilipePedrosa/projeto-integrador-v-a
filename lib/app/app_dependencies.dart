@@ -5,6 +5,7 @@ import 'package:conecta/features/access/domain/link_opener.dart';
 import 'package:conecta/features/access/domain/local_cache.dart';
 import 'package:conecta/features/access/domain/preferences_repository.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
+import 'package:conecta/features/catalog/domain/catalog_repository.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/operators/domain/operator_repository.dart';
@@ -21,6 +22,7 @@ class AppDependencies {
     required this.linkOpener,
     required this.stationNetworkVerifier,
     required this.biometricAuthenticator,
+    required this.catalogRepository,
   });
 
   final AuthRepository authRepository;
@@ -33,4 +35,5 @@ class AppDependencies {
   final LinkOpener linkOpener;
   final StationNetworkVerifier stationNetworkVerifier;
   final BiometricAuthenticator biometricAuthenticator;
+  final CatalogRepository catalogRepository;
 }
