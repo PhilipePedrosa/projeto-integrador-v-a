@@ -1,6 +1,6 @@
 import 'package:conecta/core/presentation/components/brand_logo.dart';
+import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/presentation/biometric_names.dart';
-import 'package:conecta/features/access/presentation/error_message.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:conecta/features/access/presentation/signed_in_callback.dart';

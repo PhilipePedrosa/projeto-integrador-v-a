@@ -1,7 +1,7 @@
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/presentation/change_password_cubit.dart';
 import 'package:conecta/features/access/presentation/change_password_state.dart';
-import 'package:conecta/features/access/presentation/error_message.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
