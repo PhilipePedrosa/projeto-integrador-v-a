@@ -1,15 +1,16 @@
 import 'dart:async';
 
-import 'package:conecta/core/data/remote_changes.dart';
 import 'package:conecta/core/data/synchronizer.dart';
 import 'package:conecta/core/domain/fuel.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
+import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/domain/catalog_repository.dart';
+import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 
 class CachedCatalogRepository implements CatalogRepository {
   const CachedCatalogRepository(this._remote, this._local, this._synchronizer);
 
-  final RemoteChanges _remote;
+  final CatalogRemoteDataSource _remote;
   final CatalogLocalDataSource _local;
   final Synchronizer _synchronizer;
 
@@ -20,6 +21,18 @@ class CachedCatalogRepository implements CatalogRepository {
     return _local.fuels().map(
       (fuels) => [for (final fuel in fuels) fuel.toEntity()],
     );
+  }
+
+  @override
+  Future<void> saveFuel(FuelDraft draft) async {
+    await _remote.saveFuel(draft);
+    await _refresh(CatalogLocalDataSource.fuelsTable);
+  }
+
+  @override
+  Future<void> deleteFuel(String id) async {
+    await _remote.deleteFuel(id);
+    await _refresh(CatalogLocalDataSource.fuelsTable);
   }
 
   Future<void> _refresh(String table) async {
