@@ -18,6 +18,7 @@ AppDependencies fakeDependencies({
   FakeOperatorRepository? operatorRepository,
   FakeBiometricAuthenticator? biometricAuthenticator,
   FakeCatalogRepository? catalogRepository,
+  FakeProductImagePicker? productImagePicker,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -36,6 +37,7 @@ AppDependencies fakeDependencies({
     biometricAuthenticator:
         biometricAuthenticator ?? FakeBiometricAuthenticator(kind: null),
     catalogRepository: catalogRepository ?? FakeCatalogRepository(),
+    productImagePicker: productImagePicker ?? FakeProductImagePicker(),
   );
 }
 

@@ -11,24 +11,27 @@ void main() {
 
   setUp(() async {
     database = LocalDatabase(NativeDatabase.memory());
-    await database
-        .into(database.syncStates)
-        .insert(
-          SyncStatesCompanion.insert(
-            syncedTable: 'fuels',
-            lastSyncedAt: DateTime.utc(2026, 10, 27),
-          ),
-        );
+
+    for (final table in ['fuels', 'products']) {
+      await database
+          .into(database.syncStates)
+          .insert(
+            SyncStatesCompanion.insert(
+              syncedTable: table,
+              lastSyncedAt: DateTime.utc(2026, 10, 27),
+            ),
+          );
+    }
   });
 
   tearDown(() => database.close());
 
-  Future<void> cache(Map<String, Object?> fuel) {
+  Future<void> cache(Map<String, Object?> fuel, {String table = 'fuels'}) {
     return database
         .into(database.cacheEntries)
         .insertOnConflictUpdate(
           CacheEntriesCompanion.insert(
-            syncedTable: 'fuels',
+            syncedTable: table,
             id: fuel['id']! as String,
             data: jsonEncode(fuel),
             updatedAt: DateTime.parse(fuel['updated_at']! as String),
@@ -79,5 +82,38 @@ void main() {
 
     await pumpEventQueue();
     await cache(fuelRow('a', 'Etanol'));
+  });
+
+  test('reads the cached products in the store, by name', () async {
+    Map<String, Object?> productRow(
+      String id,
+      String name, {
+      String? deletedAt,
+    }) {
+      return {
+        'id': id,
+        'name': name,
+        'image_path': '$id.jpg',
+        'price': 30,
+        'points_cost': '250.5',
+        'deleted_at': deletedAt,
+        'updated_at': '2026-10-29T12:10:00+00:00',
+      };
+    }
+
+    await cache(productRow('b', 'Caneca'), table: 'products');
+    await cache(productRow('a', 'Boné'), table: 'products');
+    await cache(
+      productRow('c', 'Chaveiro', deletedAt: '2026-10-29T13:00:00+00:00'),
+      table: 'products',
+    );
+    await cache(fuelRow('f', 'Etanol'));
+
+    final products = await CatalogLocalDataSource(database).products().first;
+
+    expect(products.map((product) => product.name), ['Boné', 'Caneca']);
+    expect(products.first.imagePath, 'a.jpg');
+    expect(products.first.price, Decimal.parse('30'));
+    expect(products.first.pointsCost, Decimal.parse('250.5'));
   });
 }

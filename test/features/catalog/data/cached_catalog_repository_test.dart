@@ -4,17 +4,38 @@ import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
+import 'package:conecta/features/catalog/domain/picked_image.dart';
+import 'package:conecta/features/catalog/domain/product_draft.dart';
+
+import 'dart:typed_data';
+
 import 'package:decimal/decimal.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/sync_fakes.dart';
-
-class FakeCatalogRemote extends FakeRemoteChanges
-    implements CatalogRemoteDataSource {
-  FakeCatalogRemote() : super([]);
-
+class FakeCatalogRemote implements CatalogRemoteDataSource {
+  final tables = <String, List<Map<String, Object?>>>{};
+  final requests = <String>[];
   final calls = <String>[];
+
+  set rows(List<Map<String, Object?>> rows) => tables['fuels'] = rows;
+
+  @override
+  Future<List<Map<String, Object?>>> changedSince(
+    String table,
+    DateTime? since, {
+    required int offset,
+    required int limit,
+  }) async {
+    requests.add(table);
+
+    return [
+      for (final row in tables[table] ?? const <Map<String, Object?>>[])
+        if (since == null ||
+            DateTime.parse(row['updated_at']! as String).isAfter(since))
+          row,
+    ];
+  }
 
   @override
   Future<void> saveFuel(FuelDraft draft) async {
@@ -34,14 +55,52 @@ class FakeCatalogRemote extends FakeRemoteChanges
   @override
   Future<void> deleteFuel(String id) async {
     calls.add('delete $id');
-    rows = [
+    tables['fuels'] = [
       {
-        ...rows.single,
+        ...tables['fuels']!.single,
         'deleted_at': '2026-10-28T22:40:00+00:00',
         'updated_at': '2026-10-28T22:40:00+00:00',
       },
     ];
   }
+
+  @override
+  Future<String> uploadImage(PickedImage image) async {
+    calls.add('upload ${image.extension}');
+
+    return 'new.${image.extension}';
+  }
+
+  @override
+  Future<void> saveProduct(ProductDraft draft, {String? imagePath}) async {
+    calls.add('save ${draft.name} with ${imagePath ?? 'the same image'}');
+    tables['products'] = [
+      {
+        'id': draft.id ?? 'p',
+        'name': draft.name,
+        'image_path': imagePath ?? 'old.jpg',
+        'price': '${draft.price}',
+        'points_cost': '${draft.pointsCost}',
+        'deleted_at': null,
+        'updated_at': '2026-10-29T22:30:00+00:00',
+      },
+    ];
+  }
+
+  @override
+  Future<void> deleteProduct(String id) async {
+    calls.add('delete product $id');
+    tables['products'] = [
+      {
+        ...tables['products']!.single,
+        'deleted_at': '2026-10-29T22:40:00+00:00',
+        'updated_at': '2026-10-29T22:40:00+00:00',
+      },
+    ];
+  }
+
+  @override
+  String imageUrl(String path) => 'https://station.test/products/$path';
 }
 
 class OfflineRemoteChanges extends FakeCatalogRemote {
@@ -96,7 +155,7 @@ void main() {
         ['Etanol'],
       ]),
     );
-    expect(remote.requests.single.$1, 'fuels');
+    expect(remote.requests.single, 'fuels');
   });
 
   test('keeps showing the cache without a connection', () async {
@@ -142,4 +201,48 @@ void main() {
       expect(await CatalogLocalDataSource(database).fuels().first, isEmpty);
     },
   );
+
+  group('products (sd31)', () {
+    final draft = ProductDraft(
+      name: 'Boné',
+      price: Decimal.parse('30'),
+      pointsCost: Decimal.parse('250'),
+    );
+
+    test('uploads the new image, saves the product and shows it with the '
+        'public address of the image', () async {
+      final remote = FakeCatalogRemote();
+      final catalog = repository(remote);
+
+      await catalog.saveProduct(
+        draft,
+        PickedImage(bytes: Uint8List(3), extension: 'png'),
+      );
+
+      final products = await catalog.products().first;
+
+      expect(remote.calls, ['upload png', 'save Boné with new.png']);
+      expect(products.single.name, 'Boné');
+      expect(products.single.imageUrl, 'https://station.test/products/new.png');
+    });
+
+    test('keeps the image of a changed product without a new one', () async {
+      final remote = FakeCatalogRemote();
+
+      await repository(remote).saveProduct(draft, null);
+
+      expect(remote.calls, ['save Boné with the same image']);
+    });
+
+    test('deletes the product and takes it out of the store', () async {
+      final remote = FakeCatalogRemote();
+      final catalog = repository(remote);
+
+      await catalog.saveProduct(draft, null);
+      await catalog.deleteProduct('p');
+
+      expect(remote.calls.last, 'delete product p');
+      expect(await catalog.products().first, isEmpty);
+    });
+  });
 }
