@@ -12,7 +12,7 @@ void main() {
   setUp(() async {
     database = LocalDatabase(NativeDatabase.memory());
 
-    for (final table in ['fuels', 'products']) {
+    for (final table in ['fuels', 'products', 'discount_types']) {
       await database
           .into(database.syncStates)
           .insert(
@@ -115,5 +115,43 @@ void main() {
     expect(products.first.imagePath, 'a.jpg');
     expect(products.first.price, Decimal.parse('30'));
     expect(products.first.pointsCost, Decimal.parse('250.5'));
+  });
+
+  test('reads the cached types of discount in use with their fuels', () async {
+    Map<String, Object?> typeRow(
+      String id,
+      String fuelId,
+      Object milestone, {
+      String? deletedAt,
+    }) {
+      return {
+        'id': id,
+        'fuel_id': fuelId,
+        'amount': 20,
+        'milestone_liters': milestone,
+        'validity_days': 30,
+        'non_cumulative': true,
+        'deleted_at': deletedAt,
+        'updated_at': '2026-10-30T12:10:00+00:00',
+      };
+    }
+
+    await cache(fuelRow('g', 'Gasolina comum'));
+    await cache(fuelRow('e', 'Etanol'));
+    await cache(typeRow('t1', 'g', 500), table: 'discount_types');
+    await cache(typeRow('t2', 'g', '200.5'), table: 'discount_types');
+    await cache(typeRow('t3', 'e', 100), table: 'discount_types');
+    await cache(
+      typeRow('t4', 'e', 300, deletedAt: '2026-10-30T13:00:00+00:00'),
+      table: 'discount_types',
+    );
+
+    final types = await CatalogLocalDataSource(database).discountTypes().first;
+
+    expect(types.map((type) => type.id), ['t3', 't2', 't1']);
+    expect(types[1].fuel.name, 'Gasolina comum');
+    expect(types[1].milestoneLiters, Decimal.parse('200.5'));
+    expect(types[1].validityDays, 30);
+    expect(types[1].nonCumulative, isTrue);
   });
 }

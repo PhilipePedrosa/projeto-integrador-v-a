@@ -5,6 +5,7 @@ import 'package:conecta/core/data/synchronizer.dart';
 import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
+import 'package:conecta/features/catalog/domain/discount_type_draft.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 import 'package:conecta/features/catalog/domain/picked_image.dart';
 import 'package:conecta/features/catalog/domain/product_draft.dart';
@@ -94,6 +95,45 @@ class FakeCatalogRemote implements CatalogRemoteDataSource {
         ...tables['products']!.single,
         'deleted_at': '2026-10-29T22:40:00+00:00',
         'updated_at': '2026-10-29T22:40:00+00:00',
+      },
+    ];
+  }
+
+  @override
+  Future<void> saveDiscountType(DiscountTypeDraft draft) async {
+    calls.add('save discount of ${draft.fuelId}');
+    tables['fuels'] = [
+      {
+        'id': 'g',
+        'name': 'Gasolina comum',
+        'price_per_liter': 6.49,
+        'points_per_liter': 1,
+        'deleted_at': null,
+        'updated_at': '2026-10-30T22:00:00+00:00',
+      },
+    ];
+    tables['discount_types'] = [
+      {
+        'id': draft.id ?? 't',
+        'fuel_id': draft.fuelId,
+        'amount': '${draft.amount}',
+        'milestone_liters': '${draft.milestoneLiters}',
+        'validity_days': draft.validityDays,
+        'non_cumulative': draft.nonCumulative,
+        'deleted_at': null,
+        'updated_at': '2026-10-30T22:30:00+00:00',
+      },
+    ];
+  }
+
+  @override
+  Future<void> deleteDiscountType(String id) async {
+    calls.add('delete discount $id');
+    tables['discount_types'] = [
+      {
+        ...tables['discount_types']!.single,
+        'deleted_at': '2026-10-30T22:40:00+00:00',
+        'updated_at': '2026-10-30T22:40:00+00:00',
       },
     ];
   }
@@ -242,6 +282,40 @@ void main() {
 
       expect(remote.calls.last, 'delete product p');
       expect(await catalog.products().first, isEmpty);
+    });
+  });
+
+  group('types of discount (sd32)', () {
+    final draft = DiscountTypeDraft(
+      fuelId: 'g',
+      amount: Decimal.parse('20'),
+      milestoneLiters: Decimal.parse('200'),
+      validityDays: 30,
+      nonCumulative: false,
+    );
+
+    test('saves the type and shows it with its fuel', () async {
+      final remote = FakeCatalogRemote();
+      final catalog = repository(remote);
+
+      await catalog.saveDiscountType(draft);
+
+      final types = await catalog.discountTypes().first;
+
+      expect(remote.calls, ['save discount of g']);
+      expect(types.single.fuel.name, 'Gasolina comum');
+      expect(types.single.amount, Decimal.parse('20'));
+    });
+
+    test('deletes the type and takes it out of the list', () async {
+      final remote = FakeCatalogRemote();
+      final catalog = repository(remote);
+
+      await catalog.saveDiscountType(draft);
+      await catalog.deleteDiscountType('t');
+
+      expect(remote.calls.last, 'delete discount t');
+      expect(await catalog.discountTypes().first, isEmpty);
     });
   });
 }
