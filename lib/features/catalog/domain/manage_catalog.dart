@@ -1,6 +1,8 @@
 import 'package:conecta/features/catalog/domain/catalog_errors.dart';
 import 'package:conecta/features/catalog/domain/catalog_repository.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
+import 'package:conecta/features/catalog/domain/picked_image.dart';
+import 'package:conecta/features/catalog/domain/product_draft.dart';
 import 'package:decimal/decimal.dart';
 
 class ManageCatalog {
@@ -27,4 +29,23 @@ class ManageCatalog {
   }
 
   Future<void> deleteFuel(String id) => _repository.deleteFuel(id);
+
+  Future<void> saveProduct(ProductDraft draft, PickedImage? image) async {
+    final name = draft.name.trim();
+    final invalid = switch (draft) {
+      _ when name.isEmpty => ProductField.name,
+      ProductDraft(id: null) when image == null => ProductField.image,
+      _ when draft.price <= Decimal.zero => ProductField.price,
+      _ when draft.pointsCost <= Decimal.zero => ProductField.pointsCost,
+      _ => null,
+    };
+
+    if (invalid != null) {
+      throw InvalidProductField(invalid);
+    }
+
+    await _repository.saveProduct(draft.withName(name), image);
+  }
+
+  Future<void> deleteProduct(String id) => _repository.deleteProduct(id);
 }

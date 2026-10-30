@@ -13,6 +13,7 @@ import 'package:conecta/features/access/data/url_launcher_link_opener.dart';
 import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
+import 'package:conecta/features/catalog/data/image_picker_product_image_picker.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
@@ -22,6 +23,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -58,6 +60,7 @@ Future<void> main() async {
       CatalogLocalDataSource(database),
       Synchronizer(database),
     ),
+    productImagePicker: ImagePickerProductImagePicker(ImagePicker()),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

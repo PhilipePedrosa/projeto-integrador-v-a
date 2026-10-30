@@ -1,8 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/domain/catalog_errors.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
+import 'package:conecta/features/catalog/domain/picked_image.dart';
+import 'package:conecta/features/catalog/domain/product_draft.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -11,6 +14,10 @@ import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MockSupabaseClient extends Mock implements SupabaseClient {}
+
+class MockStorageClient extends Mock implements SupabaseStorageClient {}
+
+class MockStorageFileApi extends Mock implements StorageFileApi {}
 
 void main() {
   late MockSupabaseClient client;
@@ -112,6 +119,113 @@ void main() {
 
       expect(sent.single.method, 'PATCH');
       expect(requests.single.queryParameters, {'id': 'eq.id-gasoline'});
+      expect((jsonDecode(sent.single.body) as Map<String, Object?>).keys, [
+        'deleted_at',
+      ]);
+    });
+  });
+
+  group('product management (sd31)', () {
+    late MockStorageFileApi bucket;
+
+    setUpAll(() {
+      registerFallbackValue(Uint8List(0));
+      registerFallbackValue(const FileOptions());
+    });
+
+    setUp(() {
+      final storage = MockStorageClient();
+
+      bucket = MockStorageFileApi();
+      when(() => client.storage).thenReturn(storage);
+      when(() => storage.from('products')).thenReturn(bucket);
+    });
+
+    test('uploads the image with a new name to the products space', () async {
+      when(
+        () => bucket.uploadBinary(
+          any(),
+          any(),
+          fileOptions: any(named: 'fileOptions'),
+        ),
+      ).thenAnswer((_) async => 'products/x.png');
+
+      final path = await CatalogRemoteDataSource(client).uploadImage(
+        PickedImage(bytes: Uint8List.fromList([1, 2]), extension: 'png'),
+      );
+      final captured = verify(
+        () => bucket.uploadBinary(
+          captureAny(),
+          captureAny(),
+          fileOptions: captureAny(named: 'fileOptions'),
+        ),
+      ).captured;
+
+      expect(path, matches(RegExp(r'^[0-9a-f]{32}\.png$')));
+      expect(captured[0], path);
+      expect(captured[1], [1, 2]);
+      expect((captured[2] as FileOptions).contentType, 'image/png');
+    });
+
+    test('gives the public address of the image', () {
+      when(() => bucket.getPublicUrl('a.jpg'))
+          .thenReturn('https://station.test/products/a.jpg');
+
+      expect(
+        CatalogRemoteDataSource(client).imageUrl('a.jpg'),
+        'https://station.test/products/a.jpg',
+      );
+    });
+
+    final draft = ProductDraft(
+      name: 'Boné',
+      price: Decimal.parse('30'),
+      pointsCost: Decimal.parse('250'),
+    );
+
+    test('registers a new product with the image', () async {
+      respondWith(201, '');
+
+      await CatalogRemoteDataSource(client)
+          .saveProduct(draft, imagePath: 'a.jpg');
+
+      expect(sent.single.method, 'POST');
+      expect(requests.single.path, '/rest/v1/products');
+      expect(jsonDecode(sent.single.body), {
+        'name': 'Boné',
+        'price': '30',
+        'points_cost': '250',
+        'image_path': 'a.jpg',
+      });
+    });
+
+    test('changes a product without sending the image again', () async {
+      respondWith(204, '');
+
+      await CatalogRemoteDataSource(client).saveProduct(
+        ProductDraft(
+          id: 'id-bone',
+          name: 'Boné',
+          price: Decimal.parse('32'),
+          pointsCost: Decimal.parse('250'),
+        ),
+      );
+
+      expect(sent.single.method, 'PATCH');
+      expect(requests.single.queryParameters, {'id': 'eq.id-bone'});
+      expect(
+        (jsonDecode(sent.single.body) as Map<String, Object?>).keys,
+        unorderedEquals(['name', 'price', 'points_cost']),
+      );
+    });
+
+    test('marks the product as deleted', () async {
+      respondWith(204, '');
+
+      await CatalogRemoteDataSource(client).deleteProduct('id-bone');
+
+      expect(sent.single.method, 'PATCH');
+      expect(requests.single.path, '/rest/v1/products');
       expect((jsonDecode(sent.single.body) as Map<String, Object?>).keys, [
         'deleted_at',
       ]);

@@ -6,6 +6,7 @@ import 'package:conecta/features/access/domain/local_cache.dart';
 import 'package:conecta/features/access/domain/preferences_repository.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
 import 'package:conecta/features/catalog/domain/catalog_repository.dart';
+import 'package:conecta/features/catalog/domain/product_image_picker.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/operators/domain/operator_repository.dart';
@@ -23,6 +24,7 @@ class AppDependencies {
     required this.stationNetworkVerifier,
     required this.biometricAuthenticator,
     required this.catalogRepository,
+    required this.productImagePicker,
   });
 
   final AuthRepository authRepository;
@@ -36,4 +38,5 @@ class AppDependencies {
   final StationNetworkVerifier stationNetworkVerifier;
   final BiometricAuthenticator biometricAuthenticator;
   final CatalogRepository catalogRepository;
+  final ProductImagePicker productImagePicker;
 }
