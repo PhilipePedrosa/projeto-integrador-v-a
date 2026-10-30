@@ -36,6 +36,7 @@ class Refueling {
   + calculatePoints(rule : PointsRule) : Decimal
 }
 class Product {
+  + id : String
   + name : String
   + imageUrl : String
   + price : Decimal
