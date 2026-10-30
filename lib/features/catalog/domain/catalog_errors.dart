@@ -9,3 +9,11 @@ class InvalidFuelField implements Exception {
 class DuplicatedFuelName implements Exception {
   const DuplicatedFuelName();
 }
+
+enum ProductField { name, image, price, pointsCost }
+
+class InvalidProductField implements Exception {
+  const InvalidProductField(this.field);
+
+  final ProductField field;
+}

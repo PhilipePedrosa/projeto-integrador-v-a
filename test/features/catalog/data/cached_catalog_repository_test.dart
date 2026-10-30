@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:conecta/core/data/local/local_database.dart';
 import 'package:conecta/core/data/synchronizer.dart';
 import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
@@ -6,9 +8,6 @@ import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 import 'package:conecta/features/catalog/domain/picked_image.dart';
 import 'package:conecta/features/catalog/domain/product_draft.dart';
-
-import 'dart:typed_data';
-
 import 'package:decimal/decimal.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';

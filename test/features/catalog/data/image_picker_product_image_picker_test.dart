@@ -26,7 +26,9 @@ void main() {
   }
 
   test('picks a reduced image from the gallery', () async {
-    pickReturns(XFile.fromData(Uint8List.fromList([7, 8]), name: 'Foto.PNG'));
+    pickReturns(
+      XFile.fromData(Uint8List.fromList([7, 8]), path: '/tmp/Foto.PNG'),
+    );
 
     final image = await ImagePickerProductImagePicker(picker).pick();
 
@@ -42,7 +44,7 @@ void main() {
   });
 
   test('uses jpg when the file has no extension', () async {
-    pickReturns(XFile.fromData(Uint8List(1), name: 'foto'));
+    pickReturns(XFile.fromData(Uint8List(1), path: '/tmp/foto'));
 
     expect(
       (await ImagePickerProductImagePicker(picker).pick())?.extension,

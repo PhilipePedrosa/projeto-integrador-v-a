@@ -128,6 +128,11 @@ void main() {
   group('product management (sd31)', () {
     late MockStorageFileApi bucket;
 
+    setUpAll(() {
+      registerFallbackValue(Uint8List(0));
+      registerFallbackValue(const FileOptions());
+    });
+
     setUp(() {
       final storage = MockStorageClient();
 
