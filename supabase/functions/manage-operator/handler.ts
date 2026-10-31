@@ -99,6 +99,10 @@ async function mayCreate(
   operator: Operator,
   dependencies: Dependencies,
 ): Promise<boolean> {
+  if (callerRole === adminRole) {
+    return true;
+  }
+
   return callerRole === systemRole && operator.role === adminRole &&
     !await dependencies.activeAdminExists();
 }
