@@ -1,8 +1,10 @@
+import 'package:conecta/core/domain/role.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable
-class AdminRegistrationState {
-  const AdminRegistrationState({
+class OperatorRegistrationState {
+  const OperatorRegistrationState({
+    required this.role,
     this.username = '',
     this.name = '',
     this.cpf = '',
@@ -14,6 +16,7 @@ class AdminRegistrationState {
     this.temporaryPassword,
   });
 
+  final Role role;
   final String username;
   final String name;
   final String cpf;
@@ -24,7 +27,8 @@ class AdminRegistrationState {
   final bool isBusy;
   final String? temporaryPassword;
 
-  AdminRegistrationState copyWith({
+  OperatorRegistrationState copyWith({
+    Role? role,
     String? username,
     String? name,
     String? cpf,
@@ -35,7 +39,8 @@ class AdminRegistrationState {
     bool? isBusy,
     String? temporaryPassword,
   }) {
-    return AdminRegistrationState(
+    return OperatorRegistrationState(
+      role: role ?? this.role,
       username: username ?? this.username,
       name: name ?? this.name,
       cpf: cpf ?? this.cpf,

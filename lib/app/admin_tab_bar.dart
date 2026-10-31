@@ -1,6 +1,7 @@
 import 'package:conecta/app/fuel_management_entry.dart';
 import 'package:conecta/app/operator_settings_entry.dart';
 import 'package:conecta/app/store_management_entry.dart';
+import 'package:conecta/app/users_entry.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -36,6 +37,7 @@ class AdminTabBar extends StatelessWidget {
         ],
       ),
       tabBuilder: (context, index) => switch (index) {
+        1 => const UsersEntry(),
         2 => const StoreManagementEntry(),
         3 => const FuelManagementEntry(),
         4 => const OperatorSettingsEntry(),
