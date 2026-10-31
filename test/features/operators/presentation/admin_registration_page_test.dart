@@ -1,8 +1,9 @@
+import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/operators/domain/operator_errors.dart';
-import 'package:conecta/features/operators/domain/register_admin.dart';
-import 'package:conecta/features/operators/presentation/admin_registration_cubit.dart';
+import 'package:conecta/features/operators/domain/register_operator.dart';
 import 'package:conecta/features/operators/presentation/admin_registration_page.dart';
+import 'package:conecta/features/operators/presentation/operator_registration_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,10 +27,11 @@ void main() {
       CupertinoApp(
         theme: theme ?? ConectaTheme.light(),
         home: BlocProvider(
-          create: (_) => AdminRegistrationCubit(
-            registerAdmin: RegisterAdmin(
+          create: (_) => OperatorRegistrationCubit(
+            registerOperator: RegisterOperator(
               FakeOperatorRepository(failure: failure),
             ),
+            role: Role.admin,
           ),
           child: AdminRegistrationPage(
             onRegistered: registered.add,
@@ -57,6 +59,7 @@ void main() {
 
     expect(find.widgetWithText(CupertinoButton, 'Cadastrar'), findsOne);
     expect(find.widgetWithText(CupertinoButton, 'Sair'), findsOne);
+    expect(find.byType(CupertinoSlidingSegmentedControl<Role>), findsNothing);
   });
 
   testWidgets('reports the temporary password after the registration', (

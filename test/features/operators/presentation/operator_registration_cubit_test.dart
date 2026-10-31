@@ -1,6 +1,7 @@
+import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/features/operators/domain/operator_errors.dart';
-import 'package:conecta/features/operators/domain/register_admin.dart';
-import 'package:conecta/features/operators/presentation/admin_registration_cubit.dart';
+import 'package:conecta/features/operators/domain/register_operator.dart';
+import 'package:conecta/features/operators/presentation/operator_registration_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/operators_fakes.dart';
@@ -8,16 +9,20 @@ import '../../../support/operators_fakes.dart';
 void main() {
   late FakeOperatorRepository repository;
 
-  Future<AdminRegistrationCubit> register({
+  Future<OperatorRegistrationCubit> register({
     String username = 'ana',
     String name = 'Ana Lima',
     String cpf = '529.982.247-25',
+    Role role = Role.admin,
     Exception? failure,
   }) async {
     repository = FakeOperatorRepository(failure: failure);
 
     final cubit =
-        AdminRegistrationCubit(registerAdmin: RegisterAdmin(repository))
+        OperatorRegistrationCubit(
+            registerOperator: RegisterOperator(repository),
+            role: role,
+          )
           ..enterUsername(username)
           ..enterName(name)
           ..enterCpf(cpf);
@@ -28,10 +33,11 @@ void main() {
   }
 
   test('registers the administrator and keeps the temporary password '
-      '(criterion 4)', () async {
+      '(HU04 criterion 4)', () async {
     final cubit = await register(username: ' Ana ');
 
     expect(repository.created.single.username, 'ana');
+    expect(repository.created.single.role, Role.admin);
     expect(cubit.state.temporaryPassword, '123123');
     expect(cubit.state.isBusy, isFalse);
   });
@@ -72,5 +78,26 @@ void main() {
       'Não foi possível cadastrar. Tente de novo.',
     );
     expect(cubit.state.isBusy, isFalse);
+  });
+
+  test('starts with the given role and lets the administrator choose another '
+      '(T34)', () async {
+    repository = FakeOperatorRepository();
+
+    final cubit = OperatorRegistrationCubit(
+      registerOperator: RegisterOperator(repository),
+      role: Role.attendant,
+    );
+
+    expect(cubit.state.role, Role.attendant);
+
+    cubit
+      ..chooseRole(Role.admin)
+      ..enterUsername('bruno')
+      ..enterName('Bruno Reis')
+      ..enterCpf('529.982.247-25');
+    await cubit.register();
+
+    expect(repository.created.single.role, Role.admin);
   });
 }
