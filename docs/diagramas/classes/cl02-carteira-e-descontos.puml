@@ -31,6 +31,7 @@ class WalletTransaction {
   + occurredAt : DateTime
 }
 class DiscountType {
+  + id : String
   + amount : Decimal
   + milestoneLiters : Decimal
   + validityDays : int
