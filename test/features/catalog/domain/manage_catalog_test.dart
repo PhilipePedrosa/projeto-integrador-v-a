@@ -1,4 +1,5 @@
 import 'package:conecta/features/catalog/domain/catalog_errors.dart';
+import 'package:conecta/features/catalog/domain/discount_type_draft.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 import 'package:conecta/features/catalog/domain/manage_catalog.dart';
 import 'package:conecta/features/catalog/domain/product_draft.dart';
@@ -110,6 +111,58 @@ void main() {
       await ManageCatalog(repository).deleteProduct('id-Boné');
 
       expect(repository.deletedProducts, ['id-Boné']);
+    });
+  });
+
+  group('types of discount (RF22)', () {
+    DiscountTypeDraft discountDraft({
+      String? fuelId = 'id-Gasolina comum',
+      String amount = '20',
+      String milestone = '200',
+      int validityDays = 30,
+    }) {
+      return DiscountTypeDraft(
+        fuelId: fuelId,
+        amount: Decimal.parse(amount),
+        milestoneLiters: Decimal.parse(milestone),
+        validityDays: validityDays,
+        nonCumulative: true,
+      );
+    }
+
+    test('saves the type of discount', () async {
+      repository = FakeCatalogRepository([fuel('Gasolina comum', '6.49')]);
+
+      await ManageCatalog(repository).saveDiscountType(discountDraft());
+
+      expect(repository.savedDiscountTypes.single.nonCumulative, isTrue);
+    });
+
+    test('refuses a type without the fuel, with an amount, milestone or '
+        'validity that is not positive', () async {
+      final manage = ManageCatalog(repository);
+
+      for (final (draft, field) in [
+        (discountDraft(fuelId: null), DiscountField.fuel),
+        (discountDraft(amount: '0'), DiscountField.amount),
+        (discountDraft(milestone: '0'), DiscountField.milestoneLiters),
+        (discountDraft(validityDays: 0), DiscountField.validityDays),
+      ]) {
+        await expectLater(
+          manage.saveDiscountType(draft),
+          throwsA(
+            isA<InvalidDiscountField>().having((e) => e.field, 'field', field),
+          ),
+        );
+      }
+
+      expect(repository.savedDiscountTypes, isEmpty);
+    });
+
+    test('deletes the type of discount', () async {
+      await ManageCatalog(repository).deleteDiscountType('id-discount');
+
+      expect(repository.deletedDiscountTypes, ['id-discount']);
     });
   });
 }

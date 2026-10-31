@@ -17,3 +17,11 @@ class InvalidProductField implements Exception {
 
   final ProductField field;
 }
+
+enum DiscountField { fuel, amount, milestoneLiters, validityDays }
+
+class InvalidDiscountField implements Exception {
+  const InvalidDiscountField(this.field);
+
+  final DiscountField field;
+}

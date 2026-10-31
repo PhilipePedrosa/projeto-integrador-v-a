@@ -1,5 +1,6 @@
 import 'package:conecta/features/catalog/domain/catalog_errors.dart';
 import 'package:conecta/features/catalog/domain/catalog_repository.dart';
+import 'package:conecta/features/catalog/domain/discount_type_draft.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 import 'package:conecta/features/catalog/domain/picked_image.dart';
 import 'package:conecta/features/catalog/domain/product_draft.dart';
@@ -48,4 +49,25 @@ class ManageCatalog {
   }
 
   Future<void> deleteProduct(String id) => _repository.deleteProduct(id);
+
+  Future<void> saveDiscountType(DiscountTypeDraft draft) async {
+    final invalid = switch (draft) {
+      DiscountTypeDraft(fuelId: null) => DiscountField.fuel,
+      _ when draft.amount <= Decimal.zero => DiscountField.amount,
+      _ when draft.milestoneLiters <= Decimal.zero =>
+        DiscountField.milestoneLiters,
+      _ when draft.validityDays <= 0 => DiscountField.validityDays,
+      _ => null,
+    };
+
+    if (invalid != null) {
+      throw InvalidDiscountField(invalid);
+    }
+
+    await _repository.saveDiscountType(draft);
+  }
+
+  Future<void> deleteDiscountType(String id) {
+    return _repository.deleteDiscountType(id);
+  }
 }

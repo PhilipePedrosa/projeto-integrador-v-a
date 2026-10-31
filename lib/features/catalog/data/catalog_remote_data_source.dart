@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:conecta/core/data/remote_changes.dart';
 import 'package:conecta/features/catalog/domain/catalog_errors.dart';
+import 'package:conecta/features/catalog/domain/discount_type_draft.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 import 'package:conecta/features/catalog/domain/picked_image.dart';
 import 'package:conecta/features/catalog/domain/product_draft.dart';
@@ -84,6 +85,25 @@ class CatalogRemoteDataSource implements RemoteChanges {
   }
 
   Future<void> deleteProduct(String id) => _markDeleted('products', id);
+
+  Future<void> saveDiscountType(DiscountTypeDraft draft) {
+    final data = {
+      'fuel_id': draft.fuelId,
+      'amount': '${draft.amount}',
+      'milestone_liters': '${draft.milestoneLiters}',
+      'validity_days': draft.validityDays,
+      'non_cumulative': draft.nonCumulative,
+    };
+    final types = _client.rest.from('discount_types');
+
+    return draft.id == null
+        ? types.insert(data)
+        : types.update(data).eq('id', draft.id!);
+  }
+
+  Future<void> deleteDiscountType(String id) {
+    return _markDeleted('discount_types', id);
+  }
 
   Future<void> _markDeleted(String table, String id) {
     return _client.rest

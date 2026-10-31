@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:conecta/core/data/synchronizer.dart';
+import 'package:conecta/core/domain/discount_type.dart';
 import 'package:conecta/core/domain/fuel.dart';
 import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/domain/catalog_repository.dart';
+import 'package:conecta/features/catalog/domain/discount_type_draft.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 import 'package:conecta/features/catalog/domain/picked_image.dart';
 import 'package:conecta/features/catalog/domain/product_draft.dart';
@@ -62,6 +64,32 @@ class CachedCatalogRepository implements CatalogRepository {
   Future<void> deleteProduct(String id) async {
     await _remote.deleteProduct(id);
     await _refresh(CatalogLocalDataSource.productsTable);
+  }
+
+  @override
+  Stream<List<DiscountType>> discountTypes() {
+    unawaited(_refreshDiscountTypes());
+
+    return _local.discountTypes().map(
+      (types) => [for (final type in types) type.toEntity()],
+    );
+  }
+
+  @override
+  Future<void> saveDiscountType(DiscountTypeDraft draft) async {
+    await _remote.saveDiscountType(draft);
+    await _refreshDiscountTypes();
+  }
+
+  @override
+  Future<void> deleteDiscountType(String id) async {
+    await _remote.deleteDiscountType(id);
+    await _refreshDiscountTypes();
+  }
+
+  Future<void> _refreshDiscountTypes() async {
+    await _refresh(CatalogLocalDataSource.fuelsTable);
+    await _refresh(CatalogLocalDataSource.discountTypesTable);
   }
 
   Future<void> _refresh(String table) async {

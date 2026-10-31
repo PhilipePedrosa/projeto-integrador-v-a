@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/domain/catalog_errors.dart';
+import 'package:conecta/features/catalog/domain/discount_type_draft.dart';
 import 'package:conecta/features/catalog/domain/fuel_draft.dart';
 import 'package:conecta/features/catalog/domain/picked_image.dart';
 import 'package:conecta/features/catalog/domain/product_draft.dart';
@@ -226,6 +227,62 @@ void main() {
 
       expect(sent.single.method, 'PATCH');
       expect(requests.single.path, '/rest/v1/products');
+      expect((jsonDecode(sent.single.body) as Map<String, Object?>).keys, [
+        'deleted_at',
+      ]);
+    });
+  });
+
+  group('discount management (sd32)', () {
+    test('registers a new type of discount', () async {
+      respondWith(201, '');
+
+      await CatalogRemoteDataSource(client).saveDiscountType(
+        DiscountTypeDraft(
+          fuelId: 'id-gasoline',
+          amount: Decimal.parse('20'),
+          milestoneLiters: Decimal.parse('200'),
+          validityDays: 30,
+          nonCumulative: false,
+        ),
+      );
+
+      expect(sent.single.method, 'POST');
+      expect(requests.single.path, '/rest/v1/discount_types');
+      expect(jsonDecode(sent.single.body), {
+        'fuel_id': 'id-gasoline',
+        'amount': '20',
+        'milestone_liters': '200',
+        'validity_days': 30,
+        'non_cumulative': false,
+      });
+    });
+
+    test('changes a type of discount', () async {
+      respondWith(204, '');
+
+      await CatalogRemoteDataSource(client).saveDiscountType(
+        DiscountTypeDraft(
+          id: 'id-type',
+          fuelId: 'id-gasoline',
+          amount: Decimal.parse('25'),
+          milestoneLiters: Decimal.parse('200'),
+          validityDays: 15,
+          nonCumulative: true,
+        ),
+      );
+
+      expect(sent.single.method, 'PATCH');
+      expect(requests.single.queryParameters, {'id': 'eq.id-type'});
+    });
+
+    test('marks the type of discount as deleted', () async {
+      respondWith(204, '');
+
+      await CatalogRemoteDataSource(client).deleteDiscountType('id-type');
+
+      expect(sent.single.method, 'PATCH');
+      expect(requests.single.path, '/rest/v1/discount_types');
       expect((jsonDecode(sent.single.body) as Map<String, Object?>).keys, [
         'deleted_at',
       ]);
