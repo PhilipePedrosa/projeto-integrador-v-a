@@ -1,9 +1,10 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/routes.dart';
+import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/features/access/domain/sign_out.dart';
-import 'package:conecta/features/operators/domain/register_admin.dart';
-import 'package:conecta/features/operators/presentation/admin_registration_cubit.dart';
+import 'package:conecta/features/operators/domain/register_operator.dart';
 import 'package:conecta/features/operators/presentation/admin_registration_page.dart';
+import 'package:conecta/features/operators/presentation/operator_registration_cubit.dart';
 import 'package:conecta/features/operators/presentation/temporary_password_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,8 +17,9 @@ class AdminRegistrationEntry extends StatelessWidget {
     final dependencies = context.read<AppDependencies>();
 
     return BlocProvider(
-      create: (_) => AdminRegistrationCubit(
-        registerAdmin: RegisterAdmin(dependencies.operatorRepository),
+      create: (_) => OperatorRegistrationCubit(
+        registerOperator: RegisterOperator(dependencies.operatorRepository),
+        role: Role.admin,
       ),
       child: AdminRegistrationPage(
         onRegistered: (password) => Navigator.of(context).push(

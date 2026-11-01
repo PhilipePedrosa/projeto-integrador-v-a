@@ -13,7 +13,7 @@ const dependencies: Dependencies = {
     if (authError || caller.user === null) return null;
 
     const { data, error } = await admin.from('users').select('role')
-      .eq('id', caller.user.id).maybeSingle();
+      .eq('id', caller.user.id).eq('active', true).maybeSingle();
 
     if (error) throw error;
 

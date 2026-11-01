@@ -2,11 +2,17 @@ import { assertEquals } from '@std/assert';
 import { type Dependencies, handleOperatorRequest } from './handler.ts';
 
 const validBody = { username: 'ana', name: 'Ana Lima', cpf: '52998224725', role: 2 };
+const callerRoles: Record<string, number> = {
+  'system-token': 1,
+  'admin-token': 2,
+  'attendant-token': 3,
+  'customer-token': 4,
+};
 
 function fakeDependencies(overrides: Partial<Dependencies> = {}) {
   const calls: string[] = [];
   const dependencies: Dependencies = {
-    callerRole: (token) => Promise.resolve(token === 'system-token' ? 1 : null),
+    callerRole: (token) => Promise.resolve(callerRoles[token] ?? null),
     activeAdminExists: () => Promise.resolve(false),
     usernameExists: () => Promise.resolve(false),
     operatorCpfExists: () => Promise.resolve(false),
@@ -142,4 +148,40 @@ Deno.test('answers 404 to other routes and 405 to other methods', async () => {
 
   assertEquals(other.status, 404);
   assertEquals(get.status, 405);
+});
+
+Deno.test(
+  'lets an active administrator create attendants and administrators (HU20 criterion 1, RF37)',
+  async () => {
+    const { dependencies, calls } = fakeDependencies({
+      activeAdminExists: () => Promise.resolve(true),
+    });
+
+    const attendant = await create(
+      { ...validBody, username: 'bruno', role: 3 },
+      dependencies,
+      'admin-token',
+    );
+    const administrator = await create(validBody, dependencies, 'admin-token');
+
+    assertEquals(attendant, { status: 201, body: { temporary_password: '123123' } });
+    assertEquals(administrator.status, 201);
+    assertEquals(calls, [
+      'auth bruno@operador.conecta.local 123123',
+      'operator new-operator bruno 3',
+      'auth ana@operador.conecta.local 123123',
+      'operator new-operator ana 2',
+    ]);
+  },
+);
+
+Deno.test('refuses the operators to the attendants and to the customers', async () => {
+  const { dependencies, calls } = fakeDependencies();
+
+  for (const token of ['attendant-token', 'customer-token']) {
+    const result = await create({ ...validBody, role: 3 }, dependencies, token);
+
+    assertEquals(result, { status: 403, body: { reason: 'not_allowed' } });
+  }
+  assertEquals(calls, []);
 });
