@@ -3,18 +3,36 @@ import 'package:flutter_test/flutter_test.dart';
 
 extension SignUpDriver on WidgetTester {
   Future<void> fill(String label, String text) async {
-    await enterText(
-      find.descendant(
-        of: find.widgetWithText(CupertinoTextFormFieldRow, label),
-        matching: find.byType(EditableText),
-      ),
-      text,
+    final field = find.descendant(
+      of: find.widgetWithText(CupertinoTextFormFieldRow, label),
+      matching: find.byType(EditableText),
     );
+
+    await _reveal(field);
+    await enterText(field, text);
     await pump();
   }
 
   Future<void> tapButton(String label) async {
-    await tap(find.widgetWithText(CupertinoButton, label));
+    final button = find.widgetWithText(CupertinoButton, label);
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await pumpAndSettle();
+    await _reveal(button);
+    await tap(button);
+    await pumpAndSettle();
+  }
+
+  Future<void> _reveal(Finder target) async {
+    if (target.evaluate().isEmpty) {
+      await scrollUntilVisible(
+        target,
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
+    }
+
+    await ensureVisible(target);
     await pumpAndSettle();
   }
 
