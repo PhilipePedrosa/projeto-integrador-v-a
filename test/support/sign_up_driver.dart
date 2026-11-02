@@ -9,6 +9,8 @@ extension SignUpDriver on WidgetTester {
     );
 
     await _reveal(field);
+    await tap(field);
+    await pump();
     await enterText(field, text);
     await pump();
   }
@@ -24,6 +26,8 @@ extension SignUpDriver on WidgetTester {
   }
 
   Future<void> _reveal(Finder target) async {
+    await _waitFor(target);
+
     if (target.evaluate().isEmpty) {
       await scrollUntilVisible(
         target,
@@ -34,6 +38,16 @@ extension SignUpDriver on WidgetTester {
 
     await ensureVisible(target);
     await pumpAndSettle();
+  }
+
+  Future<void> _waitFor(Finder target) async {
+    for (var attempt = 0; attempt < 30; attempt++) {
+      if (target.evaluate().isNotEmpty) {
+        return;
+      }
+
+      await pump(const Duration(milliseconds: 100));
+    }
   }
 
   Future<void> fillUntilPassword() async {
