@@ -32,13 +32,14 @@ void main() {
     expect(repository.savedFuels.single.pointsPerLiter, Decimal.parse('1.5'));
   });
 
-  test('refuses a fuel without a name, with a price that is not positive or '
-      'with negative points', () async {
+  test('refuses a fuel without a name, with a price that is zero or negative '
+      'or with negative points', () async {
     final manage = ManageCatalog(repository);
 
     for (final (invalid, field) in [
       (draft(name: ' '), FuelField.name),
       (draft(price: '0'), FuelField.pricePerLiter),
+      (draft(price: '-6.49'), FuelField.pricePerLiter),
       (draft(points: '-1'), FuelField.pointsPerLiter),
     ]) {
       await expectLater(
@@ -94,7 +95,9 @@ void main() {
         (productDraft(name: ''), pickedImage, ProductField.name),
         (productDraft(), null, ProductField.image),
         (productDraft(price: '0'), pickedImage, ProductField.price),
+        (productDraft(price: '-30'), pickedImage, ProductField.price),
         (productDraft(points: '0'), pickedImage, ProductField.pointsCost),
+        (productDraft(points: '-250'), pickedImage, ProductField.pointsCost),
       ]) {
         await expectLater(
           manage.saveProduct(draft, image),
@@ -145,8 +148,11 @@ void main() {
       for (final (draft, field) in [
         (discountDraft(fuelId: null), DiscountField.fuel),
         (discountDraft(amount: '0'), DiscountField.amount),
+        (discountDraft(amount: '-20'), DiscountField.amount),
         (discountDraft(milestone: '0'), DiscountField.milestoneLiters),
+        (discountDraft(milestone: '-200'), DiscountField.milestoneLiters),
         (discountDraft(validityDays: 0), DiscountField.validityDays),
+        (discountDraft(validityDays: -30), DiscountField.validityDays),
       ]) {
         await expectLater(
           manage.saveDiscountType(draft),
