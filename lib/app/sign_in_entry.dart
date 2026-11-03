@@ -1,7 +1,9 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/routes.dart';
+import 'package:conecta/app/signed_in_navigation.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
+import 'package:conecta/features/access/domain/sign_in_with_biometrics.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_in_page.dart';
 import 'package:flutter/cupertino.dart';
@@ -14,18 +16,35 @@ class SignInEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     final dependencies = context.read<AppDependencies>();
 
+    final signIn = SignIn(
+      dependencies.authRepository,
+      dependencies.stationNetworkVerifier,
+      dependencies.credentialVault,
+    );
+
     return BlocProvider(
-      create: (_) => SignInCubit(
-        signIn: SignIn(dependencies.authRepository),
-        checkStationNetwork: CheckStationNetwork(
-          dependencies.stationNetworkVerifier,
-        ),
-      )..checkStationNetwork(),
+      create: (_) =>
+          SignInCubit(
+              signIn: signIn,
+              checkStationNetwork: CheckStationNetwork(
+                dependencies.stationNetworkVerifier,
+                dependencies.credentialVault,
+              ),
+              signInWithBiometrics: SignInWithBiometrics(
+                signIn,
+                dependencies.credentialVault,
+                dependencies.biometricAuthenticator,
+                dependencies.preferencesRepository,
+              ),
+            )
+            ..checkStationNetwork()
+            ..checkBiometrics(),
       child: SignInPage(
-        onSignedIn: (_) =>
-            Navigator.of(context)
-                .pushNamedAndRemoveUntil(Routes.customerHome, (_) => false),
+        onSignedIn: (session, login) =>
+            openHomeAfterSignIn(context, dependencies, session, login),
         onCreateAccount: () => Navigator.of(context).pushNamed(Routes.signUp),
+        onOperatorSignIn: () =>
+            Navigator.of(context).pushNamed(Routes.operatorSignIn),
       ),
     );
   }

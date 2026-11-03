@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/session.dart';
-import 'package:conecta/features/access/domain/network_proof.dart';
+import 'package:conecta/features/access/domain/biometric_kind.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:flutter/foundation.dart';
 
 enum AccessMode { customer, operator }
@@ -14,8 +15,10 @@ class SignInState {
     this.errorMessage,
     this.isBusy = false,
     this.session,
-    this.networkProof,
+    this.operatorAccess = false,
     this.accessMode = AccessMode.customer,
+    this.biometricKind,
+    this.login,
   });
 
   final String identifier;
@@ -25,8 +28,10 @@ class SignInState {
   final String? errorMessage;
   final bool isBusy;
   final Session? session;
-  final NetworkProof? networkProof;
+  final bool operatorAccess;
   final AccessMode accessMode;
+  final BiometricKind? biometricKind;
+  final StoredLogin? login;
 
   SignInState copyWith({
     String? identifier,
@@ -36,8 +41,10 @@ class SignInState {
     String? errorMessage,
     bool? isBusy,
     Session? session,
-    NetworkProof? networkProof,
+    bool? operatorAccess,
     AccessMode? accessMode,
+    ValueGetter<BiometricKind?>? biometricKind,
+    StoredLogin? login,
   }) {
     return SignInState(
       identifier: identifier ?? this.identifier,
@@ -47,8 +54,12 @@ class SignInState {
       errorMessage: errorMessage,
       isBusy: isBusy ?? this.isBusy,
       session: session ?? this.session,
-      networkProof: networkProof ?? this.networkProof,
+      operatorAccess: operatorAccess ?? this.operatorAccess,
       accessMode: accessMode ?? this.accessMode,
+      biometricKind: biometricKind == null
+          ? this.biometricKind
+          : biometricKind(),
+      login: login ?? this.login,
     );
   }
 }

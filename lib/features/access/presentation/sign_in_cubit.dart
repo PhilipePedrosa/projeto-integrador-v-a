@@ -3,6 +3,9 @@ import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
+import 'package:conecta/features/access/domain/sign_in_with_biometrics.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
+import 'package:conecta/features/access/presentation/sign_in_messages.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,11 +13,13 @@ class SignInCubit extends Cubit<SignInState> {
   SignInCubit({
     required this._signIn,
     required this._checkStationNetwork,
+    required this._signInWithBiometrics,
     this._now = DateTime.now,
   }) : super(const SignInState());
 
   final SignIn _signIn;
   final CheckStationNetwork _checkStationNetwork;
+  final SignInWithBiometrics _signInWithBiometrics;
   final DateTime Function() _now;
 
   void enterIdentifier(String identifier) {
@@ -26,9 +31,15 @@ class SignInCubit extends Cubit<SignInState> {
   }
 
   Future<void> checkStationNetwork() async {
-    final proof = await _checkStationNetwork.execute();
+    final available = await _checkStationNetwork.execute();
 
-    emit(state.copyWith(networkProof: proof));
+    emit(state.copyWith(operatorAccess: available));
+  }
+
+  Future<void> checkBiometrics() async {
+    final kind = await _signInWithBiometrics.availableKind();
+
+    emit(state.copyWith(biometricKind: () => kind));
   }
 
   void chooseAccess(AccessMode mode) => emit(state.copyWith(accessMode: mode));
@@ -43,9 +54,7 @@ class SignInCubit extends Cubit<SignInState> {
           identifierError: document.isValid()
               ? null
               : 'Informe um CPF ou CNPJ válido.',
-          passwordError: password == null
-              ? 'A senha deve ter 6 números.'
-              : null,
+          passwordError: password == null ? invalidPassword : null,
         ),
       );
 
@@ -57,7 +66,38 @@ class SignInCubit extends Cubit<SignInState> {
     try {
       final session = await _signIn.execute(document, password);
 
+      emit(
+        state.copyWith(
+          isBusy: false,
+          session: session,
+          login: session.temporaryPassword
+              ? null
+              : StoredLogin(
+                  identifier: document.value,
+                  password: password.value,
+                ),
+        ),
+      );
+    } on Exception catch (exception) {
+      emit(state.copyWith(isBusy: false, errorMessage: _message(exception)));
+    }
+  }
+
+  Future<void> signInWithBiometrics() async {
+    emit(state.copyWith(isBusy: true));
+
+    try {
+      final session = await _signInWithBiometrics.execute();
+
       emit(state.copyWith(isBusy: false, session: session));
+    } on InvalidCredentials {
+      emit(
+        state.copyWith(
+          isBusy: false,
+          errorMessage: biometricPasswordChanged,
+          biometricKind: () => null,
+        ),
+      );
     } on Exception catch (exception) {
       emit(state.copyWith(isBusy: false, errorMessage: _message(exception)));
     }
@@ -74,16 +114,9 @@ class SignInCubit extends Cubit<SignInState> {
   String _message(Exception exception) {
     return switch (exception) {
       InvalidCredentials() => 'CPF ou CNPJ ou senha incorretos.',
-      SignInLocked(:final until) =>
-        'Login bloqueado por 15 minutos após 5 tentativas erradas. '
-            'Tente de novo em ${_minutesUntil(until)} min.',
-      _ => 'Não foi possível entrar. Tente de novo.',
+      OutsideStationNetwork() => outsideStationNetwork,
+      SignInLocked(:final until) => lockMessage(until, _now()),
+      _ => signInFailed,
     };
-  }
-
-  int _minutesUntil(DateTime end) {
-    final seconds = end.difference(_now()).inSeconds;
-
-    return seconds <= 0 ? 1 : (seconds / Duration.secondsPerMinute).ceil();
   }
 }

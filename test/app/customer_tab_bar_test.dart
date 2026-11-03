@@ -3,8 +3,13 @@ import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/app_dependencies.dart';
+
 Widget _withTheme(CupertinoThemeData theme) {
-  return CupertinoApp(theme: theme, home: const CustomerTabBar());
+  return withDependencies(
+    fakeDependencies(),
+    CupertinoApp(theme: theme, home: const CustomerTabBar()),
+  );
 }
 
 void main() {

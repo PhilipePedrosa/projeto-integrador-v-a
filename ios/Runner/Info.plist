@@ -77,6 +77,10 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>O Conecta usa o Face ID para você entrar sem digitar a senha.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O Conecta usa as suas fotos para a imagem dos produtos da loja.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>O Conecta usa a rede local para reconhecer o Wi-Fi do posto e liberar o acesso da equipe.</string>
 </dict>

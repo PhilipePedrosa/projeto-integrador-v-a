@@ -5,6 +5,7 @@ mainframe class Domínio: vendas e catálogo
 class User
 class Document
 class Fuel {
+  + id : String
   + name : String
   + pricePerLiter : Decimal
   + pointsPerLiter : Decimal
@@ -35,6 +36,7 @@ class Refueling {
   + calculatePoints(rule : PointsRule) : Decimal
 }
 class Product {
+  + id : String
   + name : String
   + imageUrl : String
   + price : Decimal

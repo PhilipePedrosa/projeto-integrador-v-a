@@ -1,10 +1,14 @@
-import 'package:conecta/features/access/domain/network_proof.dart';
+import 'package:conecta/features/access/domain/credential_vault.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
 
 class CheckStationNetwork {
-  const CheckStationNetwork(this._verifier);
+  const CheckStationNetwork(this._verifier, this._vault);
 
   final StationNetworkVerifier _verifier;
+  final CredentialVault _vault;
 
-  Future<NetworkProof?> execute() => _verifier.getProof();
+  Future<bool> execute() async {
+    return await _verifier.getProof() != null ||
+        await _vault.readDeviceCredential() != null;
+  }
 }

@@ -13,12 +13,16 @@ void main() {
   test('signs out and clears the local cache (criterion 2)', () async {
     final repository = FakeAuthRepository();
     final profile = ProfileCubit(
-      signOut: SignOut(repository, FakeLocalCache(repository.events)),
+      signOut: SignOut(
+        repository,
+        FakeCredentialVault(events: repository.events),
+        FakeLocalCache(repository.events),
+      ),
     );
 
     await profile.signOut();
 
-    expect(repository.events, ['sign out', 'clear cache']);
+    expect(repository.events, ['sign out', 'delete credential', 'clear cache']);
     expect(profile.state.signedOut, isTrue);
     expect(profile.state.isBusy, isFalse);
   });
@@ -26,7 +30,11 @@ void main() {
   test('tells that the sign-out could not be done', () async {
     final repository = FailingAuthRepository();
     final profile = ProfileCubit(
-      signOut: SignOut(repository, FakeLocalCache(repository.events)),
+      signOut: SignOut(
+        repository,
+        FakeCredentialVault(events: repository.events),
+        FakeLocalCache(repository.events),
+      ),
     );
 
     await profile.signOut();

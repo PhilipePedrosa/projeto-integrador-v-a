@@ -1,10 +1,18 @@
+import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
+import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
+import 'package:conecta/features/access/presentation/biometric_names.dart';
+import 'package:conecta/features/access/presentation/biometric_setting_cubit.dart';
 import 'package:conecta/features/access/presentation/settings_cubit.dart';
+import 'package:conecta/features/access/presentation/sign_out_cubit.dart';
+import 'package:conecta/features/access/presentation/sign_out_state.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({this.onSignedOut, super.key});
+
+  final VoidCallback? onSignedOut;
 
   static const _themeLabels = {
     AppTheme.automatic: 'Automático',
@@ -41,6 +49,9 @@ class SettingsPage extends StatelessWidget {
                         ),
                     ],
                   ),
+                  const _BiometricSection(),
+                  if (onSignedOut case final onSignedOut?)
+                    _SignOutSection(onSignedOut: onSignedOut),
                 ],
               ),
             ),
@@ -59,29 +70,90 @@ class SettingsPage extends StatelessWidget {
     BuildContext context,
     SettingsCubit settings,
   ) async {
-    final open = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: const Text('Abrir no navegador?'),
-        content: Text(
+    final open = await showConfirmation(
+      context,
+      title: 'Abrir no navegador?',
+      content:
           'O link ${SettingsCubit.developerPage} será aberto no navegador.',
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Abrir'),
-          ),
-        ],
-      ),
+      cancelLabel: 'Cancelar',
+      confirmLabel: 'Abrir',
     );
 
-    if (open ?? false) {
+    if (open) {
       await settings.openDeveloperPage();
     }
+  }
+}
+
+class _BiometricSection extends StatefulWidget {
+  const _BiometricSection();
+
+  @override
+  State<_BiometricSection> createState() => _BiometricSectionState();
+}
+
+class _BiometricSectionState extends State<_BiometricSection> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<BiometricSettingCubit>().load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final setting = context.watch<BiometricSettingCubit>();
+    final kind = setting.state.kind;
+
+    if (kind == null) {
+      return const SizedBox.shrink();
+    }
+
+    return CupertinoListSection.insetGrouped(
+      header: const Text('Login'),
+      children: [
+        SizedBox(
+          height: 48,
+          child: CupertinoListTile(
+            title: Text('Entrar com ${biometricName(kind)}'),
+            trailing: CupertinoSwitch(
+              value: setting.state.enabled,
+              onChanged: (enabled) => setting.setEnabled(enabled: enabled),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SignOutSection extends StatelessWidget {
+  const _SignOutSection({required this.onSignedOut});
+
+  final VoidCallback onSignedOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<SignOutCubit, SignOutState>(
+      listenWhen: (previous, current) => current.signedOut,
+      listener: (context, state) => onSignedOut(),
+      builder: (context, state) {
+        return Column(
+          children: [
+            CupertinoListSection.insetGrouped(
+              children: [
+                CupertinoButton(
+                  minimumSize: const Size.square(48),
+                  onPressed: state.isBusy
+                      ? null
+                      : context.read<SignOutCubit>().signOut,
+                  child: const Text('Sair'),
+                ),
+              ],
+            ),
+            if (state.errorMessage case final message?) ErrorMessage(message),
+          ],
+        );
+      },
+    );
   }
 }

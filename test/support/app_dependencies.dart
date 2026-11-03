@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'access_fakes.dart';
+import 'catalog_fakes.dart';
 import 'customer_account_fakes.dart';
+import 'operators_fakes.dart';
 
 AppDependencies fakeDependencies({
   FakeAuthRepository? authRepository,
@@ -12,6 +14,11 @@ AppDependencies fakeDependencies({
   FakePreferencesRepository? preferencesRepository,
   FakeLinkOpener? linkOpener,
   StationNetworkVerifier? stationNetworkVerifier,
+  FakeCredentialVault? credentialVault,
+  FakeOperatorRepository? operatorRepository,
+  FakeBiometricAuthenticator? biometricAuthenticator,
+  FakeCatalogRepository? catalogRepository,
+  FakeProductImagePicker? productImagePicker,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -19,11 +26,18 @@ AppDependencies fakeDependencies({
     authRepository: auth,
     customerRepository: customerRepository ?? FakeCustomerRepository(),
     postalCodeLookup: FakePostalCodeLookup(),
+    operatorRepository: operatorRepository ?? FakeOperatorRepository(),
     localCache: FakeLocalCache(auth.events),
+    credentialVault:
+        credentialVault ?? FakeCredentialVault(events: auth.events),
     preferencesRepository: preferencesRepository ?? FakePreferencesRepository(),
     linkOpener: linkOpener ?? FakeLinkOpener(),
     stationNetworkVerifier:
         stationNetworkVerifier ?? FakeStationNetworkVerifier(null),
+    biometricAuthenticator:
+        biometricAuthenticator ?? FakeBiometricAuthenticator(kind: null),
+    catalogRepository: catalogRepository ?? FakeCatalogRepository(),
+    productImagePicker: productImagePicker ?? FakeProductImagePicker(),
   );
 }
 

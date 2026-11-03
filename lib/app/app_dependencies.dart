@@ -1,27 +1,42 @@
 import 'package:conecta/features/access/domain/auth_repository.dart';
+import 'package:conecta/features/access/domain/biometric_authenticator.dart';
+import 'package:conecta/features/access/domain/credential_vault.dart';
 import 'package:conecta/features/access/domain/link_opener.dart';
 import 'package:conecta/features/access/domain/local_cache.dart';
 import 'package:conecta/features/access/domain/preferences_repository.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
+import 'package:conecta/features/catalog/domain/catalog_repository.dart';
+import 'package:conecta/features/catalog/domain/product_image_picker.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
+import 'package:conecta/features/operators/domain/operator_repository.dart';
 
 class AppDependencies {
   const AppDependencies({
     required this.authRepository,
     required this.customerRepository,
     required this.postalCodeLookup,
+    required this.operatorRepository,
     required this.localCache,
+    required this.credentialVault,
     required this.preferencesRepository,
     required this.linkOpener,
     required this.stationNetworkVerifier,
+    required this.biometricAuthenticator,
+    required this.catalogRepository,
+    required this.productImagePicker,
   });
 
   final AuthRepository authRepository;
   final CustomerRepository customerRepository;
   final PostalCodeLookup postalCodeLookup;
+  final OperatorRepository operatorRepository;
   final LocalCache localCache;
+  final CredentialVault credentialVault;
   final PreferencesRepository preferencesRepository;
   final LinkOpener linkOpener;
   final StationNetworkVerifier stationNetworkVerifier;
+  final BiometricAuthenticator biometricAuthenticator;
+  final CatalogRepository catalogRepository;
+  final ProductImagePicker productImagePicker;
 }

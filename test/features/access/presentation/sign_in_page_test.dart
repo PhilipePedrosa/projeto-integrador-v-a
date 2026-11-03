@@ -1,10 +1,14 @@
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/components/brand_logo.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/access/domain/biometric_kind.dart';
+import 'package:conecta/features/access/domain/biometric_preference.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
+import 'package:conecta/features/access/domain/sign_in_with_biometrics.dart';
+import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/sign_in_page.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
@@ -19,30 +23,48 @@ void main() {
   late FakeAuthRepository repository;
   late List<Session> signedIn;
   late int createAccountTaps;
+  late int operatorSignInTaps;
 
   Future<void> pumpPage(
     WidgetTester tester, {
     Exception? failure,
     CupertinoThemeData? theme,
     NetworkProof? proof,
+    BiometricPreference biometrics = BiometricPreference.notOffered,
+    BiometricKind kind = BiometricKind.faceId,
   }) async {
     repository = FakeAuthRepository(failure: failure);
     signedIn = [];
     createAccountTaps = 0;
+    operatorSignInTaps = 0;
+
+    final verifier = FakeStationNetworkVerifier(proof);
+    final vault = FakeCredentialVault(
+      login: const StoredLogin(identifier: '52998224725', password: '482915'),
+    );
+    final signIn = SignIn(repository, verifier, vault);
 
     await tester.pumpWidget(
       CupertinoApp(
         theme: theme ?? ConectaTheme.light(),
         home: BlocProvider(
-          create: (_) => SignInCubit(
-            signIn: SignIn(repository),
-            checkStationNetwork: CheckStationNetwork(
-              FakeStationNetworkVerifier(proof),
-            ),
-          )..checkStationNetwork(),
+          create: (_) =>
+              SignInCubit(
+                  signIn: signIn,
+                  checkStationNetwork: CheckStationNetwork(verifier, vault),
+                  signInWithBiometrics: SignInWithBiometrics(
+                    signIn,
+                    vault,
+                    FakeBiometricAuthenticator(kind: kind),
+                    FakePreferencesRepository(biometrics: biometrics),
+                  ),
+                )
+                ..checkStationNetwork()
+                ..checkBiometrics(),
           child: SignInPage(
-            onSignedIn: signedIn.add,
+            onSignedIn: (session, _) => signedIn.add(session),
             onCreateAccount: () => createAccountTaps++,
+            onOperatorSignIn: () => operatorSignInTaps++,
           ),
         ),
       ),
@@ -148,6 +170,67 @@ void main() {
     expect(find.byType(Text), findsNWidgets(4));
   });
 
+  testWidgets('shows the operator access when "Operador" is chosen (T03, '
+      'RF05)', (tester) async {
+    await pumpPage(
+      tester,
+      proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text('Operador'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.widgetWithText(CupertinoTextFormFieldRow, 'CPF ou CNPJ'),
+      findsNothing,
+    );
+    expect(find.text('Modo Hot Petro'), findsOneWidget);
+    expect(find.text('Resgate de pontos'), findsOneWidget);
+
+    await tester.tap(find.text('Entrar como operador'));
+    await tester.pumpAndSettle();
+
+    expect(operatorSignInTaps, 1);
+  });
+
+  group('biometrics (T02)', () {
+    for (final (kind, label) in [
+      (BiometricKind.faceId, 'Entrar com Face ID'),
+      (BiometricKind.touchId, 'Entrar com Touch ID'),
+      (BiometricKind.deviceBiometrics, 'Entrar com a biometria'),
+    ]) {
+      testWidgets('shows "$label" when the biometrics is active', (
+        tester,
+      ) async {
+        await pumpPage(
+          tester,
+          biometrics: BiometricPreference.enabled,
+          kind: kind,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(CupertinoButton, label), findsOneWidget);
+      });
+    }
+
+    testWidgets('signs in with the biometrics', (tester) async {
+      await pumpPage(tester, biometrics: BiometricPreference.enabled);
+      await tester.pumpAndSettle();
+
+      await tester.tapButton('Entrar com Face ID');
+
+      expect(signedIn.single.userId, 'customer-1');
+    });
+
+    testWidgets('hides the biometrics when it is inactive', (tester) async {
+      await pumpPage(tester, biometrics: BiometricPreference.disabled);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Entrar com'), findsNothing);
+    });
+  });
+
   for (final (name, theme) in [
     ('light', ConectaTheme.light()),
     ('dark', ConectaTheme.dark()),
@@ -155,7 +238,12 @@ void main() {
     testWidgets('in the $name theme, the page meets the contrast and tap '
         'target guidelines', (tester) async {
       final semantics = tester.ensureSemantics();
-      await pumpPage(tester, theme: theme, failure: const InvalidCredentials());
+      await pumpPage(
+        tester,
+        theme: theme,
+        failure: const InvalidCredentials(),
+        biometrics: BiometricPreference.enabled,
+      );
 
       await signIn(tester, '4829');
       await expectLater(tester, meetsGuideline(textContrastGuideline));
