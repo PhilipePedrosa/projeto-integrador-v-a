@@ -1,7 +1,7 @@
 import 'package:conecta/core/domain/document.dart';
 
 class Cpf extends Document {
-  Cpf(super.input);
+  Cpf(String input) : super(input.replaceAll(RegExp(r'\D'), ''));
 
   static const _length = 11;
 
