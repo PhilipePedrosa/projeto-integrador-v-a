@@ -1,7 +1,10 @@
 import 'package:conecta/core/domain/address.dart';
+import 'package:conecta/core/domain/cnpj.dart';
 import 'package:conecta/core/domain/cpf.dart';
 import 'package:conecta/core/domain/password.dart';
+import 'package:conecta/core/domain/person_type.dart';
 import 'package:conecta/features/customer_account/domain/account_holder.dart';
+import 'package:conecta/features/customer_account/domain/cnpj_lookup.dart';
 import 'package:conecta/features/customer_account/domain/customer_registration.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/customer_account/domain/register_customer.dart';
@@ -15,16 +18,62 @@ class SignUpCubit extends Cubit<SignUpState> {
   SignUpCubit({
     required this._registerCustomer,
     required this._postalCodeLookup,
+    required this._cnpjLookup,
   }) : super(const SignUpState());
 
   final RegisterCustomer _registerCustomer;
   final PostalCodeLookup _postalCodeLookup;
+  final CnpjLookup _cnpjLookup;
 
   static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static const _cnpjNotFound = 'CNPJ não encontrado.';
+  static const _cnpjUnavailable =
+      'Não foi possível consultar o CNPJ. Tente de novo.';
 
   SignUpFields get _fields => state.fields;
 
-  void enterDocument(String cpf) => _change(_fields.copyWith(cpf: cpf));
+  void choosePersonType(PersonType personType) {
+    _change(_fields.copyWith(personType: personType));
+  }
+
+  Future<void> enterDocument(String document) async {
+    if (_fields.personType == PersonType.individual) {
+      _change(_fields.copyWith(cpf: document));
+
+      return;
+    }
+
+    _change(_fields.copyWith(cnpj: document, company: () => null));
+
+    if (Cnpj(document).isValid()) {
+      await retryCompanyLookup();
+    }
+  }
+
+  Future<void> retryCompanyLookup() async {
+    emit(state.copyWith(isBusy: true, companyLookupFailed: false));
+
+    try {
+      final company = await _cnpjLookup.lookUp(Cnpj(_fields.cnpj));
+
+      emit(
+        state.copyWith(
+          fields: _fields.copyWith(company: () => company),
+          isBusy: false,
+        ),
+      );
+    } on CnpjNotFound {
+      emit(state.copyWith(isBusy: false, errorMessage: _cnpjNotFound));
+    } on CnpjServiceUnavailable {
+      emit(
+        state.copyWith(
+          isBusy: false,
+          companyLookupFailed: true,
+          errorMessage: _cnpjUnavailable,
+        ),
+      );
+    }
+  }
 
   void enterName(String name) => _change(_fields.copyWith(name: name));
 
@@ -105,12 +154,12 @@ class SignUpCubit extends Cubit<SignUpState> {
       return;
     }
 
-    emit(state.copyWith(step: SignUpStep.values[state.step.index + 1]));
+    emit(state.copyWith(step: state.steps[state.stepNumber]));
   }
 
   void goBack() {
-    if (state.step.index > 0) {
-      emit(state.copyWith(step: SignUpStep.values[state.step.index - 1]));
+    if (state.stepNumber > 1) {
+      emit(state.copyWith(step: state.steps[state.stepNumber - 2]));
     }
   }
 
@@ -141,8 +190,7 @@ class SignUpCubit extends Cubit<SignUpState> {
 
   String? _stepError() {
     return switch (state.step) {
-      SignUpStep.document when !Cpf(_fields.cpf).isValid() =>
-        'Informe um CPF válido.',
+      SignUpStep.document => _documentError(),
       SignUpStep.personalData
           when _fields.name.trim().isEmpty || _fields.lastName.trim().isEmpty =>
         'Informe o nome e o sobrenome.',
@@ -153,6 +201,22 @@ class SignUpCubit extends Cubit<SignUpState> {
       SignUpStep.address => _addressError(_fields.address),
       _ => null,
     };
+  }
+
+  String? _documentError() {
+    if (_fields.personType == PersonType.individual) {
+      return Cpf(_fields.cpf).isValid() ? null : 'Informe um CPF válido.';
+    }
+
+    if (!Cnpj(_fields.cnpj).isValid()) {
+      return 'Informe um CNPJ válido.';
+    }
+
+    if (_fields.company != null) {
+      return null;
+    }
+
+    return state.companyLookupFailed ? _cnpjUnavailable : _cnpjNotFound;
   }
 
   String? _addressError(Address? address) {
@@ -183,11 +247,7 @@ class SignUpCubit extends Cubit<SignUpState> {
 
   CustomerRegistration _registration() {
     return CustomerRegistration(
-      holder: IndividualHolder(
-        cpf: Cpf(_fields.cpf),
-        name: _fields.name.trim(),
-        lastName: _fields.lastName.trim(),
-      ),
+      holder: _holder(),
       phone: _fields.phone,
       email: _fields.email,
       address: _fields.address!,
@@ -197,9 +257,25 @@ class SignUpCubit extends Cubit<SignUpState> {
     );
   }
 
+  AccountHolder _holder() {
+    return switch (_fields.personType) {
+      PersonType.individual => IndividualHolder(
+        cpf: Cpf(_fields.cpf),
+        name: _fields.name.trim(),
+        lastName: _fields.lastName.trim(),
+      ),
+      PersonType.company => CompanyHolder(
+        cnpj: Cnpj(_fields.cnpj),
+        data: _fields.company!,
+      ),
+    };
+  }
+
   String _registrationError(Exception exception) {
+    final document = _fields.personType == PersonType.company ? 'CNPJ' : 'CPF';
+
     return switch (exception) {
-      AccountAlreadyExists() => 'Já existe uma conta para este CPF.',
+      AccountAlreadyExists() => 'Já existe uma conta para este $document.',
       EmailAlreadyInUse() => 'Este e-mail já está em uso em outra conta.',
       _ => 'Não foi possível criar a conta. Tente de novo.',
     };

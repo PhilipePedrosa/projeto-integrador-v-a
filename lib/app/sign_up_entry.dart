@@ -17,6 +17,7 @@ class SignUpEntry extends StatelessWidget {
       create: (_) => SignUpCubit(
         registerCustomer: RegisterCustomer(dependencies.customerRepository),
         postalCodeLookup: dependencies.postalCodeLookup,
+        cnpjLookup: dependencies.cnpjLookup,
       ),
       child: SignUpPage(
         onSignedUp: (_) =>
