@@ -17,3 +17,11 @@ final class PostalCodeNotFound implements Exception {
 final class PostalCodeServiceUnavailable implements Exception {
   const PostalCodeServiceUnavailable();
 }
+
+final class CnpjNotFound implements Exception {
+  const CnpjNotFound();
+}
+
+final class CnpjServiceUnavailable implements Exception {
+  const CnpjServiceUnavailable();
+}

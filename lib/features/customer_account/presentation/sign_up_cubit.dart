@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/address.dart';
 import 'package:conecta/core/domain/cpf.dart';
 import 'package:conecta/core/domain/password.dart';
+import 'package:conecta/features/customer_account/domain/account_holder.dart';
 import 'package:conecta/features/customer_account/domain/customer_registration.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/customer_account/domain/register_customer.dart';
@@ -182,9 +183,11 @@ class SignUpCubit extends Cubit<SignUpState> {
 
   CustomerRegistration _registration() {
     return CustomerRegistration(
-      cpf: Cpf(_fields.cpf),
-      name: _fields.name.trim(),
-      lastName: _fields.lastName.trim(),
+      holder: IndividualHolder(
+        cpf: Cpf(_fields.cpf),
+        name: _fields.name.trim(),
+        lastName: _fields.lastName.trim(),
+      ),
       phone: _fields.phone,
       email: _fields.email,
       address: _fields.address!,

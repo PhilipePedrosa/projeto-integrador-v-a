@@ -1,12 +1,10 @@
 import 'package:conecta/core/domain/address.dart';
-import 'package:conecta/core/domain/cpf.dart';
 import 'package:conecta/core/domain/password.dart';
+import 'package:conecta/features/customer_account/domain/account_holder.dart';
 
 class CustomerRegistration {
   const CustomerRegistration({
-    required this.cpf,
-    required this.name,
-    required this.lastName,
+    required this.holder,
     required this.phone,
     required this.email,
     required this.address,
@@ -15,9 +13,7 @@ class CustomerRegistration {
     required this.marketingConsent,
   });
 
-  final Cpf cpf;
-  final String name;
-  final String lastName;
+  final AccountHolder holder;
   final String phone;
   final String email;
   final Address address;
