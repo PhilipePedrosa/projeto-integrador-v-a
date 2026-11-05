@@ -1,9 +1,7 @@
+import { isValidCnpj } from '../_shared/cnpj.ts';
 import { isValidCpf } from '../_shared/cpf.ts';
 
-export interface CustomerData {
-  cpf: string;
-  name: string;
-  lastName: string;
+interface AccountData {
   phone: string;
   email: string;
   postalCode: string;
@@ -15,8 +13,23 @@ export interface CustomerData {
   marketingConsent: boolean;
 }
 
+export interface IndividualData extends AccountData {
+  cpf: string;
+  name: string;
+  lastName: string;
+}
+
+export interface CompanyData extends AccountData {
+  cnpj: string;
+  legalName: string;
+  tradeName: string | null;
+  registrationStatus: string;
+}
+
+export type CustomerData = IndividualData | CompanyData;
+
 export interface Dependencies {
-  customerExists(cpf: string): Promise<boolean>;
+  customerExists(identifier: string): Promise<boolean>;
   createAuthUser(email: string, password: string): Promise<{ id: string } | 'email_in_use'>;
   createCustomer(
     id: string,
@@ -30,10 +43,22 @@ type Body = Record<string, unknown>;
 
 const text = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 
-const rules: Record<string, (value: unknown) => boolean> = {
+type Rules = Record<string, (value: unknown) => boolean>;
+
+const individualRules: Rules = {
   cpf: (value) => typeof value === 'string' && isValidCpf(value),
   name: text,
   last_name: text,
+};
+
+const companyRules: Rules = {
+  cnpj: (value) => typeof value === 'string' && isValidCnpj(value),
+  legal_name: text,
+  trade_name: (value) => value === null || typeof value === 'string',
+  registration_status: text,
+};
+
+const accountRules: Rules = {
   phone: (value) => typeof value === 'string' && /^\d{10,11}$/.test(value),
   email: (value) => typeof value === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value),
   postal_code: (value) => typeof value === 'string' && /^\d{8}$/.test(value),
@@ -53,15 +78,33 @@ function json(status: number, body: unknown): Response {
   });
 }
 
+const isCompany = (body: Body) => body.cnpj !== undefined;
+
 function invalidField(body: Body): string | undefined {
+  const rules = { ...(isCompany(body) ? companyRules : individualRules), ...accountRules };
+
   return Object.keys(rules).find((field) => !rules[field](body[field]));
 }
 
 function customerData(body: Body): CustomerData {
+  return isCompany(body)
+    ? {
+      cnpj: body.cnpj as string,
+      legalName: (body.legal_name as string).trim(),
+      tradeName: body.trade_name as string | null,
+      registrationStatus: body.registration_status as string,
+      ...accountData(body),
+    }
+    : {
+      cpf: body.cpf as string,
+      name: (body.name as string).trim(),
+      lastName: (body.last_name as string).trim(),
+      ...accountData(body),
+    };
+}
+
+function accountData(body: Body): AccountData {
   return {
-    cpf: body.cpf as string,
-    name: (body.name as string).trim(),
-    lastName: (body.last_name as string).trim(),
     phone: body.phone as string,
     email: body.email as string,
     postalCode: body.postal_code as string,
@@ -72,6 +115,14 @@ function customerData(body: Body): CustomerData {
     termsVersion: body.terms_version as string,
     marketingConsent: body.marketing_consent as boolean,
   };
+}
+
+function identifier(data: CustomerData): string {
+  return 'cnpj' in data ? data.cnpj : data.cpf;
+}
+
+function documentInUse(data: CustomerData): string {
+  return 'cnpj' in data ? 'cnpj_in_use' : 'cpf_in_use';
 }
 
 async function readBody(request: Request): Promise<Body | undefined> {
@@ -104,8 +155,8 @@ export async function handleRegistration(
 
   const data = customerData(body);
 
-  if (await dependencies.customerExists(data.cpf)) {
-    return json(409, { reason: 'cpf_in_use' });
+  if (await dependencies.customerExists(identifier(data))) {
+    return json(409, { reason: documentInUse(data) });
   }
 
   return createAccount(data, body.password as string, dependencies);
@@ -128,7 +179,7 @@ async function createAccount(
     await dependencies.deleteAuthUser(authUser.id);
 
     return created.duplicated
-      ? json(409, { reason: 'cpf_in_use' })
+      ? json(409, { reason: documentInUse(data) })
       : json(500, { reason: 'registration_failed' });
   }
 
