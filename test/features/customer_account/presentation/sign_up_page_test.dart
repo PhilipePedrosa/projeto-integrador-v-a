@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/customer_account/domain/register_customer.dart';
+import 'package:conecta/features/customer_account/domain/registration_errors.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_page.dart';
 import 'package:conecta/features/customer_account/presentation/terms.dart';
@@ -13,13 +14,16 @@ import '../../../support/sign_up_driver.dart';
 
 void main() {
   late FakeCustomerRepository repository;
+  late FakeCnpjLookup cnpjLookup;
   late List<Session> signedUp;
 
   Future<void> pumpPage(
     WidgetTester tester, {
     CupertinoThemeData? theme,
+    Exception? cnpjFailure,
   }) async {
     repository = FakeCustomerRepository();
+    cnpjLookup = FakeCnpjLookup(failure: cnpjFailure);
     signedUp = [];
 
     await tester.pumpWidget(
@@ -29,6 +33,7 @@ void main() {
           create: (_) => SignUpCubit(
             registerCustomer: RegisterCustomer(repository),
             postalCodeLookup: FakePostalCodeLookup(),
+            cnpjLookup: cnpjLookup,
           ),
           child: SignUpPage(onSignedUp: signedUp.add),
         ),
@@ -189,4 +194,110 @@ void main() {
       semantics.dispose();
     });
   }
+
+  group('company (HU09)', () {
+    Future<void> chooseCompany(WidgetTester tester) async {
+      await tester.tap(find.text('Pessoa jurídica'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks how to sign up and switches to the CNPJ (T07)', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+
+      expect(find.text('Como você quer se cadastrar?'), findsOneWidget);
+      expect(find.text('Pessoa física'), findsOneWidget);
+
+      await chooseCompany(tester);
+
+      expect(find.widgetWithText(CupertinoTextFormFieldRow, 'CNPJ'), findsOne);
+      expect(
+        find.widgetWithText(CupertinoTextFormFieldRow, 'CPF'),
+        findsNothing,
+      );
+      expect(find.bySemanticsLabel('Etapa 1 de 4'), findsOneWidget);
+    });
+
+    testWidgets('shows the company found at the CNPJá (criterion 1)', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await chooseCompany(tester);
+
+      await tester.fill('CNPJ', '12.ABC.345/01DE-35');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Empresa encontrada'), findsOneWidget);
+      expect(find.text('Transportes Cerrado Ltda.'), findsOneWidget);
+      expect(find.text('Cerrado Log'), findsOneWidget);
+      expect(find.text('Ativa'), findsOneWidget);
+    });
+
+    testWidgets('goes from the CNPJ straight to the contact', (tester) async {
+      await pumpPage(tester);
+      await chooseCompany(tester);
+
+      await tester.fill('CNPJ', '12.ABC.345/01DE-35');
+      await tester.tapButton('Continuar');
+
+      expect(
+        find.widgetWithText(CupertinoTextFormFieldRow, 'Telefone'),
+        findsOne,
+      );
+      expect(find.bySemanticsLabel('Etapa 2 de 4'), findsOneWidget);
+    });
+
+    testWidgets('warns in the field and lets the customer try again '
+        '(criterion 3)', (tester) async {
+      await pumpPage(tester, cnpjFailure: const CnpjServiceUnavailable());
+      await chooseCompany(tester);
+
+      await tester.fill('CNPJ', '12.ABC.345/01DE-35');
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Não foi possível consultar o CNPJ. Tente de novo.'),
+        findsOneWidget,
+      );
+
+      cnpjLookup.failure = null;
+      await tester.tapButton('Tentar de novo');
+
+      expect(find.text('Transportes Cerrado Ltda.'), findsOneWidget);
+      expect(
+        find.widgetWithText(CupertinoButton, 'Tentar de novo'),
+        findsNothing,
+      );
+    });
+
+    for (final (name, theme) in [
+      ('light', ConectaTheme.light()),
+      ('dark', ConectaTheme.dark()),
+    ]) {
+      testWidgets('in the $name theme, the company step meets the contrast '
+          'and tap target guidelines', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await pumpPage(
+          tester,
+          theme: theme,
+          cnpjFailure: const CnpjServiceUnavailable(),
+        );
+        await chooseCompany(tester);
+
+        await tester.fill('CNPJ', '12.ABC.345/01DE-35');
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+
+        cnpjLookup.failure = null;
+        await tester.tapButton('Tentar de novo');
+
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        semantics.dispose();
+      });
+    }
+  });
 }
