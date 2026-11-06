@@ -9,6 +9,7 @@ import 'package:conecta/features/customer_account/domain/customer_registration.d
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/customer_account/domain/register_customer.dart';
 import 'package:conecta/features/customer_account/domain/registration_errors.dart';
+import 'package:conecta/features/customer_account/presentation/sign_up_document.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_fields.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_state.dart';
 import 'package:conecta/features/customer_account/presentation/terms.dart';
@@ -33,17 +34,19 @@ class SignUpCubit extends Cubit<SignUpState> {
   SignUpFields get _fields => state.fields;
 
   void choosePersonType(PersonType personType) {
-    _change(_fields.copyWith(personType: personType));
+    _changeDocument(_fields.document.copyWith(personType: personType));
   }
 
   Future<void> enterDocument(String document) async {
     if (_fields.personType == PersonType.individual) {
-      _change(_fields.copyWith(cpf: document));
+      _changeDocument(_fields.document.copyWith(cpf: document));
 
       return;
     }
 
-    _change(_fields.copyWith(cnpj: document, company: () => null));
+    _changeDocument(
+      _fields.document.copyWith(cnpj: document, company: () => null),
+    );
 
     if (Cnpj(document).isValid()) {
       await retryCompanyLookup();
@@ -58,7 +61,9 @@ class SignUpCubit extends Cubit<SignUpState> {
 
       emit(
         state.copyWith(
-          fields: _fields.copyWith(company: () => company),
+          fields: _fields.copyWith(
+            document: _fields.document.copyWith(company: () => company),
+          ),
           isBusy: false,
         ),
       );
@@ -282,6 +287,10 @@ class SignUpCubit extends Cubit<SignUpState> {
   }
 
   void _change(SignUpFields fields) => emit(state.copyWith(fields: fields));
+
+  void _changeDocument(SignUpDocument document) {
+    _change(_fields.copyWith(document: document));
+  }
 
   void _changeAddress({String? street, String? district}) {
     final current = _fields.address;
