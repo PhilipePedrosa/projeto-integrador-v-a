@@ -51,6 +51,20 @@ void main() {
     expect(company.tradeName, isNull);
   });
 
+  test('waits for an answer that takes a moment to arrive', () async {
+    final lookup = CnpjaLookup(
+      MockClient((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+
+        return office();
+      }),
+    );
+
+    final company = await lookup.lookUp(Cnpj('12ABC34501DE35'));
+
+    expect(company.legalName, 'Transportes Cerrado Ltda.');
+  });
+
   test('reports a CNPJ that the CNPJá does not know', () async {
     for (final status in [400, 404]) {
       final lookup = CnpjaLookup(

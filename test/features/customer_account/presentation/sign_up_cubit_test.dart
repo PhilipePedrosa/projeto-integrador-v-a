@@ -148,6 +148,18 @@ void main() {
       expect(signUp.state.isBusy, isFalse);
     });
 
+    test('shows the progress while looking up the postal code', () async {
+      final signUp = untilAddress();
+
+      final lookup = signUp.enterPostalCode('74000-000');
+
+      expect(signUp.state.isBusy, isTrue);
+
+      await lookup;
+
+      expect(signUp.state.isBusy, isFalse);
+    });
+
     test('shows that the postal code was not found', () async {
       final signUp = untilAddress();
 
@@ -228,6 +240,19 @@ void main() {
       expect(registration.address, sampleAddress);
       expect(registration.acceptedTermsVersion, termsVersion);
       expect(registration.marketingConsent, isTrue);
+    });
+
+    test('shows the progress while creating the account', () async {
+      final signUp = await untilPassword()
+        ..setTermsAccepted(true);
+
+      final creation = signUp.createAccount();
+
+      expect(signUp.state.isBusy, isTrue);
+
+      await creation;
+
+      expect(signUp.state.isBusy, isFalse);
     });
 
     test('leaves the promotions unauthorized by default', () async {
@@ -396,6 +421,9 @@ void main() {
 
     test('shows that the CNPJ was not found', () async {
       final signUp = await untilCompanyDocument(cnpj: '11.222.333/0001-81');
+
+      expect(signUp.state.isBusy, isFalse);
+      expect(signUp.state.errorMessage, 'CNPJ não encontrado.');
 
       signUp.continueToNextStep();
 
