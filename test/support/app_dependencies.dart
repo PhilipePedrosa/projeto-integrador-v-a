@@ -26,6 +26,7 @@ AppDependencies fakeDependencies({
     authRepository: auth,
     customerRepository: customerRepository ?? FakeCustomerRepository(),
     postalCodeLookup: FakePostalCodeLookup(),
+    cnpjLookup: FakeCnpjLookup(),
     operatorRepository: operatorRepository ?? FakeOperatorRepository(),
     localCache: FakeLocalCache(auth.events),
     credentialVault:

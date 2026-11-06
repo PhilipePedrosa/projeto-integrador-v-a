@@ -1,3 +1,5 @@
+import 'package:conecta/core/domain/person_type.dart';
+import 'package:conecta/features/customer_account/domain/account_holder.dart';
 import 'package:conecta/features/customer_account/domain/register_customer.dart';
 import 'package:conecta/features/customer_account/domain/registration_errors.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_cubit.dart';
@@ -10,16 +12,20 @@ import '../../../support/customer_registrations.dart';
 
 void main() {
   late FakeCustomerRepository repository;
+  late FakeCnpjLookup cnpjLookup;
 
   SignUpCubit cubit({
     Exception? registrationFailure,
     Exception? lookupFailure,
+    Exception? cnpjFailure,
   }) {
     repository = FakeCustomerRepository(failure: registrationFailure);
+    cnpjLookup = FakeCnpjLookup(failure: cnpjFailure);
 
     return SignUpCubit(
       registerCustomer: RegisterCustomer(repository),
       postalCodeLookup: FakePostalCodeLookup(failure: lookupFailure),
+      cnpjLookup: cnpjLookup,
     );
   }
 
@@ -213,7 +219,11 @@ void main() {
       final registration = repository.registrations.single;
 
       expect(signUp.state.session?.userId, 'new-user');
-      expect(registration.cpf.value, '52998224725');
+      final holder = registration.holder as IndividualHolder;
+
+      expect(holder.cpf.value, '52998224725');
+      expect(holder.name, 'Maria');
+      expect(holder.lastName, 'Souza');
       expect(registration.phone, '62999998888');
       expect(registration.address, sampleAddress);
       expect(registration.acceptedTermsVersion, termsVersion);
@@ -305,6 +315,166 @@ void main() {
         signUp.state.errorMessage,
         'Não foi possível criar a conta. Tente de novo.',
       );
+    });
+  });
+
+  group('company (HU09)', () {
+    Future<SignUpCubit> untilCompanyDocument({
+      String cnpj = '12.ABC.345/01DE-35',
+      Exception? cnpjFailure,
+      Exception? registrationFailure,
+    }) async {
+      final signUp = cubit(
+        cnpjFailure: cnpjFailure,
+        registrationFailure: registrationFailure,
+      )..choosePersonType(PersonType.company);
+
+      await signUp.enterDocument(cnpj);
+
+      return signUp;
+    }
+
+    Future<SignUpCubit> untilCompanyPassword({
+      Exception? registrationFailure,
+    }) async {
+      final signUp = await untilCompanyDocument(
+        registrationFailure: registrationFailure,
+      );
+
+      signUp
+        ..continueToNextStep()
+        ..enterPhone('62999998888')
+        ..enterEmail('frota@example.com')
+        ..continueToNextStep();
+      await signUp.enterPostalCode('74000-000');
+      signUp
+        ..continueToNextStep()
+        ..enterPassword('482915')
+        ..enterConfirmation('482915')
+        ..setTermsAccepted(true);
+
+      return signUp;
+    }
+
+    test('starts as an individual customer', () {
+      expect(cubit().state.fields.personType, PersonType.individual);
+    });
+
+    test('shows the company found at the CNPJá (criterion 1)', () async {
+      final signUp = await untilCompanyDocument();
+
+      expect(signUp.state.fields.company, sampleCompany);
+      expect(signUp.state.isBusy, isFalse);
+      expect(signUp.state.errorMessage, isNull);
+    });
+
+    test('accepts the alphanumeric CNPJ in any case (criterion 2)', () async {
+      final signUp = await untilCompanyDocument(cnpj: '12.abc.345/01de-35');
+
+      expect(cnpjLookup.requested, ['12ABC34501DE35']);
+      expect(signUp.state.fields.company, sampleCompany);
+    });
+
+    test('does not look up an incomplete or invalid CNPJ', () async {
+      final signUp = await untilCompanyDocument(cnpj: '12.ABC.345/01DE-3');
+
+      await signUp.enterDocument('12.ABC.345/01DE-36');
+      signUp.continueToNextStep();
+
+      expect(cnpjLookup.requested, isEmpty);
+      expect(signUp.state.step, SignUpStep.document);
+      expect(signUp.state.errorMessage, 'Informe um CNPJ válido.');
+    });
+
+    test('forgets the company when the CNPJ changes', () async {
+      final signUp = await untilCompanyDocument();
+
+      await signUp.enterDocument('12.ABC.345/01DE-3');
+
+      expect(signUp.state.fields.company, isNull);
+    });
+
+    test('shows that the CNPJ was not found', () async {
+      final signUp = await untilCompanyDocument(cnpj: '11.222.333/0001-81');
+
+      signUp.continueToNextStep();
+
+      expect(signUp.state.fields.company, isNull);
+      expect(signUp.state.step, SignUpStep.document);
+      expect(signUp.state.errorMessage, 'CNPJ não encontrado.');
+      expect(signUp.state.companyLookupFailed, isFalse);
+    });
+
+    test('warns when the CNPJá does not answer and lets the customer try '
+        'again (criterion 3)', () async {
+      final signUp = await untilCompanyDocument(
+        cnpjFailure: const CnpjServiceUnavailable(),
+      );
+      const warning = 'Não foi possível consultar o CNPJ. Tente de novo.';
+
+      expect(signUp.state.errorMessage, warning);
+      expect(signUp.state.companyLookupFailed, isTrue);
+
+      signUp.continueToNextStep();
+
+      expect(signUp.state.step, SignUpStep.document);
+      expect(signUp.state.errorMessage, warning);
+
+      cnpjLookup.failure = null;
+      await signUp.retryCompanyLookup();
+
+      expect(signUp.state.fields.company, sampleCompany);
+      expect(signUp.state.companyLookupFailed, isFalse);
+      expect(signUp.state.errorMessage, isNull);
+    });
+
+    test('skips the personal data and counts four steps', () async {
+      final signUp = await untilCompanyDocument();
+
+      expect(signUp.state.progress, 1 / 4);
+
+      signUp.continueToNextStep();
+
+      expect(signUp.state.step, SignUpStep.contact);
+      expect(signUp.state.progress, 2 / 4);
+
+      signUp.goBack();
+
+      expect(signUp.state.step, SignUpStep.document);
+    });
+
+    test('keeps the CPF and the CNPJ apart when the type changes', () async {
+      final signUp = await untilCompanyDocument();
+
+      signUp.choosePersonType(PersonType.individual);
+      await signUp.enterDocument('529.982.247-25');
+      signUp.choosePersonType(PersonType.company);
+
+      expect(signUp.state.fields.cpf, '529.982.247-25');
+      expect(signUp.state.fields.cnpj, '12.ABC.345/01DE-35');
+      expect(signUp.state.fields.company, sampleCompany);
+    });
+
+    test('creates the account of the company (RF10)', () async {
+      final signUp = await untilCompanyPassword();
+
+      await signUp.createAccount();
+
+      final holder = repository.registrations.single.holder as CompanyHolder;
+
+      expect(signUp.state.session?.userId, 'new-user');
+      expect(holder.cnpj.value, '12ABC34501DE35');
+      expect(holder.data, sampleCompany);
+    });
+
+    test('tells that the CNPJ already has an account', () async {
+      final signUp = await untilCompanyPassword(
+        registrationFailure: const AccountAlreadyExists(),
+      );
+
+      await signUp.createAccount();
+
+      expect(signUp.state.errorMessage, 'Já existe uma conta para este CNPJ.');
     });
   });
 }

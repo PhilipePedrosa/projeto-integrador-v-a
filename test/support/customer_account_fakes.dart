@@ -1,6 +1,9 @@
 import 'package:conecta/core/domain/address.dart';
+import 'package:conecta/core/domain/cnpj.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/features/customer_account/domain/cnpj_lookup.dart';
+import 'package:conecta/features/customer_account/domain/company_data.dart';
 import 'package:conecta/features/customer_account/domain/customer_registration.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
@@ -40,5 +43,25 @@ class FakePostalCodeLookup implements PostalCodeLookup {
     return postalCode == sampleAddress.postalCode
         ? sampleAddress
         : throw const PostalCodeNotFound();
+  }
+}
+
+class FakeCnpjLookup implements CnpjLookup {
+  FakeCnpjLookup({this.failure});
+
+  static const knownCnpj = '12ABC34501DE35';
+
+  Exception? failure;
+  final requested = <String>[];
+
+  @override
+  Future<CompanyData> lookUp(Cnpj cnpj) async {
+    requested.add(cnpj.value);
+
+    if (failure case final failure?) {
+      throw failure;
+    }
+
+    return cnpj.value == knownCnpj ? sampleCompany : throw const CnpjNotFound();
   }
 }

@@ -77,6 +77,25 @@ void main() {
     expect(signedIn.state.login?.password, '482915');
   });
 
+  test('signs in with the CNPJ of a company, alphanumeric included '
+      '(criterion 1, RF01)', () async {
+    final numeric = await signIn(identifier: '11.222.333/0001-81');
+    final numericAttempts = repository.attempts;
+    final alphanumeric = await signIn(identifier: '12.abc.345/01de-35');
+
+    expect(numericAttempts, [('11222333000181', '482915')]);
+    expect(numeric.state.session, isNotNull);
+    expect(repository.attempts, [('12ABC34501DE35', '482915')]);
+    expect(alphanumeric.state.login?.identifier, '12ABC34501DE35');
+  });
+
+  test('shows the error in the document field for an invalid CNPJ', () async {
+    final signedIn = await signIn(identifier: '12.ABC.345/01DE-36');
+
+    expect(repository.attempts, isEmpty);
+    expect(signedIn.state.identifierError, 'Informe um CPF ou CNPJ válido.');
+  });
+
   test(
     'keeps no login for the biometrics while the password is temporary',
     () async {

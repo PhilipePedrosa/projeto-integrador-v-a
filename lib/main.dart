@@ -14,6 +14,7 @@ import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/data/image_picker_product_image_picker.dart';
+import 'package:conecta/features/customer_account/data/cnpja_lookup.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
@@ -42,6 +43,7 @@ Future<void> main() async {
     authRepository: authRepository,
     customerRepository: SupabaseCustomerRepository(client),
     postalCodeLookup: ViaCepLookup(http.Client()),
+    cnpjLookup: CnpjaLookup(http.Client()),
     operatorRepository: SupabaseOperatorRepository(client),
     localCache: DriftLocalCache(database),
     credentialVault: const SecureStorageCredentialVault(FlutterSecureStorage()),

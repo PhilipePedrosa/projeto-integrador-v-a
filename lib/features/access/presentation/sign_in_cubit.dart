@@ -1,4 +1,4 @@
-import 'package:conecta/core/domain/cpf.dart';
+import 'package:conecta/core/domain/parse_document.dart';
 import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
@@ -45,7 +45,7 @@ class SignInCubit extends Cubit<SignInState> {
   void chooseAccess(AccessMode mode) => emit(state.copyWith(accessMode: mode));
 
   Future<void> signIn() async {
-    final document = Cpf(state.identifier);
+    final document = parseDocument(state.identifier);
     final password = _password();
 
     if (!document.isValid() || password == null) {

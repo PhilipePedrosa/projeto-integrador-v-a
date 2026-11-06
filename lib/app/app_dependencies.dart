@@ -7,6 +7,7 @@ import 'package:conecta/features/access/domain/preferences_repository.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
 import 'package:conecta/features/catalog/domain/catalog_repository.dart';
 import 'package:conecta/features/catalog/domain/product_image_picker.dart';
+import 'package:conecta/features/customer_account/domain/cnpj_lookup.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/operators/domain/operator_repository.dart';
@@ -16,6 +17,7 @@ class AppDependencies {
     required this.authRepository,
     required this.customerRepository,
     required this.postalCodeLookup,
+    required this.cnpjLookup,
     required this.operatorRepository,
     required this.localCache,
     required this.credentialVault,
@@ -30,6 +32,7 @@ class AppDependencies {
   final AuthRepository authRepository;
   final CustomerRepository customerRepository;
   final PostalCodeLookup postalCodeLookup;
+  final CnpjLookup cnpjLookup;
   final OperatorRepository operatorRepository;
   final LocalCache localCache;
   final CredentialVault credentialVault;

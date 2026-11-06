@@ -1,5 +1,8 @@
+import 'package:conecta/core/domain/person_type.dart';
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/customer_account/domain/company_data.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_state.dart';
 import 'package:conecta/features/customer_account/presentation/terms_sheet.dart';
@@ -36,6 +39,14 @@ class SignUpPage extends StatelessWidget {
                       ..._stepSections(state, cubit, context),
                       if (state.errorMessage case final message?)
                         _ErrorMessage(message),
+                      if (state.companyLookupFailed)
+                        CupertinoButton(
+                          minimumSize: const Size.square(48),
+                          onPressed: state.isBusy
+                              ? null
+                              : cubit.retryCompanyLookup,
+                          child: const Text('Tentar de novo'),
+                        ),
                     ],
                   ),
                 ),
@@ -54,19 +65,7 @@ class SignUpPage extends StatelessWidget {
     BuildContext context,
   ) {
     return switch (state.step) {
-      SignUpStep.document => [
-        _Section(
-          header: 'Pessoa física',
-          children: [
-            _Field(
-              label: 'CPF',
-              placeholder: '000.000.000-00',
-              initialValue: state.fields.cpf,
-              onChanged: cubit.enterDocument,
-            ),
-          ],
-        ),
-      ],
+      SignUpStep.document => [_DocumentStep(state: state, cubit: cubit)],
       SignUpStep.personalData => [
         _Section(
           header: 'Dados pessoais',
@@ -152,6 +151,141 @@ class SignUpPage extends StatelessWidget {
         ),
       ],
     };
+  }
+}
+
+class _DocumentStep extends StatelessWidget {
+  const _DocumentStep({required this.state, required this.cubit});
+
+  final SignUpState state;
+  final SignUpCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final fields = state.fields;
+    final isCompany = fields.personType == PersonType.company;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Text(
+            'Como você quer se cadastrar?',
+            style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: CupertinoSlidingSegmentedControl<PersonType>(
+            groupValue: fields.personType,
+            onValueChanged: (type) => cubit.choosePersonType(type!),
+            children: const {
+              PersonType.individual: _Segment('Pessoa física'),
+              PersonType.company: _Segment('Pessoa jurídica'),
+            },
+          ),
+        ),
+        _Section(
+          header: 'Documento',
+          children: [
+            _Field(
+              key: ValueKey(fields.personType),
+              label: isCompany ? 'CNPJ' : 'CPF',
+              placeholder: isCompany ? '00.000.000/0000-00' : '000.000.000-00',
+              initialValue: isCompany ? fields.cnpj : fields.cpf,
+              keyboardType: isCompany
+                  ? TextInputType.text
+                  : TextInputType.number,
+              onChanged: cubit.enterDocument,
+            ),
+            if (isCompany && state.isBusy)
+              const CupertinoFormRow(child: CupertinoActivityIndicator()),
+          ],
+        ),
+        if (isCompany && fields.company != null)
+          _CompanySection(fields.company!),
+      ],
+    );
+  }
+}
+
+class _CompanySection extends StatelessWidget {
+  const _CompanySection(this.company);
+
+  final CompanyData company;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Section(
+      header: 'Empresa encontrada',
+      children: [
+        _StackedRow(label: 'Razão social', value: company.legalName),
+        if (company.tradeName case final tradeName?)
+          _StackedRow(label: 'Nome fantasia', value: tradeName),
+        CupertinoListTile(
+          title: const Text('Situação cadastral'),
+          trailing: _Badge(company.registrationStatus),
+        ),
+      ],
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge(this.label);
+
+  static const _text = CupertinoDynamicColor.withBrightness(
+    color: BrandColors.deepGreen,
+    darkColor: BrandColors.darkAccentGreen,
+  );
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _text.resolveFrom(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StackedRow extends StatelessWidget {
+  const _StackedRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoListTile(title: Text(value), subtitle: Text(label));
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(height: 48, child: Center(child: Text(label)));
   }
 }
 
@@ -289,7 +423,7 @@ class _ProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Etapa ${state.step.index + 1} de ${SignUpStep.values.length}',
+      label: 'Etapa ${state.stepNumber} de ${state.steps.length}',
       child: Container(
         height: 4,
         color: CupertinoColors.systemGrey5.resolveFrom(context),
