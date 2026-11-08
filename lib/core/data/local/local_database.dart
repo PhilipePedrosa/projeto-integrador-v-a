@@ -13,7 +13,8 @@ class Preferences extends Table {
 
 class SyncStates extends Table {
   TextColumn get syncedTable => text().named('table_name')();
-  DateTimeColumn get lastSyncedAt => dateTime()();
+  DateTimeColumn get lastSyncedAt => dateTime().nullable()();
+  DateTimeColumn get checkedAt => dateTime()();
 
   @override
   Set<Column<Object>> get primaryKey => {syncedTable};
@@ -36,5 +37,20 @@ class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.alterTable(
+          TableMigration(
+            syncStates,
+            newColumns: [syncStates.checkedAt],
+            columnTransformer: {syncStates.checkedAt: syncStates.lastSyncedAt},
+          ),
+        );
+      }
+    },
+  );
 }
