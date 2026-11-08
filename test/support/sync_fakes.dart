@@ -37,3 +37,32 @@ class FailingRemoteChanges implements RemoteChanges {
     throw Exception('offline');
   }
 }
+
+class FakeTablesRemote implements RemoteChanges {
+  final tables = <String, List<Map<String, Object?>>>{};
+  final requests = <(String, DateTime?)>[];
+  bool offline = false;
+
+  @override
+  Future<List<Map<String, Object?>>> changedSince(
+    String table,
+    DateTime? since, {
+    required int offset,
+    required int limit,
+  }) async {
+    if (offline) {
+      throw Exception('offline');
+    }
+
+    requests.add((table, since?.toUtc()));
+
+    final changed = [
+      for (final row in tables[table] ?? const <Map<String, Object?>>[])
+        if (since == null ||
+            DateTime.parse(row['updated_at']! as String).isAfter(since))
+          row,
+    ];
+
+    return changed.skip(offset).take(limit).toList();
+  }
+}
