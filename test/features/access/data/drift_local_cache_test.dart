@@ -1,5 +1,6 @@
 import 'package:conecta/core/data/local/local_database.dart';
 import 'package:conecta/features/access/data/drift_local_cache.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,7 +21,8 @@ void main() {
         .insert(
           SyncStatesCompanion.insert(
             syncedTable: 'wallets',
-            lastSyncedAt: syncedAt,
+            lastSyncedAt: Value(syncedAt),
+            checkedAt: syncedAt,
           ),
         );
     await database

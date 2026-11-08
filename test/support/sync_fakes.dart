@@ -25,3 +25,15 @@ class FakeRemoteChanges implements RemoteChanges {
     return changed.skip(offset).take(limit).toList();
   }
 }
+
+class FailingRemoteChanges implements RemoteChanges {
+  @override
+  Future<List<Map<String, Object?>>> changedSince(
+    String table,
+    DateTime? since, {
+    required int offset,
+    required int limit,
+  }) async {
+    throw Exception('offline');
+  }
+}

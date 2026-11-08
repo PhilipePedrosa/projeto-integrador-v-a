@@ -12,12 +12,13 @@ Map<String, Object?> row(String id, String updatedAt, {String name = ''}) {
 }
 
 void main() {
+  final checkTime = DateTime.utc(2026, 11, 9, 23, 14);
   late LocalDatabase database;
   late Synchronizer synchronizer;
 
   setUp(() {
     database = LocalDatabase(NativeDatabase.memory());
-    synchronizer = Synchronizer(database);
+    synchronizer = Synchronizer(database, now: () => checkTime);
   });
 
   tearDown(() => database.close());
@@ -33,7 +34,7 @@ void main() {
       database.syncStates,
     )..where((state) => state.syncedTable.equals('fuels'))).getSingleOrNull();
 
-    return state?.lastSyncedAt.toUtc();
+    return state?.lastSyncedAt?.toUtc();
   }
 
   test('keeps the records of the table in the cache (sd16, RNF10)', () async {
@@ -110,5 +111,32 @@ void main() {
     await synchronizer.sync('fuels', remote);
 
     expect(await lastSyncedAt(), DateTime.utc(2026, 10, 27, 12));
+  });
+
+  test('records when the table was checked, even without changes '
+      '(HU13 criterion 3)', () async {
+    await synchronizer.sync('fuels', FakeRemoteChanges([]));
+
+    expect((await synchronizer.checkedAt('fuels'))?.toUtc(), checkTime);
+    expect(await lastSyncedAt(), isNull);
+  });
+
+  test('keeps the previous check when the synchronization fails', () async {
+    await synchronizer.sync('fuels', FakeRemoteChanges([]));
+
+    final failing = Synchronizer(
+      database,
+      now: () => checkTime.add(const Duration(hours: 1)),
+    );
+
+    await expectLater(
+      failing.sync('fuels', FailingRemoteChanges()),
+      throwsA(isA<Exception>()),
+    );
+    expect((await synchronizer.checkedAt('fuels'))?.toUtc(), checkTime);
+  });
+
+  test('has no check before the first synchronization', () async {
+    expect(await synchronizer.checkedAt('fuels'), isNull);
   });
 }
