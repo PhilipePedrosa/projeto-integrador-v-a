@@ -69,12 +69,11 @@ final sampleHistory = [
 
 class FakeWalletRepository implements WalletRepository {
   FakeWalletRepository({
-    Wallet? stored,
+    this._stored,
     List<WalletTransaction>? history,
     this.offline = false,
     this.lastSynchronization,
-  }) : _stored = stored,
-       history = history ?? sampleHistory;
+  }) : history = history ?? sampleHistory;
 
   final _listeners = <MultiStreamController<Wallet?>>[];
   Wallet? _stored;
