@@ -104,6 +104,18 @@ void main() {
     expect(await cached(), hasLength(53));
   });
 
+  test('moves to the following page until the last one', () async {
+    final remote = FakeRemoteChanges([
+      for (var index = 0; index < 120; index++)
+        row('$index', DateTime.utc(2026, 10, 27, 0, index).toIso8601String()),
+    ]);
+
+    await synchronizer.sync('fuels', remote);
+
+    expect(remote.requests.map((request) => request.$3), [0, 50, 100]);
+    expect(await cached(), hasLength(120));
+  });
+
   test('keeps the last synchronization when nothing changed', () async {
     final remote = FakeRemoteChanges([row('a', '2026-10-27T12:00:00Z')]);
 

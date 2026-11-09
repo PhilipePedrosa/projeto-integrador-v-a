@@ -23,7 +23,6 @@ class WalletCubit extends Cubit<WalletState> {
     try {
       await _walletRepository.synchronize();
       await _loadFirstPage();
-      emit(state.copyWith(isOffline: false));
     } on Exception {
       emit(
         state.copyWith(

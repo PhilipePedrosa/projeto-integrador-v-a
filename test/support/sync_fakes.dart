@@ -3,6 +3,8 @@ import 'package:conecta/core/data/remote_changes.dart';
 class FakeRemoteChanges implements RemoteChanges {
   FakeRemoteChanges(this.rows);
 
+  static const _maxRequests = 10;
+
   List<Map<String, Object?>> rows;
   final requests = <(String, DateTime?, int, int)>[];
 
@@ -14,6 +16,10 @@ class FakeRemoteChanges implements RemoteChanges {
     required int limit,
   }) async {
     requests.add((table, since, offset, limit));
+
+    if (requests.length > _maxRequests) {
+      throw StateError('The synchronization does not reach the last page.');
+    }
 
     final changed = [
       for (final row in rows)
