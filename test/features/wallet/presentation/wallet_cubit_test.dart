@@ -51,6 +51,17 @@ void main() {
     await wallet.close();
   });
 
+  test('shows the transactions that arrive with the synchronization', () async {
+    final repository = FakeWalletRepository(stored: sampleWallet, history: [])
+      ..remoteHistory = sampleHistory;
+    final wallet = cubit(repository);
+
+    await wallet.load();
+
+    expect(wallet.state.transactions, hasLength(4));
+    await wallet.close();
+  });
+
   test('shows the stored data and the last synchronization when offline '
       '(criterion 3)', () async {
     final lastSynchronization = DateTime(2026, 11, 9, 21, 5);

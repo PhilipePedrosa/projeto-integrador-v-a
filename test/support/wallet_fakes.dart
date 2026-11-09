@@ -81,6 +81,7 @@ class FakeWalletRepository implements WalletRepository {
   bool offline;
   DateTime? lastSynchronization;
   Wallet? remoteWallet;
+  List<WalletTransaction>? remoteHistory;
   final requestedPages = <int>[];
   var synchronizations = 0;
 
@@ -107,6 +108,10 @@ class FakeWalletRepository implements WalletRepository {
 
     if (offline) {
       throw Exception('offline');
+    }
+
+    if (remoteHistory case final remote?) {
+      history = remote;
     }
 
     if (remoteWallet case final wallet?) {
