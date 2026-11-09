@@ -1,0 +1,124 @@
+import 'dart:async';
+
+import 'package:conecta/core/domain/discount.dart';
+import 'package:conecta/core/domain/fuel_volume.dart';
+import 'package:conecta/core/domain/transaction_type.dart';
+import 'package:conecta/core/domain/wallet.dart';
+import 'package:conecta/core/domain/wallet_transaction.dart';
+import 'package:conecta/features/wallet/domain/wallet_repository.dart';
+import 'package:decimal/decimal.dart';
+
+final sampleWallet = Wallet(
+  points: Decimal.parse('248.50'),
+  fuelVolumes: [
+    FuelVolume(liters: Decimal.parse('252.80')),
+    FuelVolume(liters: Decimal.parse('38.20')),
+  ],
+  discounts: [
+    Discount(
+      amount: Decimal.fromInt(20),
+      earnedAt: DateTime(2026, 10, 12, 9),
+      validUntil: DateTime(2026, 12, 12, 9),
+      usedAt: null,
+    ),
+    Discount(
+      amount: Decimal.fromInt(20),
+      earnedAt: DateTime(2026, 8, 1, 9),
+      validUntil: DateTime(2026, 10, 1, 9),
+      usedAt: null,
+    ),
+  ],
+);
+
+WalletTransaction sampleTransaction(
+  DateTime occurredAt, {
+  TransactionType type = TransactionType.refueling,
+  String? points = '38.20',
+  String description = 'Gasolina comum, 38,20 L',
+}) {
+  return WalletTransaction(
+    type: type,
+    points: points == null ? null : Decimal.parse(points),
+    liters: type == TransactionType.refueling ? Decimal.parse('38.20') : null,
+    description: description,
+    occurredAt: occurredAt,
+  );
+}
+
+final sampleHistory = [
+  sampleTransaction(
+    DateTime(2026, 10, 12, 9),
+    type: TransactionType.discountEarned,
+    points: null,
+    description: 'R\$ 20 aos 200 L de gasolina comum',
+  ),
+  sampleTransaction(
+    DateTime(2026, 10, 8, 7, 58),
+    type: TransactionType.redemption,
+    points: '-80',
+    description: 'Lavagem simples',
+  ),
+  sampleTransaction(DateTime(2026, 10, 6, 12, 20)),
+  sampleTransaction(
+    DateTime(2025, 12, 28, 18, 5),
+    type: TransactionType.discountExpired,
+    points: null,
+    description: 'R\$ 20 aos 200 L de etanol',
+  ),
+];
+
+class FakeWalletRepository implements WalletRepository {
+  FakeWalletRepository({
+    Wallet? stored,
+    List<WalletTransaction>? history,
+    this.offline = false,
+    this.lastSynchronization,
+  }) : _stored = stored,
+       history = history ?? sampleHistory;
+
+  final _listeners = <MultiStreamController<Wallet?>>[];
+  Wallet? _stored;
+  List<WalletTransaction> history;
+  bool offline;
+  DateTime? lastSynchronization;
+  Wallet? remoteWallet;
+  final requestedPages = <int>[];
+  var synchronizations = 0;
+
+  static const pageSize = 50;
+
+  @override
+  Stream<Wallet?> watch() {
+    return Stream.multi((listener) {
+      listener.add(_stored);
+      _listeners.add(listener);
+    });
+  }
+
+  @override
+  Future<List<WalletTransaction>> transactions({required int page}) async {
+    requestedPages.add(page);
+
+    return history.skip(page * pageSize).take(pageSize).toList();
+  }
+
+  @override
+  Future<void> synchronize() async {
+    synchronizations++;
+
+    if (offline) {
+      throw Exception('offline');
+    }
+
+    if (remoteWallet case final wallet?) {
+      _stored = wallet;
+
+      for (final listener in _listeners) {
+        listener.add(wallet);
+      }
+    }
+  }
+
+  @override
+  Future<DateTime?> lastSynchronizedAt() async => lastSynchronization;
+}
