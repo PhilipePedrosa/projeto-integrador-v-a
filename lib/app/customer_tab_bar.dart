@@ -1,6 +1,7 @@
 import 'package:conecta/app/profile_entry.dart';
 import 'package:conecta/app/store_entry.dart';
 import 'package:conecta/app/totem_entry.dart';
+import 'package:conecta/app/wallet_entry.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/presentation/settings_page.dart';
 import 'package:flutter/cupertino.dart';
@@ -41,7 +42,7 @@ class CustomerTabBar extends StatelessWidget {
         2 => const TotemEntry(),
         3 => const ProfileEntry(),
         4 => const SettingsPage(),
-        _ => const SizedBox.shrink(),
+        _ => const WalletEntry(),
       },
     );
   }
