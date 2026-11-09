@@ -7,6 +7,7 @@ import 'access_fakes.dart';
 import 'catalog_fakes.dart';
 import 'customer_account_fakes.dart';
 import 'operators_fakes.dart';
+import 'wallet_fakes.dart';
 
 AppDependencies fakeDependencies({
   FakeAuthRepository? authRepository,
@@ -19,6 +20,7 @@ AppDependencies fakeDependencies({
   FakeBiometricAuthenticator? biometricAuthenticator,
   FakeCatalogRepository? catalogRepository,
   FakeProductImagePicker? productImagePicker,
+  FakeWalletRepository? walletRepository,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -39,6 +41,7 @@ AppDependencies fakeDependencies({
         biometricAuthenticator ?? FakeBiometricAuthenticator(kind: null),
     catalogRepository: catalogRepository ?? FakeCatalogRepository(),
     productImagePicker: productImagePicker ?? FakeProductImagePicker(),
+    walletRepository: walletRepository ?? FakeWalletRepository(),
   );
 }
 
