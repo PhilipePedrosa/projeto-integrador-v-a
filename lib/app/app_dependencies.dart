@@ -11,6 +11,7 @@ import 'package:conecta/features/customer_account/domain/cnpj_lookup.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/operators/domain/operator_repository.dart';
+import 'package:conecta/features/wallet/domain/wallet_repository.dart';
 
 class AppDependencies {
   const AppDependencies({
@@ -27,6 +28,7 @@ class AppDependencies {
     required this.biometricAuthenticator,
     required this.catalogRepository,
     required this.productImagePicker,
+    required this.walletRepository,
   });
 
   final AuthRepository authRepository;
@@ -42,4 +44,5 @@ class AppDependencies {
   final BiometricAuthenticator biometricAuthenticator;
   final CatalogRepository catalogRepository;
   final ProductImagePicker productImagePicker;
+  final WalletRepository walletRepository;
 }

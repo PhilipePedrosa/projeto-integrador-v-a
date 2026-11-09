@@ -34,3 +34,10 @@ String formatDateTime(DateTime time) {
 
   return '$day/$month/${time.year} às ${formatTime(time)}';
 }
+
+String formatListDate(DateTime date, DateTime now) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
+
+  return date.year == now.year ? '$day/$month' : '$day/$month/${date.year}';
+}

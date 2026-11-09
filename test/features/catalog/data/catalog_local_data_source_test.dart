@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:conecta/core/data/local/local_database.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:decimal/decimal.dart';
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +19,8 @@ void main() {
           .insert(
             SyncStatesCompanion.insert(
               syncedTable: table,
-              lastSyncedAt: DateTime.utc(2026, 10, 27),
+              lastSyncedAt: Value(DateTime.utc(2026, 10, 27)),
+              checkedAt: DateTime.utc(2026, 10, 27),
             ),
           );
     }

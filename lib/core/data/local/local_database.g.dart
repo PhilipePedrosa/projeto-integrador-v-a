@@ -235,12 +235,23 @@ class $SyncStatesTable extends SyncStates
   late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
     'last_synced_at',
     aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _checkedAtMeta = const VerificationMeta(
+    'checkedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> checkedAt = GeneratedColumn<DateTime>(
+    'checked_at',
+    aliasedName,
     false,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [syncedTable, lastSyncedAt];
+  List<GeneratedColumn> get $columns => [syncedTable, lastSyncedAt, checkedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -272,8 +283,14 @@ class $SyncStatesTable extends SyncStates
           _lastSyncedAtMeta,
         ),
       );
+    }
+    if (data.containsKey('checked_at')) {
+      context.handle(
+        _checkedAtMeta,
+        checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta),
+      );
     } else if (isInserting) {
-      context.missing(_lastSyncedAtMeta);
+      context.missing(_checkedAtMeta);
     }
     return context;
   }
@@ -291,6 +308,10 @@ class $SyncStatesTable extends SyncStates
       lastSyncedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_synced_at'],
+      ),
+      checkedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}checked_at'],
       )!,
     );
   }
@@ -303,20 +324,31 @@ class $SyncStatesTable extends SyncStates
 
 class SyncState extends DataClass implements Insertable<SyncState> {
   final String syncedTable;
-  final DateTime lastSyncedAt;
-  const SyncState({required this.syncedTable, required this.lastSyncedAt});
+  final DateTime? lastSyncedAt;
+  final DateTime checkedAt;
+  const SyncState({
+    required this.syncedTable,
+    this.lastSyncedAt,
+    required this.checkedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['table_name'] = Variable<String>(syncedTable);
-    map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    map['checked_at'] = Variable<DateTime>(checkedAt);
     return map;
   }
 
   SyncStatesCompanion toCompanion(bool nullToAbsent) {
     return SyncStatesCompanion(
       syncedTable: Value(syncedTable),
-      lastSyncedAt: Value(lastSyncedAt),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      checkedAt: Value(checkedAt),
     );
   }
 
@@ -327,7 +359,8 @@ class SyncState extends DataClass implements Insertable<SyncState> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SyncState(
       syncedTable: serializer.fromJson<String>(json['syncedTable']),
-      lastSyncedAt: serializer.fromJson<DateTime>(json['lastSyncedAt']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      checkedAt: serializer.fromJson<DateTime>(json['checkedAt']),
     );
   }
   @override
@@ -335,15 +368,20 @@ class SyncState extends DataClass implements Insertable<SyncState> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'syncedTable': serializer.toJson<String>(syncedTable),
-      'lastSyncedAt': serializer.toJson<DateTime>(lastSyncedAt),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'checkedAt': serializer.toJson<DateTime>(checkedAt),
     };
   }
 
-  SyncState copyWith({String? syncedTable, DateTime? lastSyncedAt}) =>
-      SyncState(
-        syncedTable: syncedTable ?? this.syncedTable,
-        lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
-      );
+  SyncState copyWith({
+    String? syncedTable,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    DateTime? checkedAt,
+  }) => SyncState(
+    syncedTable: syncedTable ?? this.syncedTable,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    checkedAt: checkedAt ?? this.checkedAt,
+  );
   SyncState copyWithCompanion(SyncStatesCompanion data) {
     return SyncState(
       syncedTable: data.syncedTable.present
@@ -352,6 +390,7 @@ class SyncState extends DataClass implements Insertable<SyncState> {
       lastSyncedAt: data.lastSyncedAt.present
           ? data.lastSyncedAt.value
           : this.lastSyncedAt,
+      checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
     );
   }
 
@@ -359,56 +398,65 @@ class SyncState extends DataClass implements Insertable<SyncState> {
   String toString() {
     return (StringBuffer('SyncState(')
           ..write('syncedTable: $syncedTable, ')
-          ..write('lastSyncedAt: $lastSyncedAt')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('checkedAt: $checkedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(syncedTable, lastSyncedAt);
+  int get hashCode => Object.hash(syncedTable, lastSyncedAt, checkedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SyncState &&
           other.syncedTable == this.syncedTable &&
-          other.lastSyncedAt == this.lastSyncedAt);
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.checkedAt == this.checkedAt);
 }
 
 class SyncStatesCompanion extends UpdateCompanion<SyncState> {
   final Value<String> syncedTable;
-  final Value<DateTime> lastSyncedAt;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<DateTime> checkedAt;
   final Value<int> rowid;
   const SyncStatesCompanion({
     this.syncedTable = const Value.absent(),
     this.lastSyncedAt = const Value.absent(),
+    this.checkedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncStatesCompanion.insert({
     required String syncedTable,
-    required DateTime lastSyncedAt,
+    this.lastSyncedAt = const Value.absent(),
+    required DateTime checkedAt,
     this.rowid = const Value.absent(),
   }) : syncedTable = Value(syncedTable),
-       lastSyncedAt = Value(lastSyncedAt);
+       checkedAt = Value(checkedAt);
   static Insertable<SyncState> custom({
     Expression<String>? syncedTable,
     Expression<DateTime>? lastSyncedAt,
+    Expression<DateTime>? checkedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (syncedTable != null) 'table_name': syncedTable,
       if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (checkedAt != null) 'checked_at': checkedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   SyncStatesCompanion copyWith({
     Value<String>? syncedTable,
-    Value<DateTime>? lastSyncedAt,
+    Value<DateTime?>? lastSyncedAt,
+    Value<DateTime>? checkedAt,
     Value<int>? rowid,
   }) {
     return SyncStatesCompanion(
       syncedTable: syncedTable ?? this.syncedTable,
       lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      checkedAt: checkedAt ?? this.checkedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -422,6 +470,9 @@ class SyncStatesCompanion extends UpdateCompanion<SyncState> {
     if (lastSyncedAt.present) {
       map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
     }
+    if (checkedAt.present) {
+      map['checked_at'] = Variable<DateTime>(checkedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -433,6 +484,7 @@ class SyncStatesCompanion extends UpdateCompanion<SyncState> {
     return (StringBuffer('SyncStatesCompanion(')
           ..write('syncedTable: $syncedTable, ')
           ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('checkedAt: $checkedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -921,12 +973,14 @@ typedef $$PreferencesTableProcessedTableManager =
     >;
 typedef $$SyncStatesTableCreateCompanionBuilder = SyncStatesCompanion Function({
   required String syncedTable,
-  required DateTime lastSyncedAt,
+  Value<DateTime?> lastSyncedAt,
+  required DateTime checkedAt,
   Value<int> rowid,
 });
 typedef $$SyncStatesTableUpdateCompanionBuilder = SyncStatesCompanion Function({
   Value<String> syncedTable,
-  Value<DateTime> lastSyncedAt,
+  Value<DateTime?> lastSyncedAt,
+  Value<DateTime> checkedAt,
   Value<int> rowid,
 });
 
@@ -974,6 +1028,11 @@ class $$SyncStatesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<DateTime> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   Expression<bool> cacheEntriesRefs(
     Expression<bool> Function($$CacheEntriesTableFilterComposer f) f,
   ) {
@@ -1018,6 +1077,11 @@ class $$SyncStatesTableOrderingComposer
     column: $table.lastSyncedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get checkedAt => $composableBuilder(
+    column: $table.checkedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncStatesTableAnnotationComposer
@@ -1038,6 +1102,9 @@ class $$SyncStatesTableAnnotationComposer
     column: $table.lastSyncedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get checkedAt =>
+      $composableBuilder(column: $table.checkedAt, builder: (column) => column);
 
   Expression<T> cacheEntriesRefs<T extends Object>(
     Expression<T> Function($$CacheEntriesTableAnnotationComposer a) f,
@@ -1094,21 +1161,25 @@ class $$SyncStatesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> syncedTable = const Value.absent(),
-                Value<DateTime> lastSyncedAt = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<DateTime> checkedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncStatesCompanion(
                 syncedTable: syncedTable,
                 lastSyncedAt: lastSyncedAt,
+                checkedAt: checkedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String syncedTable,
-                required DateTime lastSyncedAt,
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                required DateTime checkedAt,
                 Value<int> rowid = const Value.absent(),
               }) => SyncStatesCompanion.insert(
                 syncedTable: syncedTable,
                 lastSyncedAt: lastSyncedAt,
+                checkedAt: checkedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

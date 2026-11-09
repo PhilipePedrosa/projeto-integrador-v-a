@@ -75,4 +75,41 @@ void main() {
       );
     },
   );
+
+  test('keeps the cache of version 1 when the schema changes to version 2', () async {
+    final upgraded = LocalDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute(
+              'CREATE TABLE preferences (key TEXT NOT NULL PRIMARY KEY, '
+              'value TEXT NOT NULL)',
+            )
+            ..execute(
+              'CREATE TABLE sync_states (table_name TEXT NOT NULL PRIMARY KEY, '
+              'last_synced_at INTEGER NOT NULL)',
+            )
+            ..execute(
+              'CREATE TABLE cache_entries (table_name TEXT NOT NULL '
+              'REFERENCES sync_states (table_name), id TEXT NOT NULL, '
+              'data TEXT NOT NULL, updated_at INTEGER NOT NULL, '
+              'PRIMARY KEY (table_name, id))',
+            )
+            ..execute("INSERT INTO sync_states VALUES ('fuels', 1793000000)")
+            ..execute(
+              "INSERT INTO cache_entries VALUES ('fuels', 'a', '{}', 1793000000)",
+            )
+            ..execute('PRAGMA user_version = 1');
+        },
+      ),
+    );
+
+    final state = await upgraded.select(upgraded.syncStates).getSingle();
+    final entries = await upgraded.select(upgraded.cacheEntries).get();
+
+    expect(state.lastSyncedAt, state.checkedAt);
+    expect(state.checkedAt.millisecondsSinceEpoch, 1793000000 * 1000);
+    expect(entries.single.id, 'a');
+    await upgraded.close();
+  });
 }

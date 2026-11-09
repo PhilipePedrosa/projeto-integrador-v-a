@@ -18,6 +18,9 @@ import 'package:conecta/features/customer_account/data/cnpja_lookup.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
+import 'package:conecta/features/wallet/data/cached_wallet_repository.dart';
+import 'package:conecta/features/wallet/data/wallet_local_data_source.dart';
+import 'package:conecta/features/wallet/data/wallet_remote_data_source.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -63,6 +66,11 @@ Future<void> main() async {
       Synchronizer(database),
     ),
     productImagePicker: ImagePickerProductImagePicker(ImagePicker()),
+    walletRepository: CachedWalletRepository(
+      WalletRemoteDataSource(client),
+      WalletLocalDataSource(database),
+      Synchronizer(database),
+    ),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null
