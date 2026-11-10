@@ -1,5 +1,5 @@
+import 'package:conecta/core/data/models/fuel_model.dart';
 import 'package:conecta/core/domain/discount_type.dart';
-import 'package:conecta/features/catalog/data/fuel_model.dart';
 import 'package:decimal/decimal.dart';
 
 class DiscountTypeModel {
