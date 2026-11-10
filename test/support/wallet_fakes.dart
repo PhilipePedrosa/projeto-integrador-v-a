@@ -8,20 +8,28 @@ import 'package:conecta/core/domain/wallet_transaction.dart';
 import 'package:conecta/features/wallet/domain/wallet_repository.dart';
 import 'package:decimal/decimal.dart';
 
+import 'catalog_fakes.dart';
+
+final gasoline = fuel('Gasolina comum', '6.29');
+final ethanol = fuel('Etanol', '4.39');
+final everyTwoHundredLiters = discountType(gasoline);
+
 final sampleWallet = Wallet(
   points: Decimal.parse('248.50'),
   fuelVolumes: [
-    FuelVolume(liters: Decimal.parse('252.80')),
-    FuelVolume(liters: Decimal.parse('38.20')),
+    FuelVolume(fuel: gasoline, liters: Decimal.parse('252.80')),
+    FuelVolume(fuel: ethanol, liters: Decimal.parse('38.20')),
   ],
   discounts: [
     Discount(
+      type: everyTwoHundredLiters,
       amount: Decimal.fromInt(20),
       earnedAt: DateTime(2026, 10, 12, 9),
       validUntil: DateTime(2026, 12, 12, 9),
       usedAt: null,
     ),
     Discount(
+      type: everyTwoHundredLiters,
       amount: Decimal.fromInt(20),
       earnedAt: DateTime(2026, 8, 1, 9),
       validUntil: DateTime(2026, 10, 1, 9),

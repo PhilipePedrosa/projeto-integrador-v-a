@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:conecta/core/data/local/local_database.dart';
-import 'package:conecta/features/catalog/data/discount_type_model.dart';
-import 'package:conecta/features/catalog/data/fuel_model.dart';
+import 'package:conecta/core/data/models/discount_type_model.dart';
+import 'package:conecta/core/data/models/fuel_model.dart';
 import 'package:conecta/features/catalog/data/product_model.dart';
 
 class CatalogLocalDataSource {

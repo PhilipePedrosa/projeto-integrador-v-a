@@ -35,10 +35,37 @@ void main() {
     };
   }
 
+  Map<String, Object?> fuelRow(String id, String name) {
+    return {
+      'id': id,
+      'name': name,
+      'price_per_liter': 6.29,
+      'points_per_liter': 1,
+      'deleted_at': null,
+      'updated_at': '2026-11-09T12:00:00+00:00',
+    };
+  }
+
   setUp(() {
     database = LocalDatabase(NativeDatabase.memory());
     remote = FakeTablesRemote()
       ..tables.addAll({
+        'fuels': [
+          fuelRow('gasolina', 'Gasolina comum'),
+          fuelRow('etanol', 'Etanol'),
+        ],
+        'discount_types': [
+          {
+            'id': 't200',
+            'fuel_id': 'gasolina',
+            'amount': 20,
+            'milestone_liters': 200,
+            'validity_days': 30,
+            'non_cumulative': false,
+            'deleted_at': '2026-11-05T12:00:00+00:00',
+            'updated_at': '2026-11-09T12:00:00+00:00',
+          },
+        ],
         'wallets': [
           {
             'id': 'maria',
@@ -61,6 +88,8 @@ void main() {
         'discounts': [
           {
             'id': 'd1',
+            'discount_type_id': 't200',
+            'fuel_id': 'gasolina',
             'amount': 20,
             'earned_at': '2026-11-01T12:00:00+00:00',
             'valid_until': '2026-12-01T12:00:00+00:00',
@@ -99,6 +128,21 @@ void main() {
     expect(wallet.totalLiters(), Decimal.parse('291'));
     expect(wallet.discounts.single.amount, Decimal.fromInt(20));
     expect(wallet.discounts.single.validUntil, DateTime.utc(2026, 12, 1, 12));
+  });
+
+  test('joins the liters and the discounts with their fuel and type, even '
+      'a deleted type (HU15, RN33)', () async {
+    await repository.synchronize();
+
+    final wallet = (await repository.watch().first)!;
+    final gasoline = wallet.fuelVolumes
+        .firstWhere((volume) => volume.fuel.id == 'gasolina')
+        .fuel;
+
+    expect(gasoline.name, 'Gasolina comum');
+    expect(wallet.litersOf(gasoline), Decimal.parse('252.8'));
+    expect(wallet.discounts.single.type.fuel.name, 'Gasolina comum');
+    expect(wallet.discounts.single.type.milestoneLiters, Decimal.fromInt(200));
   });
 
   test('has no wallet before the first synchronization', () async {
@@ -176,6 +220,8 @@ void main() {
     await repository.synchronize();
 
     expect(remote.requests, [
+      ('fuels', DateTime.utc(2026, 11, 9, 12)),
+      ('discount_types', DateTime.utc(2026, 11, 9, 12)),
       ('wallets', DateTime.utc(2026, 11, 9, 12)),
       ('wallet_fuel_volumes', DateTime.utc(2026, 11, 9, 12)),
       ('discounts', DateTime.utc(2026, 11, 9, 12)),

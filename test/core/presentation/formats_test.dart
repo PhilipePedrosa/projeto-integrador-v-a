@@ -39,4 +39,8 @@ void main() {
     expect(formatListDate(DateTime(2026, 1, 5, 9), now), '05/01');
     expect(formatListDate(DateTime(2025, 12, 28, 9), now), '28/12/2025');
   });
+
+  test('shows a date alone as DD/MM/AAAA (RN62)', () {
+    expect(formatDate(DateTime(2026, 3, 7, 19, 4)), '07/03/2026');
+  });
 }

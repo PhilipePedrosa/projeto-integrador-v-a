@@ -4,7 +4,7 @@ import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
 import 'package:conecta/features/catalog/presentation/discount_types_cubit.dart';
-import 'package:conecta/features/catalog/presentation/store_cubit.dart';
+import 'package:conecta/features/catalog/presentation/products_cubit.dart';
 import 'package:conecta/features/catalog/presentation/store_management_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,7 +39,7 @@ void main() {
           providers: [
             BlocProvider(
               create: (_) =>
-                  StoreCubit(getProducts: GetProducts(repository))..load(),
+                  ProductsCubit(getProducts: GetProducts(repository))..load(),
             ),
             BlocProvider(
               create: (_) => DiscountTypesCubit(

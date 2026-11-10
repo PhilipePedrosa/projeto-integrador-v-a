@@ -2,11 +2,14 @@ import 'package:conecta/core/domain/discount.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/catalog_fakes.dart';
+
 void main() {
   final validUntil = DateTime.utc(2026, 11, 30, 12);
 
   Discount discount({DateTime? usedAt}) {
     return Discount(
+      type: discountType(fuel('Gasolina comum', '6.29')),
       amount: Decimal.fromInt(20),
       earnedAt: DateTime.utc(2026, 10, 31, 12),
       validUntil: validUntil,
