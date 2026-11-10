@@ -10,7 +10,7 @@ import 'package:conecta/features/catalog/presentation/discount_form_page.dart';
 import 'package:conecta/features/catalog/presentation/discount_types_cubit.dart';
 import 'package:conecta/features/catalog/presentation/product_form_cubit.dart';
 import 'package:conecta/features/catalog/presentation/product_form_page.dart';
-import 'package:conecta/features/catalog/presentation/store_cubit.dart';
+import 'package:conecta/features/catalog/presentation/products_cubit.dart';
 import 'package:conecta/features/catalog/presentation/store_management_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,7 +25,7 @@ class StoreManagementEntry extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => StoreCubit(
+          create: (_) => ProductsCubit(
             getProducts: GetProducts(dependencies.catalogRepository),
           )..load(),
         ),

@@ -28,11 +28,15 @@ String formatTime(DateTime time) {
   return time.minute == 0 ? '${time.hour}h' : '${time.hour}h$minutes';
 }
 
-String formatDateTime(DateTime time) {
-  final day = time.day.toString().padLeft(2, '0');
-  final month = time.month.toString().padLeft(2, '0');
+String formatDate(DateTime date) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
 
-  return '$day/$month/${time.year} às ${formatTime(time)}';
+  return '$day/$month/${date.year}';
+}
+
+String formatDateTime(DateTime time) {
+  return '${formatDate(time)} às ${formatTime(time)}';
 }
 
 String formatListDate(DateTime date, DateTime now) {

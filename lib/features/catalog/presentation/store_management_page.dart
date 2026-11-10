@@ -3,8 +3,7 @@ import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/features/catalog/presentation/discount_types_cubit.dart';
-import 'package:conecta/features/catalog/presentation/store_cubit.dart';
-import 'package:conecta/features/catalog/presentation/store_state.dart';
+import 'package:conecta/features/catalog/presentation/products_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -23,14 +22,14 @@ class StoreManagementPage extends StatelessWidget {
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(middle: Text('Loja')),
       child: SafeArea(
-        child: BlocBuilder<StoreCubit, StoreState>(
-          builder: (context, state) => ListView(
+        child: BlocBuilder<ProductsCubit, List<Product>?>(
+          builder: (context, products) => ListView(
             children: [
               _DiscountTypesSection(onOpen: onOpenDiscountType),
               CupertinoListSection.insetGrouped(
                 header: const Text('Produtos'),
                 children: [
-                  for (final product in state.products ?? const <Product>[])
+                  for (final product in products ?? const <Product>[])
                     CupertinoListTile(
                       leadingSize: 48,
                       leading: ProductImage(product.imageUrl),
