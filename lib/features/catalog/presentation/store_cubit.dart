@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:conecta/core/domain/discount_type.dart';
-import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/core/domain/wallet.dart';
 import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
