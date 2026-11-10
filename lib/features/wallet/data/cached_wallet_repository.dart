@@ -9,6 +9,8 @@ class CachedWalletRepository implements WalletRepository {
   const CachedWalletRepository(this._remote, this._local, this._synchronizer);
 
   static const _tables = [
+    WalletLocalDataSource.fuelsTable,
+    WalletLocalDataSource.discountTypesTable,
     WalletLocalDataSource.walletsTable,
     WalletLocalDataSource.fuelVolumesTable,
     WalletLocalDataSource.discountsTable,

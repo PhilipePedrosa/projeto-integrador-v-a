@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/discount.dart';
+import 'package:conecta/core/domain/fuel.dart';
 import 'package:conecta/core/domain/fuel_volume.dart';
 import 'package:decimal/decimal.dart';
 
@@ -18,6 +19,12 @@ class Wallet {
       Decimal.zero,
       (total, volume) => total + volume.liters,
     );
+  }
+
+  Decimal litersOf(Fuel fuel) {
+    return fuelVolumes
+        .where((volume) => volume.fuel.id == fuel.id)
+        .fold(Decimal.zero, (total, volume) => total + volume.liters);
   }
 
   List<Discount> availableDiscounts(DateTime now) {

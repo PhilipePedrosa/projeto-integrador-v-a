@@ -8,6 +8,8 @@ import 'package:drift/drift.dart';
 class WalletLocalDataSource {
   const WalletLocalDataSource(this._database);
 
+  static const fuelsTable = 'fuels';
+  static const discountTypesTable = 'discount_types';
   static const walletsTable = 'wallets';
   static const fuelVolumesTable = 'wallet_fuel_volumes';
   static const discountsTable = 'discounts';
@@ -22,6 +24,8 @@ class WalletLocalDataSource {
     final entries = _database.select(_database.cacheEntries)
       ..where(
         (entry) => entry.syncedTable.isIn([
+          fuelsTable,
+          discountTypesTable,
           walletsTable,
           fuelVolumesTable,
           discountsTable,
@@ -42,6 +46,8 @@ class WalletLocalDataSource {
               wallet: wallets.single,
               fuelVolumes: rowsOf(fuelVolumesTable),
               discounts: rowsOf(discountsTable),
+              fuels: rowsOf(fuelsTable),
+              discountTypes: rowsOf(discountTypesTable),
             );
     });
   }
