@@ -145,6 +145,22 @@ void main() {
     expect(wallet.discounts.single.type.milestoneLiters, Decimal.fromInt(200));
   });
 
+  test('keeps the moment a discount was used (RN31)', () async {
+    remote.tables['discounts'] = [
+      {
+        ...remote.tables['discounts']!.single,
+        'used_at': '2026-11-05T15:00:00+00:00',
+      },
+    ];
+
+    await repository.synchronize();
+
+    final wallet = (await repository.watch().first)!;
+
+    expect(wallet.discounts.single.usedAt, DateTime.utc(2026, 11, 5, 15));
+    expect(wallet.availableDiscounts(checkTime), isEmpty);
+  });
+
   test('has no wallet before the first synchronization', () async {
     expect(await repository.watch().first, isNull);
   });
