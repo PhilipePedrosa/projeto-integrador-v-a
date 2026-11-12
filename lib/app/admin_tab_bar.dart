@@ -1,3 +1,4 @@
+import 'package:conecta/app/admin_home_entry.dart';
 import 'package:conecta/app/fuel_management_entry.dart';
 import 'package:conecta/app/operator_settings_entry.dart';
 import 'package:conecta/app/store_management_entry.dart';
@@ -41,7 +42,7 @@ class AdminTabBar extends StatelessWidget {
         2 => const StoreManagementEntry(),
         3 => const FuelManagementEntry(),
         4 => const OperatorSettingsEntry(),
-        _ => const SizedBox.shrink(),
+        _ => const AdminHomeEntry(),
       },
     );
   }

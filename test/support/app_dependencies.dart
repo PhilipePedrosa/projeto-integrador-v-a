@@ -7,6 +7,7 @@ import 'access_fakes.dart';
 import 'catalog_fakes.dart';
 import 'customer_account_fakes.dart';
 import 'operators_fakes.dart';
+import 'sales_import_fakes.dart';
 import 'wallet_fakes.dart';
 
 AppDependencies fakeDependencies({
@@ -21,6 +22,9 @@ AppDependencies fakeDependencies({
   FakeCatalogRepository? catalogRepository,
   FakeProductImagePicker? productImagePicker,
   FakeWalletRepository? walletRepository,
+  FakeSalesImportRepository? salesImportRepository,
+  FakeSalesSheetPicker? salesSheetPicker,
+  FakeSalesSheetReader? salesSheetReader,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -42,6 +46,9 @@ AppDependencies fakeDependencies({
     catalogRepository: catalogRepository ?? FakeCatalogRepository(),
     productImagePicker: productImagePicker ?? FakeProductImagePicker(),
     walletRepository: walletRepository ?? FakeWalletRepository(),
+    salesImportRepository: salesImportRepository ?? FakeSalesImportRepository(),
+    salesSheetPicker: salesSheetPicker ?? FakeSalesSheetPicker(),
+    salesSheetReader: salesSheetReader ?? FakeSalesSheetReader(),
   );
 }
 
