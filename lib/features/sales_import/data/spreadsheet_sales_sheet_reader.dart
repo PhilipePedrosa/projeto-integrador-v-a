@@ -122,7 +122,7 @@ class SpreadsheetSalesSheetReader implements SalesSheetReader {
     }
 
     return SaleRow(
-      saleNumber: required(SalesColumn.saleNumber, _saleNumber),
+      saleNumber: required(SalesColumn.saleNumber, (text) => text),
       soldAt: required(SalesColumn.soldAt, _soldAt),
       document: read(SalesColumn.document, (text) => parseDocument(text).value),
       fuelName: required(SalesColumn.fuel, (text) => text),
@@ -130,10 +130,6 @@ class SpreadsheetSalesSheetReader implements SalesSheetReader {
       amount: required(SalesColumn.amount, _decimal),
       unitPrice: read(SalesColumn.unitPrice, _decimal),
     );
-  }
-
-  static String _saleNumber(String text) {
-    return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
   }
 
   static DateTime? _soldAt(String text) {
