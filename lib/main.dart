@@ -18,6 +18,9 @@ import 'package:conecta/features/customer_account/data/cnpja_lookup.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
+import 'package:conecta/features/sales_import/data/file_picker_sales_sheet_picker.dart';
+import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
+import 'package:conecta/features/sales_import/data/supabase_sales_import_repository.dart';
 import 'package:conecta/features/wallet/data/cached_wallet_repository.dart';
 import 'package:conecta/features/wallet/data/wallet_local_data_source.dart';
 import 'package:conecta/features/wallet/data/wallet_remote_data_source.dart';
@@ -71,6 +74,9 @@ Future<void> main() async {
       WalletLocalDataSource(database),
       Synchronizer(database),
     ),
+    salesImportRepository: SupabaseSalesImportRepository(client),
+    salesSheetPicker: const FilePickerSalesSheetPicker(),
+    salesSheetReader: const SpreadsheetSalesSheetReader(),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null
