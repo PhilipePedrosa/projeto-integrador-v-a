@@ -129,6 +129,19 @@ void main() {
     expect(sheet.rows.single.unitPrice, isNull);
   });
 
+  test('ignores the columns it does not know, even when the row is short', () {
+    final sheet = reader.read(
+      csv(
+        'Venda;Data;CPF/CNPJ;Combustível;Litros;Valor;Observação;'
+        'Preço unitário\n'
+        '1001;06/10/2026 12:20;;Etanol;10;43,90\n',
+      ),
+    );
+
+    expect(sheet.rows.single.amount, Decimal.parse('43.90'));
+    expect(sheet.rows.single.unitPrice, isNull);
+  });
+
   test('tells the line and the column without the required value', () {
     expect(
       () => reader.read(csv('$header\n1001;06/10/2026 12:20;;Etanol;10\n')),
