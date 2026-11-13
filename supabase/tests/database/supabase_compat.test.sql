@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(11);
 
 select has_role('anon');
 select has_role('authenticated');
@@ -9,6 +9,8 @@ select has_table('auth', 'users', 'auth.users exists for foreign keys');
 select has_function('auth', 'uid', 'auth.uid() exists for row level security');
 select has_table('storage', 'buckets', 'storage.buckets exists for the image spaces');
 select has_table('storage', 'objects', 'storage.objects exists for the image policies');
+select has_table('cron', 'job', 'cron.job exists for the scheduled tasks');
+select has_function('cron', 'schedule', array['text', 'text', 'text'], 'cron.schedule() exists for the scheduled tasks');
 
 select set_config(
   'request.jwt.claims',
