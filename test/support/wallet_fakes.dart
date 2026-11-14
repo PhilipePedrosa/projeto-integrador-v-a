@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:conecta/core/domain/discount.dart';
+import 'package:conecta/core/domain/fuel.dart';
 import 'package:conecta/core/domain/fuel_volume.dart';
+import 'package:conecta/core/domain/refueling.dart';
 import 'package:conecta/core/domain/transaction_type.dart';
 import 'package:conecta/core/domain/wallet.dart';
 import 'package:conecta/core/domain/wallet_transaction.dart';
@@ -75,17 +77,52 @@ final sampleHistory = [
   ),
 ];
 
+Refueling sampleRefueling(
+  DateTime soldAt, {
+  Fuel? fuel,
+  String liters = '38.20',
+  String unitPrice = '6.29',
+  String points = '38.20',
+}) {
+  return Refueling(
+    saleNumber: '${soldAt.millisecondsSinceEpoch}',
+    soldAt: soldAt,
+    fuel: fuel ?? gasoline,
+    liters: Decimal.parse(liters),
+    amount: Decimal.parse(liters) * Decimal.parse(unitPrice),
+    unitPrice: Decimal.parse(unitPrice),
+    points: Decimal.parse(points),
+    creditedAt: soldAt.add(const Duration(days: 7)),
+  );
+}
+
+final sampleRefuelings = [
+  sampleRefueling(DateTime(2026, 10, 6, 12, 20)),
+  sampleRefueling(
+    DateTime(2026, 10, 3, 18, 45),
+    fuel: ethanol,
+    liters: '35.50',
+    unitPrice: '4.39',
+    points: '28.40',
+  ),
+  sampleRefueling(DateTime(2025, 12, 28, 17, 2)),
+];
+
 class FakeWalletRepository implements WalletRepository {
   FakeWalletRepository({
     this._stored,
     List<WalletTransaction>? history,
     this.offline = false,
     this.lastSynchronization,
-  }) : history = history ?? sampleHistory;
+    List<Refueling>? refuelings,
+  }) : history = history ?? sampleHistory,
+       refuelingList = refuelings ?? sampleRefuelings;
 
   final _listeners = <MultiStreamController<Wallet?>>[];
   Wallet? _stored;
   List<WalletTransaction> history;
+  List<Refueling> refuelingList;
+  final requestedRefuelingPages = <int>[];
   bool offline;
   DateTime? lastSynchronization;
   Wallet? remoteWallet;
@@ -108,6 +145,13 @@ class FakeWalletRepository implements WalletRepository {
     requestedPages.add(page);
 
     return history.skip(page * pageSize).take(pageSize).toList();
+  }
+
+  @override
+  Future<List<Refueling>> refuelings({required int page}) async {
+    requestedRefuelingPages.add(page);
+
+    return refuelingList.skip(page * pageSize).take(pageSize).toList();
   }
 
   @override

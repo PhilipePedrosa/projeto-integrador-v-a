@@ -75,4 +75,21 @@ void main() {
       'updated_at.asc.nullslast,fuel_id.asc.nullslast',
     );
   });
+
+  test(
+    'names the sale number as the id of the cached refueling (HU14)',
+    () async {
+      final parameters = await query('refuelings');
+
+      expect(
+        parameters['select'],
+        'id:sale_number,sold_at,fuel_id,liters,amount,unit_price,points,'
+        'credited_at,updated_at',
+      );
+      expect(
+        parameters['order'],
+        'updated_at.asc.nullslast,sale_number.asc.nullslast',
+      );
+    },
+  );
 }
