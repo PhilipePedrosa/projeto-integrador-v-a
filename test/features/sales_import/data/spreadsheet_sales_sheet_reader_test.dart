@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -90,6 +91,32 @@ void main() {
     expect(second.unitPrice, isNull);
     expect(third.document, isNull);
   });
+
+  for (final name in ['vendas-exemplo.csv', 'vendas-exemplo.xlsx']) {
+    test('reads the sample spreadsheet $name, whose quantity column is not '
+        'the liters (PD01)', () {
+      final sheet = reader.read(
+        PickedSheet(
+          name: name,
+          bytes: File('test/fixtures/sales/$name').readAsBytesSync(),
+        ),
+      );
+      final first = sheet.rows.first;
+
+      expect(sheet.rows, hasLength(6));
+      expect(first.saleNumber, '1001');
+      expect(first.soldAt, DateTime.utc(2026, 10, 6, 15, 20));
+      expect(first.document, '52998224725');
+      expect(first.fuelName, 'Gasolina comum');
+      expect(first.liters, Decimal.parse('38.20'));
+      expect(first.amount, Decimal.parse('240.28'));
+      expect(first.unitPrice, isNull);
+      expect(sheet.rows[1].document, '12ABC34501DE35');
+      expect(sheet.rows[2].document, isNull);
+      expect(sheet.periodStart, DateTime.utc(2026, 9, 28, 11));
+      expect(sheet.periodEnd, DateTime.utc(2026, 10, 10, 10, 40));
+    });
+  }
 
   test('accepts the comma as the separator of a CSV file', () {
     final sheet = reader.read(
