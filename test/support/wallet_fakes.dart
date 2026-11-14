@@ -105,7 +105,12 @@ final sampleRefuelings = [
     unitPrice: '4.39',
     points: '28.40',
   ),
-  sampleRefueling(DateTime(2025, 12, 28, 17, 2)),
+  sampleRefueling(
+    DateTime(2025, 12, 28, 17, 2),
+    liters: '42.00',
+    unitPrice: '6.49',
+    points: '46.20',
+  ),
 ];
 
 class FakeWalletRepository implements WalletRepository {
