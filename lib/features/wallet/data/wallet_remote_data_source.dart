@@ -7,8 +7,15 @@ class WalletRemoteDataSource implements RemoteChanges {
   static const _columns = {
     'wallets': 'id:user_id,points,updated_at',
     'wallet_fuel_volumes': 'id:fuel_id,liters,updated_at',
+    'refuelings':
+        'id:sale_number,sold_at,fuel_id,liters,amount,unit_price,points,'
+        'credited_at,updated_at',
   };
-  static const _keys = {'wallets': 'user_id', 'wallet_fuel_volumes': 'fuel_id'};
+  static const _keys = {
+    'wallets': 'user_id',
+    'wallet_fuel_volumes': 'fuel_id',
+    'refuelings': 'sale_number',
+  };
 
   final SupabaseClient _client;
 

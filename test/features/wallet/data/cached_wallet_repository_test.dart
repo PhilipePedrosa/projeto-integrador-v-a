@@ -97,6 +97,24 @@ void main() {
             'updated_at': '2026-11-09T12:00:00+00:00',
           },
         ],
+        'refuelings': [
+          for (var day = 1; day <= 55; day++)
+            {
+              'id': 'sale-$day',
+              'sold_at': DateTime.utc(
+                2026,
+                9,
+                1,
+              ).add(Duration(days: day)).toIso8601String(),
+              'fuel_id': 'gasolina',
+              'liters': 38.2,
+              'amount': 240.28,
+              'unit_price': 6.29,
+              'points': 38.2,
+              'credited_at': '2026-11-02T12:00:00+00:00',
+              'updated_at': '2026-11-09T12:00:00+00:00',
+            },
+        ],
         'wallet_transactions': [
           transaction('t1', '2026-10-06T15:20:00+00:00'),
           transaction(
@@ -159,6 +177,27 @@ void main() {
 
     expect(wallet.discounts.single.usedAt, DateTime.utc(2026, 11, 5, 15));
     expect(wallet.availableDiscounts(checkTime), isEmpty);
+  });
+
+  test('lists the refuelings from the newest, in pages of 50, with the fuel '
+      '(HU14 criteria 1 and 2)', () async {
+    await repository.synchronize();
+
+    final first = await repository.refuelings(page: 0);
+    final second = await repository.refuelings(page: 1);
+    final newest = first.first;
+
+    expect(first, hasLength(50));
+    expect(second, hasLength(5));
+    expect(newest.saleNumber, 'sale-55');
+    expect(newest.soldAt, DateTime.utc(2026, 10, 26));
+    expect(newest.fuel.name, 'Gasolina comum');
+    expect(newest.liters, Decimal.parse('38.2'));
+    expect(newest.amount, Decimal.parse('240.28'));
+    expect(newest.unitPrice, Decimal.parse('6.29'));
+    expect(newest.points, Decimal.parse('38.2'));
+    expect(newest.creditedAt, DateTime.utc(2026, 11, 2, 12));
+    expect(second.last.saleNumber, 'sale-1');
   });
 
   test('has no wallet before the first synchronization', () async {
@@ -242,6 +281,7 @@ void main() {
       ('wallet_fuel_volumes', DateTime.utc(2026, 11, 9, 12)),
       ('discounts', DateTime.utc(2026, 11, 9, 12)),
       ('wallet_transactions', DateTime.utc(2026, 11, 9, 12)),
+      ('refuelings', DateTime.utc(2026, 11, 9, 12)),
     ]);
     expect(await repository.transactions(page: 0), hasLength(4));
   });

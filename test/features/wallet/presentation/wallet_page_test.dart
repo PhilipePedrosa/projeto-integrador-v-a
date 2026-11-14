@@ -136,6 +136,71 @@ void main() {
     expect(repository.requestedPages, contains(1));
   });
 
+  testWidgets('shows each refueling with the fuel, the date, the hour, the '
+      'liters, the price and the points, grouped by month (HU14 criterion 1, '
+      'T14)', (tester) async {
+    await pumpPage(tester, FakeWalletRepository(stored: sampleWallet));
+
+    await tester.tap(find.text('Abastecimentos'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gasolina comum'), findsWidgets);
+
+    for (final text in [
+      'Outubro',
+      '06/10',
+      '12h20',
+      '38,20 L a R\$ 6,29',
+      '+38,20',
+      'Etanol',
+      '03/10',
+      '18h45',
+      '35,50 L a R\$ 4,39',
+      '+28,40',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+
+    await tester.scrollUntilVisible(find.text('Dezembro de 2025'), 100);
+
+    expect(find.text('28/12/2025'), findsOneWidget);
+  });
+
+  testWidgets('tells when there is no refueling yet', (tester) async {
+    await pumpPage(
+      tester,
+      FakeWalletRepository(stored: sampleWallet, refuelings: const []),
+    );
+
+    await tester.tap(find.text('Abastecimentos'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nenhum abastecimento contabilizado ainda.'), findsOne);
+  });
+
+  testWidgets('loads the next page of refuelings when the customer reaches '
+      'the end (HU14 criterion 2)', (tester) async {
+    final repository = FakeWalletRepository(
+      stored: sampleWallet,
+      refuelings: [
+        for (var index = 0; index < 55; index++)
+          sampleRefueling(DateTime(2026, 9, 1).add(Duration(hours: index))),
+      ],
+    );
+
+    await pumpPage(tester, repository);
+    await tester.tap(find.text('Abastecimentos'));
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, -20000),
+      5000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(repository.requestedRefuelingPages, contains(1));
+  });
+
   for (final (name, theme) in [
     ('light', ConectaTheme.light()),
     ('dark', ConectaTheme.dark()),
@@ -157,6 +222,11 @@ void main() {
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+      await tester.tap(find.text('Abastecimentos'));
+      await tester.pumpAndSettle();
+
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
       semantics.dispose();
     });
   }

@@ -52,6 +52,40 @@ class WalletCubit extends Cubit<WalletState> {
     );
   }
 
+  Future<void> chooseSegment(WalletSegment segment) async {
+    emit(state.copyWith(segment: segment));
+
+    if (segment == WalletSegment.refuelings) {
+      final first = await _walletRepository.refuelings(page: 0);
+
+      emit(
+        state.copyWith(
+          refuelings: first,
+          hasMoreRefuelings: first.length == _pageSize,
+        ),
+      );
+    }
+  }
+
+  Future<void> loadMoreRefuelings() async {
+    if (!state.hasMoreRefuelings || _loadingMore) {
+      return;
+    }
+
+    _loadingMore = true;
+
+    final page = state.refuelings.length ~/ _pageSize;
+    final next = await _walletRepository.refuelings(page: page);
+
+    _loadingMore = false;
+    emit(
+      state.copyWith(
+        refuelings: [...state.refuelings, ...next],
+        hasMoreRefuelings: next.length == _pageSize,
+      ),
+    );
+  }
+
   void _showWallet(Wallet? wallet) {
     if (wallet == null) {
       return;

@@ -1,7 +1,10 @@
+import 'package:conecta/core/domain/refueling.dart';
 import 'package:conecta/core/domain/wallet.dart';
 import 'package:conecta/core/domain/wallet_transaction.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/foundation.dart';
+
+enum WalletSegment { history, refuelings }
 
 @immutable
 class WalletState {
@@ -12,6 +15,9 @@ class WalletState {
     this.hasMoreTransactions = false,
     this.isOffline = false,
     this.lastSynchronizedAt,
+    this.segment = WalletSegment.history,
+    this.refuelings = const [],
+    this.hasMoreRefuelings = false,
   });
 
   final Wallet? wallet;
@@ -20,6 +26,9 @@ class WalletState {
   final bool hasMoreTransactions;
   final bool isOffline;
   final DateTime? lastSynchronizedAt;
+  final WalletSegment segment;
+  final List<Refueling> refuelings;
+  final bool hasMoreRefuelings;
 
   Decimal get totalLiters => wallet?.totalLiters() ?? Decimal.zero;
 
@@ -30,6 +39,9 @@ class WalletState {
     bool? hasMoreTransactions,
     bool? isOffline,
     DateTime? lastSynchronizedAt,
+    WalletSegment? segment,
+    List<Refueling>? refuelings,
+    bool? hasMoreRefuelings,
   }) {
     return WalletState(
       wallet: wallet ?? this.wallet,
@@ -38,6 +50,9 @@ class WalletState {
       hasMoreTransactions: hasMoreTransactions ?? this.hasMoreTransactions,
       isOffline: isOffline ?? this.isOffline,
       lastSynchronizedAt: lastSynchronizedAt ?? this.lastSynchronizedAt,
+      segment: segment ?? this.segment,
+      refuelings: refuelings ?? this.refuelings,
+      hasMoreRefuelings: hasMoreRefuelings ?? this.hasMoreRefuelings,
     );
   }
 }

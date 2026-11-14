@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/transaction_type.dart';
 import 'package:conecta/features/wallet/presentation/wallet_cubit.dart';
+import 'package:conecta/features/wallet/presentation/wallet_state.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,4 +109,46 @@ void main() {
       await wallet.close();
     },
   );
+
+  group('refuelings (HU14)', () {
+    test('starts on the history and switches to the refuelings', () async {
+      final repository = FakeWalletRepository(stored: sampleWallet);
+      final wallet = cubit(repository);
+
+      await wallet.load();
+
+      expect(wallet.state.segment, WalletSegment.history);
+
+      await wallet.chooseSegment(WalletSegment.refuelings);
+
+      expect(wallet.state.segment, WalletSegment.refuelings);
+      expect(wallet.state.refuelings, sampleRefuelings);
+      expect(wallet.state.hasMoreRefuelings, isFalse);
+    });
+
+    test('loads the next page of the refuelings at the end of the list '
+        '(criterion 2)', () async {
+      final repository = FakeWalletRepository(
+        stored: sampleWallet,
+        refuelings: [
+          for (var index = 0; index < 55; index++)
+            sampleRefueling(DateTime(2026, 9, 1).add(Duration(hours: index))),
+        ],
+      );
+      final wallet = cubit(repository);
+
+      await wallet.load();
+      await wallet.chooseSegment(WalletSegment.refuelings);
+
+      expect(wallet.state.refuelings, hasLength(50));
+      expect(wallet.state.hasMoreRefuelings, isTrue);
+
+      await wallet.loadMoreRefuelings();
+      await wallet.loadMoreRefuelings();
+
+      expect(wallet.state.refuelings, hasLength(55));
+      expect(wallet.state.hasMoreRefuelings, isFalse);
+      expect(repository.requestedRefuelingPages, [0, 1]);
+    });
+  });
 }

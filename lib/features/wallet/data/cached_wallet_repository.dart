@@ -1,5 +1,6 @@
 import 'package:conecta/core/data/remote_changes.dart';
 import 'package:conecta/core/data/synchronizer.dart';
+import 'package:conecta/core/domain/refueling.dart';
 import 'package:conecta/core/domain/wallet.dart';
 import 'package:conecta/core/domain/wallet_transaction.dart';
 import 'package:conecta/features/wallet/data/wallet_local_data_source.dart';
@@ -15,6 +16,7 @@ class CachedWalletRepository implements WalletRepository {
     WalletLocalDataSource.fuelVolumesTable,
     WalletLocalDataSource.discountsTable,
     WalletLocalDataSource.transactionsTable,
+    WalletLocalDataSource.refuelingsTable,
   ];
 
   final RemoteChanges _remote;
@@ -27,6 +29,16 @@ class CachedWalletRepository implements WalletRepository {
   @override
   Future<List<WalletTransaction>> transactions({required int page}) async {
     final models = await _local.transactions(
+      offset: page * Synchronizer.pageSize,
+      limit: Synchronizer.pageSize,
+    );
+
+    return [for (final model in models) model.toEntity()];
+  }
+
+  @override
+  Future<List<Refueling>> refuelings({required int page}) async {
+    final models = await _local.refuelings(
       offset: page * Synchronizer.pageSize,
       limit: Synchronizer.pageSize,
     );
