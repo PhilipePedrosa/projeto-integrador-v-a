@@ -4,10 +4,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_dependencies.dart';
+import '../support/wallet_fakes.dart';
 
-Widget _withTheme(CupertinoThemeData theme) {
+Widget _withTheme(
+  CupertinoThemeData theme, {
+  FakeWalletRepository? walletRepository,
+}) {
   return withDependencies(
-    fakeDependencies(),
+    fakeDependencies(walletRepository: walletRepository),
     CupertinoApp(theme: theme, home: const CustomerTabBar()),
   );
 }
@@ -34,6 +38,21 @@ void main() {
       tester.widget<CupertinoTabBar>(find.byType(CupertinoTabBar)).currentIndex,
       0,
     );
+  });
+
+  testWidgets('the Saldo tab shows the balance of the customer (HU13)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _withTheme(
+        ConectaTheme.light(),
+        walletRepository: FakeWalletRepository(stored: sampleWallet),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pontos disponíveis'), findsOneWidget);
+    expect(find.text('248,50'), findsOneWidget);
   });
 
   testWidgets('tapping Totem makes it the active tab', (tester) async {

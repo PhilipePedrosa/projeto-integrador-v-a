@@ -10,7 +10,8 @@ entity preferences {
 entity sync_states {
   * table_name : text <<PK>>
   --
-  * last_synced_at : datetime
+  last_synced_at : datetime
+  * checked_at : datetime
 }
 entity cache_entries {
   * table_name : text <<PK>> <<FK>>

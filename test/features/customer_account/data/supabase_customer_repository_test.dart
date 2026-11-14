@@ -1,5 +1,7 @@
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
+import 'package:conecta/features/customer_account/domain/company_data.dart';
+import 'package:conecta/features/customer_account/domain/customer_registration.dart';
 import 'package:conecta/features/customer_account/domain/registration_errors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -75,6 +77,62 @@ void main() {
     });
   });
 
+  Future<Map<String, Object?>> sentBody(
+    CustomerRegistration registration,
+  ) async {
+    respondWith(
+      const FunctionResponse(
+        status: 201,
+        data: {'user_id': 'new-user', 'refresh_token': 'refresh'},
+      ),
+    );
+
+    await SupabaseCustomerRepository(client).register(registration);
+
+    return verify(
+          () => functions.invoke(
+            'register-customer',
+            body: captureAny(named: 'body'),
+          ),
+        ).captured.single
+        as Map<String, Object?>;
+  }
+
+  test('sends the CNPJ and the data of the company (RF10, RF11)', () async {
+    final body = await sentBody(sampleCompanyRegistration());
+
+    expect(body, {
+      'cnpj': '12ABC34501DE35',
+      'legal_name': 'Transportes Cerrado Ltda.',
+      'trade_name': 'Cerrado Log',
+      'registration_status': 'Ativa',
+      'phone': '62999998888',
+      'email': 'maria@example.com',
+      'postal_code': '74000000',
+      'street': 'Avenida Goiás',
+      'district': 'Setor Central',
+      'city': 'Goiânia',
+      'state': 'GO',
+      'password': '482915',
+      'terms_version': '1.0',
+      'marketing_consent': false,
+    });
+  });
+
+  test('sends an empty trade name when the company has none', () async {
+    final body = await sentBody(
+      sampleCompanyRegistration(
+        company: const CompanyData(
+          legalName: 'Transportes Cerrado Ltda.',
+          tradeName: null,
+          registrationStatus: 'Ativa',
+        ),
+      ),
+    );
+
+    expect(body, containsPair('trade_name', null));
+  });
+
   test('starts the session returned by the server as a customer', () async {
     respondWith(
       const FunctionResponse(
@@ -98,6 +156,17 @@ void main() {
 
     await expectLater(
       SupabaseCustomerRepository(client).register(sampleRegistration()),
+      throwsA(isA<AccountAlreadyExists>()),
+    );
+  });
+
+  test('reports an existing account for the CNPJ', () async {
+    respondWith(
+      const FunctionException(status: 409, details: {'reason': 'cnpj_in_use'}),
+    );
+
+    await expectLater(
+      SupabaseCustomerRepository(client).register(sampleCompanyRegistration()),
       throwsA(isA<AccountAlreadyExists>()),
     );
   });

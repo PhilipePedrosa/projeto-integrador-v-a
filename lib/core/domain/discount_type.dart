@@ -17,4 +17,8 @@ class DiscountType {
   final Decimal milestoneLiters;
   final int validityDays;
   final bool nonCumulative;
+
+  Decimal litersToNext(Decimal liters) {
+    return milestoneLiters - liters % milestoneLiters;
+  }
 }

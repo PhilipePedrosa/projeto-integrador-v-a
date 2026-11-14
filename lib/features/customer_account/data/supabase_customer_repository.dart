@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/features/customer_account/domain/account_holder.dart';
 import 'package:conecta/features/customer_account/domain/customer_registration.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/registration_errors.dart';
@@ -41,9 +42,7 @@ class SupabaseCustomerRepository implements CustomerRepository {
     final address = registration.address;
 
     return {
-      'cpf': registration.cpf.value,
-      'name': registration.name,
-      'last_name': registration.lastName,
+      ..._holder(registration.holder),
       'phone': registration.phone,
       'email': registration.email,
       'postal_code': address.postalCode,
@@ -54,6 +53,22 @@ class SupabaseCustomerRepository implements CustomerRepository {
       'password': registration.password.value,
       'terms_version': registration.acceptedTermsVersion,
       'marketing_consent': registration.marketingConsent,
+    };
+  }
+
+  static Map<String, Object?> _holder(AccountHolder holder) {
+    return switch (holder) {
+      IndividualHolder() => {
+        'cpf': holder.cpf.value,
+        'name': holder.name,
+        'last_name': holder.lastName,
+      },
+      CompanyHolder(:final data) => {
+        'cnpj': holder.cnpj.value,
+        'legal_name': data.legalName,
+        'trade_name': data.tradeName,
+        'registration_status': data.registrationStatus,
+      },
     };
   }
 }

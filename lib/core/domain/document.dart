@@ -1,5 +1,5 @@
 abstract class Document {
-  Document(String input) : value = input.replaceAll(RegExp(r'\D'), '');
+  const Document(this.value);
 
   final String value;
 

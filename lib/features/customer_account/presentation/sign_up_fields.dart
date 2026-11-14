@@ -1,10 +1,13 @@
 import 'package:conecta/core/domain/address.dart';
+import 'package:conecta/core/domain/person_type.dart';
+import 'package:conecta/features/customer_account/domain/company_data.dart';
+import 'package:conecta/features/customer_account/presentation/sign_up_document.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable
 class SignUpFields {
   const SignUpFields({
-    this.cpf = '',
+    this.document = const SignUpDocument(),
     this.name = '',
     this.lastName = '',
     this.phone = '',
@@ -15,7 +18,7 @@ class SignUpFields {
     this.confirmation = '',
   });
 
-  final String cpf;
+  final SignUpDocument document;
   final String name;
   final String lastName;
   final String phone;
@@ -25,8 +28,16 @@ class SignUpFields {
   final String password;
   final String confirmation;
 
+  PersonType get personType => document.personType;
+
+  String get cpf => document.cpf;
+
+  String get cnpj => document.cnpj;
+
+  CompanyData? get company => document.company;
+
   SignUpFields copyWith({
-    String? cpf,
+    SignUpDocument? document,
     String? name,
     String? lastName,
     String? phone,
@@ -37,7 +48,7 @@ class SignUpFields {
     String? confirmation,
   }) {
     return SignUpFields(
-      cpf: cpf ?? this.cpf,
+      document: document ?? this.document,
       name: name ?? this.name,
       lastName: lastName ?? this.lastName,
       phone: phone ?? this.phone,

@@ -14,9 +14,16 @@ import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/data/image_picker_product_image_picker.dart';
+import 'package:conecta/features/customer_account/data/cnpja_lookup.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
+import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
+import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
+import 'package:conecta/features/sales_import/data/supabase_sales_import_repository.dart';
+import 'package:conecta/features/wallet/data/cached_wallet_repository.dart';
+import 'package:conecta/features/wallet/data/wallet_local_data_source.dart';
+import 'package:conecta/features/wallet/data/wallet_remote_data_source.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -42,6 +49,7 @@ Future<void> main() async {
     authRepository: authRepository,
     customerRepository: SupabaseCustomerRepository(client),
     postalCodeLookup: ViaCepLookup(http.Client()),
+    cnpjLookup: CnpjaLookup(http.Client()),
     operatorRepository: SupabaseOperatorRepository(client),
     localCache: DriftLocalCache(database),
     credentialVault: const SecureStorageCredentialVault(FlutterSecureStorage()),
@@ -61,6 +69,14 @@ Future<void> main() async {
       Synchronizer(database),
     ),
     productImagePicker: ImagePickerProductImagePicker(ImagePicker()),
+    walletRepository: CachedWalletRepository(
+      WalletRemoteDataSource(client),
+      WalletLocalDataSource(database),
+      Synchronizer(database),
+    ),
+    salesImportRepository: SupabaseSalesImportRepository(client),
+    salesSheetPicker: const FileSelectorSalesSheetPicker(),
+    salesSheetReader: const SpreadsheetSalesSheetReader(),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

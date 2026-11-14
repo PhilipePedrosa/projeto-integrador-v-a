@@ -1,4 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
 import 'package:conecta/features/catalog/presentation/store_cubit.dart';
 import 'package:conecta/features/catalog/presentation/store_page.dart';
@@ -13,9 +14,11 @@ class StoreEntry extends StatelessWidget {
     final dependencies = context.read<AppDependencies>();
 
     return BlocProvider(
-      create: (_) =>
-          StoreCubit(getProducts: GetProducts(dependencies.catalogRepository))
-            ..load(),
+      create: (_) => StoreCubit(
+        getProducts: GetProducts(dependencies.catalogRepository),
+        getDiscountTypes: GetDiscountTypes(dependencies.catalogRepository),
+        walletRepository: dependencies.walletRepository,
+      )..load(),
       child: const StorePage(),
     );
   }

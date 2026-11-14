@@ -7,15 +7,21 @@ import 'package:conecta/features/access/domain/preferences_repository.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
 import 'package:conecta/features/catalog/domain/catalog_repository.dart';
 import 'package:conecta/features/catalog/domain/product_image_picker.dart';
+import 'package:conecta/features/customer_account/domain/cnpj_lookup.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/operators/domain/operator_repository.dart';
+import 'package:conecta/features/sales_import/domain/sales_import_repository.dart';
+import 'package:conecta/features/sales_import/domain/sales_sheet_picker.dart';
+import 'package:conecta/features/sales_import/domain/sales_sheet_reader.dart';
+import 'package:conecta/features/wallet/domain/wallet_repository.dart';
 
 class AppDependencies {
   const AppDependencies({
     required this.authRepository,
     required this.customerRepository,
     required this.postalCodeLookup,
+    required this.cnpjLookup,
     required this.operatorRepository,
     required this.localCache,
     required this.credentialVault,
@@ -25,11 +31,16 @@ class AppDependencies {
     required this.biometricAuthenticator,
     required this.catalogRepository,
     required this.productImagePicker,
+    required this.walletRepository,
+    required this.salesImportRepository,
+    required this.salesSheetPicker,
+    required this.salesSheetReader,
   });
 
   final AuthRepository authRepository;
   final CustomerRepository customerRepository;
   final PostalCodeLookup postalCodeLookup;
+  final CnpjLookup cnpjLookup;
   final OperatorRepository operatorRepository;
   final LocalCache localCache;
   final CredentialVault credentialVault;
@@ -39,4 +50,8 @@ class AppDependencies {
   final BiometricAuthenticator biometricAuthenticator;
   final CatalogRepository catalogRepository;
   final ProductImagePicker productImagePicker;
+  final WalletRepository walletRepository;
+  final SalesImportRepository salesImportRepository;
+  final SalesSheetPicker salesSheetPicker;
+  final SalesSheetReader salesSheetReader;
 }
