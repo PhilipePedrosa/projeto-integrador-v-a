@@ -1,3 +1,4 @@
+import 'package:conecta/core/domain/refueling.dart';
 import 'package:conecta/core/domain/transaction_type.dart';
 import 'package:conecta/core/domain/wallet_transaction.dart';
 import 'package:conecta/core/presentation/formats.dart';
@@ -23,7 +24,7 @@ class WalletPage extends StatelessWidget {
         builder: (context, state) => NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification.metrics.extentAfter < _loadMoreDistance) {
-              context.read<WalletCubit>().loadMoreTransactions();
+              _loadMore(context.read<WalletCubit>(), state.segment);
             }
 
             return false;
@@ -35,12 +36,83 @@ class WalletPage extends StatelessWidget {
                 SliverToBoxAdapter(child: _OfflineNotice(state)),
               if (state.wallet != null)
                 SliverToBoxAdapter(child: _BalanceCard(state)),
-              ..._history(state.transactions),
+              SliverToBoxAdapter(child: _SegmentControl(state.segment)),
+              ...switch (state.segment) {
+                WalletSegment.history => _history(state.transactions),
+                WalletSegment.refuelings => _refuelings(state.refuelings),
+              },
             ],
           ),
         ),
       ),
     );
+  }
+
+  static void _loadMore(WalletCubit cubit, WalletSegment segment) {
+    switch (segment) {
+      case WalletSegment.history:
+        cubit.loadMoreTransactions();
+      case WalletSegment.refuelings:
+        cubit.loadMoreRefuelings();
+    }
+  }
+
+  List<Widget> _refuelings(List<Refueling> refuelings) {
+    if (refuelings.isEmpty) {
+      return const [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.all(32),
+            child: Center(
+              child: Text('Nenhum abastecimento contabilizado ainda.'),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    final today = now();
+    final groups = <String, List<Refueling>>{};
+
+    for (final refueling in refuelings) {
+      final month = _monthLabel(refueling.soldAt.toLocal(), today);
+
+      groups.putIfAbsent(month, () => []).add(refueling);
+    }
+
+    return [
+      for (final MapEntry(key: month, value: items) in groups.entries)
+        SliverToBoxAdapter(
+          child: CupertinoListSection.insetGrouped(
+            header: Text(month),
+            children: [
+              for (final item in items) _RefuelingRow(item, today: today),
+            ],
+          ),
+        ),
+      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+    ];
+  }
+
+  static const _months = [
+    'Janeiro',
+    'Fevereiro',
+    'Março',
+    'Abril',
+    'Maio',
+    'Junho',
+    'Julho',
+    'Agosto',
+    'Setembro',
+    'Outubro',
+    'Novembro',
+    'Dezembro',
+  ];
+
+  static String _monthLabel(DateTime date, DateTime today) {
+    final month = _months[date.month - 1];
+
+    return date.year == today.year ? month : '$month de ${date.year}';
   }
 
   List<Widget> _history(List<WalletTransaction> transactions) {
@@ -74,6 +146,84 @@ class WalletPage extends StatelessWidget {
         ),
       const SliverToBoxAdapter(child: SizedBox(height: 24)),
     ];
+  }
+}
+
+class _SegmentControl extends StatelessWidget {
+  const _SegmentControl(this.segment);
+
+  final WalletSegment segment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: CupertinoSlidingSegmentedControl<WalletSegment>(
+        groupValue: segment,
+        onValueChanged: (value) =>
+            context.read<WalletCubit>().chooseSegment(value!),
+        children: const {
+          WalletSegment.history: _Segment('Histórico'),
+          WalletSegment.refuelings: _Segment('Abastecimentos'),
+        },
+      ),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(height: 48, child: Center(child: Text(label)));
+  }
+}
+
+class _RefuelingRow extends StatelessWidget {
+  const _RefuelingRow(this.refueling, {required this.today});
+
+  static const _points = CupertinoDynamicColor.withBrightness(
+    color: BrandColors.deepGreen,
+    darkColor: BrandColors.darkAccentGreen,
+  );
+
+  final Refueling refueling;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final soldAt = refueling.soldAt.toLocal();
+    final secondary = TextStyle(
+      color: ConectaTheme.secondaryTextColor.resolveFrom(context),
+      fontSize: 15,
+    );
+
+    return CupertinoListTile(
+      title: Text(refueling.fuel.name),
+      subtitle: Wrap(
+        spacing: 12,
+        children: [
+          Text(formatListDate(soldAt, today), style: secondary),
+          Text(formatTime(soldAt), style: secondary),
+          Text(
+            '${formatDecimal(refueling.liters)} L a '
+            '${formatMoney(refueling.unitPrice)}',
+            style: secondary,
+          ),
+        ],
+      ),
+      trailing: Text(
+        '+${formatDecimal(refueling.points ?? Decimal.zero)}',
+        style: TextStyle(
+          color: _points.resolveFrom(context),
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
   }
 }
 
