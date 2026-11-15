@@ -1,5 +1,5 @@
-import 'package:conecta/core/domain/cpf.dart';
 import 'package:conecta/core/domain/role.dart';
+import 'package:conecta/features/operators/data/operator_model.dart';
 import 'package:conecta/features/operators/domain/new_operator.dart';
 import 'package:conecta/features/operators/domain/operator.dart';
 import 'package:conecta/features/operators/domain/operator_errors.dart';
@@ -50,7 +50,8 @@ class SupabaseOperatorRepository implements OperatorRepository {
     );
 
     return [
-      for (final row in rows.cast<Map<String, Object?>>()) _operator(row),
+      for (final row in rows.cast<Map<String, Object?>>())
+        OperatorModel(row).toEntity(),
     ];
   }
 
@@ -81,17 +82,4 @@ class SupabaseOperatorRepository implements OperatorRepository {
   }
 
   static int _roleValue(Role role) => role.index + 1;
-
-  static Operator _operator(Map<String, Object?> row) {
-    return Operator(
-      id: row['id']! as String,
-      username: row['username']! as String,
-      name: row['name']! as String,
-      cpf: Cpf(row['cpf']! as String),
-      role: Role.values[(row['role']! as int) - 1],
-      active: row['active']! as bool,
-      temporaryPassword: row['temporary_password']! as bool,
-      createdAt: DateTime.parse(row['created_at']! as String),
-    );
-  }
 }
