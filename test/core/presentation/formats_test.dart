@@ -43,4 +43,9 @@ void main() {
   test('shows a date alone as DD/MM/AAAA (RN62)', () {
     expect(formatDate(DateTime(2026, 3, 7, 19, 4)), '07/03/2026');
   });
+
+  test('shows the day and the month alone as DD/MM', () {
+    expect(formatDayMonth(DateTime(2026, 1, 5, 9)), '05/01');
+    expect(formatDayMonth(DateTime(2025, 12, 28)), '28/12');
+  });
 }
