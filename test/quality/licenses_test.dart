@@ -96,12 +96,31 @@ packages:
         'unlicensed 0.3.0 has no license file',
       ]);
     });
+
+    test('accepts only the packages listed as exceptions', () {
+      final violations = licenseViolations(
+        lockfile,
+        {
+          'allowed': package('allowed', mitText),
+          'copyleft': package('copyleft', gplText),
+          'unlicensed': package('unlicensed', null),
+        },
+        exceptions: {'copyleft'},
+      );
+
+      expect(violations, ['unlicensed 0.3.0 has no license file']);
+    });
+  });
+
+  test('dbus is the only exception, because only the Linux build uses it', () {
+    expect(licenseExceptions, {'dbus'});
   });
 
   test('every dependency of the project has an allowed license', () {
     final violations = licenseViolations(
       File('pubspec.lock').readAsStringSync(),
       packageDirectories(File('.dart_tool/package_config.json')),
+      exceptions: licenseExceptions,
     );
 
     expect(violations, isEmpty);

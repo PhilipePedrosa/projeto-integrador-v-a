@@ -25,6 +25,7 @@ AppDependencies fakeDependencies({
   FakeSalesImportRepository? salesImportRepository,
   FakeSalesSheetPicker? salesSheetPicker,
   FakeSalesSheetReader? salesSheetReader,
+  FakeImportReminder? importReminder,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -49,6 +50,7 @@ AppDependencies fakeDependencies({
     salesImportRepository: salesImportRepository ?? FakeSalesImportRepository(),
     salesSheetPicker: salesSheetPicker ?? FakeSalesSheetPicker(),
     salesSheetReader: salesSheetReader ?? FakeSalesSheetReader(),
+    importReminder: importReminder ?? FakeImportReminder(),
   );
 }
 
