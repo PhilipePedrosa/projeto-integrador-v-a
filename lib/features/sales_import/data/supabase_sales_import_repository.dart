@@ -49,6 +49,14 @@ class SupabaseSalesImportRepository implements SalesImportRepository {
     return [for (final row in rows) SalesImportModel(row).toEntity()];
   }
 
+  @override
+  Future<bool> weekImported(DateTime reference) {
+    return _client.rest.rpc<bool>(
+      'previous_week_imported',
+      params: {'p_reference': reference.toUtc().toIso8601String()},
+    );
+  }
+
   static Map<String, Object?> _row(SaleRow row) {
     return {
       'sale_number': row.saleNumber,

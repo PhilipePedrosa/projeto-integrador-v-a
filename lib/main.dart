@@ -19,6 +19,7 @@ import 'package:conecta/features/customer_account/data/supabase_customer_reposit
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
 import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
+import 'package:conecta/features/sales_import/data/local_notifications_import_reminder.dart';
 import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
 import 'package:conecta/features/sales_import/data/supabase_sales_import_repository.dart';
 import 'package:conecta/features/wallet/data/cached_wallet_repository.dart';
@@ -28,6 +29,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -77,6 +79,9 @@ Future<void> main() async {
     salesImportRepository: SupabaseSalesImportRepository(client),
     salesSheetPicker: const FileSelectorSalesSheetPicker(),
     salesSheetReader: const SpreadsheetSalesSheetReader(),
+    importReminder: LocalNotificationsImportReminder(
+      FlutterLocalNotificationsPlugin(),
+    ),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

@@ -14,6 +14,8 @@ const _copyleft = [
   'eclipse public license',
   'server side public license',
 ];
+// dbus serves only the Linux build of flutter_local_notifications.
+const licenseExceptions = {'dbus'};
 const _licenseFiles = [
   'LICENSE',
   'LICENSE.md',
@@ -44,11 +46,13 @@ String? classifyLicense(String text) {
 
 List<String> licenseViolations(
   String lockfile,
-  Map<String, Directory> directories,
-) {
+  Map<String, Directory> directories, {
+  Set<String> exceptions = const {},
+}) {
   return [
     for (final match in _lockedPackage.allMatches(lockfile))
-      if (_source.firstMatch(match.group(2)!)?.group(1) != 'sdk')
+      if (_source.firstMatch(match.group(2)!)?.group(1) != 'sdk' &&
+          !exceptions.contains(match.group(1)))
         ?_violation(
           '${match.group(1)} ${_version.firstMatch(match.group(2)!)?.group(1)}',
           directories[match.group(1)],

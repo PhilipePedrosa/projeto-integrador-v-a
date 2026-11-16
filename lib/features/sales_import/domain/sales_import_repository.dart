@@ -5,4 +5,6 @@ abstract interface class SalesImportRepository {
   Future<SalesImport> import(SalesSheet sheet);
 
   Future<List<SalesImport>> recentImports();
+
+  Future<bool> weekImported(DateTime reference);
 }

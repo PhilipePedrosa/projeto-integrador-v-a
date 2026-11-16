@@ -11,6 +11,7 @@ import 'package:conecta/features/customer_account/domain/cnpj_lookup.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/operators/domain/operator_repository.dart';
+import 'package:conecta/features/sales_import/domain/import_reminder.dart';
 import 'package:conecta/features/sales_import/domain/sales_import_repository.dart';
 import 'package:conecta/features/sales_import/domain/sales_sheet_picker.dart';
 import 'package:conecta/features/sales_import/domain/sales_sheet_reader.dart';
@@ -35,6 +36,7 @@ class AppDependencies {
     required this.salesImportRepository,
     required this.salesSheetPicker,
     required this.salesSheetReader,
+    required this.importReminder,
   });
 
   final AuthRepository authRepository;
@@ -54,4 +56,5 @@ class AppDependencies {
   final SalesImportRepository salesImportRepository;
   final SalesSheetPicker salesSheetPicker;
   final SalesSheetReader salesSheetReader;
+  final ImportReminder importReminder;
 }
