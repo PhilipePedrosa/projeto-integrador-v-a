@@ -76,4 +76,22 @@ void main() {
       );
     });
   });
+
+  group('redemption tutorial', () {
+    test('reads the tutorial as not seen at first (RF33)', () async {
+      expect(await repository.redemptionTutorialSeen(), isFalse);
+    });
+
+    test('stores that the tutorial was seen in the preferences table '
+        '(sd17)', () async {
+      await repository.markRedemptionTutorialSeen();
+
+      final rows = await database.select(database.preferences).get();
+
+      expect(rows.map((row) => (row.key, row.value)), [
+        ('redemptionTutorial', 'seen'),
+      ]);
+      expect(await repository.redemptionTutorialSeen(), isTrue);
+    });
+  });
 }
