@@ -1,4 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/app/customer_redemption.dart';
 import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
 import 'package:conecta/features/catalog/presentation/store_cubit.dart';
@@ -19,7 +20,7 @@ class StoreEntry extends StatelessWidget {
         getDiscountTypes: GetDiscountTypes(dependencies.catalogRepository),
         walletRepository: dependencies.walletRepository,
       )..load(),
-      child: const StorePage(),
+      child: StorePage(onRedeem: () => openCustomerRedemption(context)),
     );
   }
 }

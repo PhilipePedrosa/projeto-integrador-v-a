@@ -112,8 +112,9 @@ packages:
     });
   });
 
-  test('dbus is the only exception, because only the Linux build uses it', () {
-    expect(licenseExceptions, {'dbus'});
+  test('dbus and bluez are the only exceptions, because only the Linux build '
+      'uses them', () {
+    expect(licenseExceptions, {'dbus', 'bluez'});
   });
 
   test('every dependency of the project has an allowed license', () {

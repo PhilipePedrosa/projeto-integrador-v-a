@@ -1,3 +1,4 @@
+import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/routes.dart';
@@ -18,6 +19,9 @@ import 'package:conecta/features/customer_account/data/cnpja_lookup.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
+import 'package:conecta/features/redemption/data/ble_presence_beacon.dart';
+import 'package:conecta/features/redemption/data/permission_handler_redemption_permissions.dart';
+import 'package:conecta/features/redemption/data/supabase_redemption_repository.dart';
 import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
 import 'package:conecta/features/sales_import/data/local_notifications_import_reminder.dart';
 import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
@@ -82,6 +86,9 @@ Future<void> main() async {
     importReminder: LocalNotificationsImportReminder(
       FlutterLocalNotificationsPlugin(),
     ),
+    redemptionPermissions: const PermissionHandlerRedemptionPermissions(),
+    redemptionRepository: SupabaseRedemptionRepository(client),
+    presenceBeacon: BlePresenceBeacon(PeripheralManager()),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

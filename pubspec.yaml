@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   archive: ^4.6.0
+  bluetooth_low_energy: ^6.2.1
   crypto: ^3.0.7
   cupertino_icons: ^2.0.0
   decimal: ^3.2.6

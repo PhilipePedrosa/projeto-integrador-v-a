@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
+import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -7,7 +8,12 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/cupertino.dart';
 
 class ProductPage extends StatelessWidget {
-  const ProductPage({required this.product, required this.points, super.key});
+  const ProductPage({
+    required this.product,
+    required this.points,
+    required this.onRedeem,
+    super.key,
+  });
 
   static const _costColor = CupertinoDynamicColor.withBrightness(
     color: BrandColors.green,
@@ -18,6 +24,7 @@ class ProductPage extends StatelessWidget {
 
   final Product product;
   final Decimal? points;
+  final VoidCallback onRedeem;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +81,15 @@ class ProductPage extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 36),
-              child: Text('O resgate é feito no posto.', style: secondary),
+              child: Text(
+                'O resgate é feito no posto. Toque em Resgatar pontos perto do '
+                'frentista e confirme no seu aparelho.',
+                style: secondary,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: RedeemButton(onPressed: onRedeem),
             ),
           ],
         ),

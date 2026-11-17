@@ -14,8 +14,9 @@ const _copyleft = [
   'eclipse public license',
   'server side public license',
 ];
-// dbus serves only the Linux build of flutter_local_notifications.
-const licenseExceptions = {'dbus'};
+// dbus and bluez serve only the Linux builds of the notifications and the
+// Bluetooth.
+const licenseExceptions = {'dbus', 'bluez'};
 const _licenseFiles = [
   'LICENSE',
   'LICENSE.md',

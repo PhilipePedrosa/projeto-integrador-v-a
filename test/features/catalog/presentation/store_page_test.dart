@@ -12,10 +12,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/catalog_fakes.dart';
+import '../../../support/sign_up_driver.dart';
 import '../../../support/wallet_fakes.dart';
 
 void main() {
   final ethanolDiscount = discountType(ethanol);
+  var redemptions = 0;
 
   Future<void> pumpPage(
     WidgetTester tester,
@@ -38,7 +40,7 @@ void main() {
             walletRepository: FakeWalletRepository(stored: wallet),
             now: () => DateTime(2026, 11, 12, 20),
           )..load(),
-          child: const StorePage(),
+          child: StorePage(onRedeem: () => redemptions++),
         ),
       ),
     );
@@ -107,7 +109,28 @@ void main() {
     expect(find.text('180,50 pts'), findsOneWidget);
     expect(find.text('248,50 pts'), findsOneWidget);
     expect(find.text('68,00 pts'), findsOneWidget);
-    expect(find.text('O resgate é feito no posto.'), findsOneWidget);
+    expect(
+      find.text(
+        'O resgate é feito no posto. Toque em Resgatar pontos perto do '
+        'frentista e confirme no seu aparelho.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('starts the redemption from the item of the store (T16, HU29)', (
+    tester,
+  ) async {
+    redemptions = 0;
+    await pumpPage(tester, products, wallet: sampleWallet);
+
+    await tester.ensureVisible(find.text('Caneca'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Caneca'));
+    await tester.pumpAndSettle();
+    await tester.tapButton('Resgatar pontos');
+
+    expect(redemptions, 1);
   });
 
   testWidgets('tells the points missing when the balance is not enough', (
