@@ -8,6 +8,8 @@ class DriftPreferencesRepository implements PreferencesRepository {
 
   static const _themeKey = 'theme';
   static const _biometricsKey = 'biometrics';
+  static const _tutorialKey = 'redemptionTutorial';
+  static const _seen = 'seen';
 
   final LocalDatabase _database;
 
@@ -33,6 +35,14 @@ class DriftPreferencesRepository implements PreferencesRepository {
   Future<void> setBiometricPreference(BiometricPreference preference) {
     return _write(_biometricsKey, preference.name);
   }
+
+  @override
+  Future<bool> redemptionTutorialSeen() async {
+    return await _read(_tutorialKey) == _seen;
+  }
+
+  @override
+  Future<void> markRedemptionTutorialSeen() => _write(_tutorialKey, _seen);
 
   Future<String?> _read(String key) async {
     final row = await (_database.select(

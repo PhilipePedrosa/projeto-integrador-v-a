@@ -9,4 +9,8 @@ abstract interface class PreferencesRepository {
   Future<BiometricPreference> biometricPreference();
 
   Future<void> setBiometricPreference(BiometricPreference preference);
+
+  Future<bool> redemptionTutorialSeen();
+
+  Future<void> markRedemptionTutorialSeen();
 }
