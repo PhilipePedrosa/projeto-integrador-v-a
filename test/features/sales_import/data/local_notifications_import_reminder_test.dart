@@ -159,6 +159,22 @@ void main() {
     ).called(1);
   });
 
+  test('initializes with the app icon and leaves the permission of iOS to '
+      'the explicit request', () async {
+    await reminder.show(week);
+
+    final settings =
+        verify(() => plugin.initialize(settings: captureAny(named: 'settings')))
+                .captured
+                .single
+            as InitializationSettings;
+
+    expect(settings.android!.defaultIcon, '@mipmap/ic_launcher');
+    expect(settings.iOS!.requestAlertPermission, isFalse);
+    expect(settings.iOS!.requestBadgePermission, isFalse);
+    expect(settings.iOS!.requestSoundPermission, isFalse);
+  });
+
   test('uses different identifiers for the two notifications', () {
     expect(
       LocalNotificationsImportReminder.missingWeekId,
