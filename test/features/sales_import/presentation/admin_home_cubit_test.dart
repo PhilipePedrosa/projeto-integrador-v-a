@@ -59,4 +59,14 @@ void main() {
     expect(home.state.missingWeek, isNull);
     expect(reminder.shown, isEmpty);
   });
+
+  test('keeps the last warning when a later check fails', () async {
+    final home = cubit();
+
+    await home.load();
+    repository.checkFailure = Exception('offline');
+    await home.load();
+
+    expect(home.state.missingWeek, previousWeek);
+  });
 }
