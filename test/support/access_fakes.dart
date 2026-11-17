@@ -125,10 +125,20 @@ class FakeLocalCache implements LocalCache {
 }
 
 class FakePreferencesRepository implements PreferencesRepository {
-  FakePreferencesRepository({this.biometrics = BiometricPreference.notOffered});
+  FakePreferencesRepository({
+    this.biometrics = BiometricPreference.notOffered,
+    this.tutorialSeen = false,
+  });
 
   AppTheme stored = AppTheme.automatic;
   BiometricPreference biometrics;
+  bool tutorialSeen;
+
+  @override
+  Future<bool> redemptionTutorialSeen() async => tutorialSeen;
+
+  @override
+  Future<void> markRedemptionTutorialSeen() async => tutorialSeen = true;
 
   @override
   Future<BiometricPreference> biometricPreference() async => biometrics;
