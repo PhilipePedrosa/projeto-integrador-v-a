@@ -1,6 +1,9 @@
+import 'package:conecta/features/redemption/domain/operator_access.dart';
+import 'package:conecta/features/redemption/domain/operator_access_errors.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
 import 'package:conecta/features/redemption/domain/presence_beacon.dart';
+import 'package:conecta/features/redemption/domain/redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/redemption_permissions.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
 import 'package:decimal/decimal.dart';
@@ -76,4 +79,59 @@ class FakePresenceBeacon implements PresenceBeacon {
 
   @override
   Future<void> stop() async => stopped++;
+}
+
+const ana = RedemptionOperator(
+  id: 'op-ana',
+  username: 'ana.lima',
+  name: 'Ana Lima',
+);
+const joao = RedemptionOperator(
+  id: 'op-joao',
+  username: 'joao.frentista',
+  name: 'João Pereira',
+);
+const rafaelDias = RedemptionOperator(
+  id: 'op-rafael-dias',
+  username: 'rafael.dias',
+  name: 'Rafael Dias',
+);
+const rafaelDuarte = RedemptionOperator(
+  id: 'op-rafael-duarte',
+  username: 'rafael.duarte',
+  name: 'Rafael Duarte',
+);
+
+class FakeOperatorAccess implements OperatorAccess {
+  FakeOperatorAccess({
+    this.operators = const [ana, joao, rafaelDias, rafaelDuarte],
+    this.password = '654321',
+    this.failure,
+  });
+
+  final List<RedemptionOperator> operators;
+  final String password;
+  Exception? failure;
+  final attempts = <(String, String)>[];
+
+  @override
+  Future<List<RedemptionOperator>> activeOperators() async => operators;
+
+  @override
+  Future<RedemptionOperator> authenticate(
+    RedemptionOperator operator,
+    String password,
+  ) async {
+    attempts.add((operator.username, password));
+
+    if (failure case final failure?) {
+      throw failure;
+    }
+
+    if (password != this.password) {
+      throw const WrongOperatorPassword();
+    }
+
+    return operator.withAccessToken('token-of-${operator.username}');
+  }
 }
