@@ -1,5 +1,5 @@
+import 'package:conecta/core/presentation/components/initials_avatar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
-import 'package:conecta/features/operators/presentation/operator_avatar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(
       CupertinoApp(
         theme: ConectaTheme.light(),
-        home: Center(child: OperatorAvatar(name, size: size)),
+        home: Center(child: InitialsAvatar(name, size: size)),
       ),
     );
 
@@ -24,12 +24,12 @@ void main() {
     await tester.pumpWidget(
       CupertinoApp(
         theme: ConectaTheme.light(),
-        home: const Center(child: OperatorAvatar(' maria  da silva souza ')),
+        home: const Center(child: InitialsAvatar(' maria  da silva souza ')),
       ),
     );
 
     expect(find.text('MS'), findsOneWidget);
-    expect(tester.getSize(find.byType(OperatorAvatar)), const Size(40, 40));
+    expect(tester.getSize(find.byType(InitialsAvatar)), const Size(40, 40));
   });
 
   testWidgets('shows one initial for a single name', (tester) async {
@@ -43,7 +43,7 @@ void main() {
   ) async {
     final initials = await pumpAvatar(tester, 'Ana Lima', size: 56);
 
-    expect(tester.getSize(find.byType(OperatorAvatar)), const Size(56, 56));
+    expect(tester.getSize(find.byType(InitialsAvatar)), const Size(56, 56));
     expect(initials.style!.fontSize, closeTo(22.4, 0.001));
   });
 }

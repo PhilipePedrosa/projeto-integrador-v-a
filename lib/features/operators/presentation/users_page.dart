@@ -1,7 +1,7 @@
 import 'package:conecta/core/presentation/components/error_message.dart';
+import 'package:conecta/core/presentation/components/initials_avatar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/operators/domain/operator.dart';
-import 'package:conecta/features/operators/presentation/operator_avatar.dart';
 import 'package:conecta/features/operators/presentation/role_label.dart';
 import 'package:conecta/features/operators/presentation/users_cubit.dart';
 import 'package:conecta/features/operators/presentation/users_state.dart';
@@ -110,7 +110,7 @@ class _OperatorList extends StatelessWidget {
         for (final operator in operators)
           CupertinoListTile(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            leading: OperatorAvatar(operator.name),
+            leading: InitialsAvatar(operator.name),
             leadingSize: 40,
             title: Text(operator.name),
             subtitle: Text(
