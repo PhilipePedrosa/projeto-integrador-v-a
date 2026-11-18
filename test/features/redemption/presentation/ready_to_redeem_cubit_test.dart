@@ -66,4 +66,19 @@ void main() {
     expect(ready.state.presence, samplePresence);
     expect(ready.state.failure, isNull);
   });
+
+  test('clears the failure while it tries again', () async {
+    final ready = cubit(beaconFailure: const BluetoothUnavailable());
+    final failures = <ReadyFailure?>[];
+
+    await ready.start();
+    final subscription = ready.stream.listen(
+      (state) => failures.add(state.failure),
+    );
+    await ready.start();
+    await pumpEventQueue();
+    await subscription.cancel();
+
+    expect(failures.first, isNull);
+  });
 }
