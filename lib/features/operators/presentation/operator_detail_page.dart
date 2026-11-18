@@ -1,9 +1,9 @@
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
+import 'package:conecta/core/presentation/components/initials_avatar.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/operators/domain/operator.dart';
-import 'package:conecta/features/operators/presentation/operator_avatar.dart';
 import 'package:conecta/features/operators/presentation/operator_detail_cubit.dart';
 import 'package:conecta/features/operators/presentation/operator_detail_state.dart';
 import 'package:conecta/features/operators/presentation/role_label.dart';
@@ -79,7 +79,7 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
       child: Row(
         children: [
-          OperatorAvatar(operator.name, size: 56),
+          InitialsAvatar(operator.name, size: 56),
           const SizedBox(width: 16),
           Expanded(
             child: Column(

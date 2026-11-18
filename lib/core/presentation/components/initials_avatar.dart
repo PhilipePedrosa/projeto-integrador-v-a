@@ -1,8 +1,8 @@
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:flutter/cupertino.dart';
 
-class OperatorAvatar extends StatelessWidget {
-  const OperatorAvatar(this.name, {this.size = 40, super.key});
+class InitialsAvatar extends StatelessWidget {
+  const InitialsAvatar(this.name, {this.size = 40, super.key});
 
   final String name;
   final double size;
