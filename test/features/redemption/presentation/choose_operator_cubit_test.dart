@@ -48,6 +48,7 @@ void main() {
     await choose.enterPassword('65432');
 
     expect(access.attempts, isEmpty);
+    expect(choose.state.password, '65432');
 
     await choose.enterPassword('654321');
 
@@ -111,5 +112,21 @@ void main() {
 
     expect(choose.state.selected, rafaelDias);
     expect(choose.state.errorMessage, isNull);
+  });
+
+  test('stays busy while the server checks the password', () async {
+    final choose = cubit();
+    final busy = <bool>[];
+
+    await choose.load();
+    choose.select(joao);
+    final subscription = choose.stream.listen(
+      (state) => busy.add(state.isBusy),
+    );
+    await choose.enterPassword('654321');
+    await pumpEventQueue();
+    await subscription.cancel();
+
+    expect(busy, [false, true, false]);
   });
 }
