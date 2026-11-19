@@ -1,8 +1,14 @@
+import 'dart:async';
+
+import 'package:conecta/features/redemption/domain/counter_customer.dart';
+import 'package:conecta/features/redemption/domain/customer_discount.dart';
 import 'package:conecta/features/redemption/domain/operator_access.dart';
 import 'package:conecta/features/redemption/domain/operator_access_errors.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
 import 'package:conecta/features/redemption/domain/presence_beacon.dart';
+import 'package:conecta/features/redemption/domain/presence_scanner.dart';
+import 'package:conecta/features/redemption/domain/presence_sighting.dart';
 import 'package:conecta/features/redemption/domain/redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/redemption_permissions.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
@@ -39,12 +45,38 @@ class FakeRedemptionPermissions implements RedemptionPermissions {
   Future<void> openSettings() async => settingsOpened++;
 }
 
+const mariaToken = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+const ricardoToken = 'bbbbbbbbbbbbbbbbbbbbbbbb';
+const strangerToken = 'cccccccccccccccccccccccc';
+
+final gasolineDiscount = CustomerDiscount(
+  id: 'discount-1',
+  amount: Decimal.fromInt(20),
+  fuelName: 'Gasolina comum',
+  validUntil: DateTime(2026, 11, 15, 23, 59),
+);
+
+final maria = CounterCustomer(name: 'Maria S.', discounts: [gasolineDiscount]);
+const ricardo = CounterCustomer(name: 'Ricardo A.', discounts: []);
+
 class FakeRedemptionRepository implements RedemptionRepository {
-  FakeRedemptionRepository({this.failure});
+  FakeRedemptionRepository({
+    this.failure,
+    Map<String, CounterCustomer>? present,
+  }) : present = present ?? {mariaToken: maria, ricardoToken: ricardo};
 
   Exception? failure;
+  final Map<String, CounterCustomer> present;
+  final identified = <String>[];
   var published = 0;
   var withdrawn = 0;
+
+  @override
+  Future<CounterCustomer?> identifyPresence(String token) async {
+    identified.add(token);
+
+    return present[token];
+  }
 
   @override
   Future<Presence> publishPresence() async {
@@ -134,4 +166,25 @@ class FakeOperatorAccess implements OperatorAccess {
 
     return operator.withAccessToken('token-of-${operator.username}');
   }
+}
+
+class FakePresenceScanner implements PresenceScanner {
+  StreamController<PresenceSighting>? _controller;
+  var scans = 0;
+
+  bool get isScanning => _controller != null;
+
+  @override
+  Stream<PresenceSighting> scan() {
+    scans++;
+    _controller = StreamController(onCancel: () => _controller = null);
+
+    return _controller!.stream;
+  }
+
+  void see(String token, int rssi) {
+    _controller!.add(PresenceSighting(token: token, rssi: rssi));
+  }
+
+  void fail(Exception error) => _controller!.addError(error);
 }
