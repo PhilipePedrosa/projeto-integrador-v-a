@@ -26,13 +26,13 @@ void main() {
     final nearby = NearbyCustomers(window: 3)
       ..identify(mariaToken, maria)
       ..identify(ricardoToken, ricardo)
-      ..see(mariaToken, -40, at(0))
-      ..see(ricardoToken, -60, at(0));
+      ..see(mariaToken, -10, at(0))
+      ..see(ricardoToken, -70, at(0));
 
     for (final second in [1, 2, 3]) {
       nearby
         ..see(mariaToken, -80, at(second))
-        ..see(ricardoToken, -60, at(second));
+        ..see(ricardoToken, -70, at(second));
     }
 
     expect(nearby.list(at(3)).map((customer) => customer.name), [

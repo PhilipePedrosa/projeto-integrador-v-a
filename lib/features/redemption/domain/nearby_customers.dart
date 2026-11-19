@@ -31,7 +31,6 @@ class NearbyCustomers {
   void markPending(String token) => _pending.add(token);
 
   void identify(String token, CounterCustomer? customer) {
-    _pending.remove(token);
     _customers[token] = customer;
   }
 
