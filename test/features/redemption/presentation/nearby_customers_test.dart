@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/redemption/domain/counter_customer.dart';
 import 'package:conecta/features/redemption/domain/find_nearby_customers.dart';
@@ -104,6 +106,24 @@ void main() {
 
     expect(find.text('Maria S.'), findsOneWidget);
     expect(find.text('MS'), findsOneWidget);
+    expect(repository.identified, [mariaToken]);
+  });
+
+  testWidgets('asks the server once for a customer seen many times', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final gate = repository.identifyGate = Completer();
+
+    scanner.see(mariaToken, -60);
+    await tester.pump();
+    scanner
+      ..see(mariaToken, -62)
+      ..see(mariaToken, -61);
+    await tester.pump();
+    gate.complete();
+    await showList(tester);
+
     expect(repository.identified, [mariaToken]);
   });
 

@@ -68,12 +68,14 @@ class FakeRedemptionRepository implements RedemptionRepository {
   Exception? failure;
   final Map<String, CounterCustomer> present;
   final identified = <String>[];
+  Completer<void>? identifyGate;
   var published = 0;
   var withdrawn = 0;
 
   @override
   Future<CounterCustomer?> identifyPresence(String token) async {
     identified.add(token);
+    await identifyGate?.future;
 
     return present[token];
   }
