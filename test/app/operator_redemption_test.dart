@@ -3,9 +3,11 @@ import 'package:conecta/app/attendant_tab_bar.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/redemption/domain/operator_redemption.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
 import 'package:conecta/features/redemption/domain/redemption_status.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -106,6 +108,95 @@ void main() {
     await tester.tapButton('Voltar ao início');
 
     expect(find.text('Gestão'), findsOneWidget);
+  });
+
+  testWidgets('HU32 criterion 1: the device of the operator shows the '
+      'receipt once the customer confirms', (tester) async {
+    await openHome(tester, const AdminTabBar(), ana.id);
+    await reachItems(tester);
+
+    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await settle(tester);
+    redemptions.outcomes.add(
+      const RedemptionOutcome(status: RedemptionStatus.completed),
+    );
+    await settle(tester);
+
+    expect(find.text('Comprovante de resgate'), findsOneWidget);
+    expect(find.text('Nº 000412'), findsOneWidget);
+
+    await tester.tap(find.text('Concluir'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gestão'), findsOneWidget);
+  });
+
+  testWidgets('HU32 criterion 3: the refusal reaches the operator', (
+    tester,
+  ) async {
+    await openHome(tester, const AdminTabBar(), ana.id);
+    await reachItems(tester);
+
+    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await settle(tester);
+    redemptions.outcomes.add(
+      const RedemptionOutcome(
+        status: RedemptionStatus.refused,
+        reason: 'refused',
+      ),
+    );
+    await settle(tester);
+
+    expect(find.text('O cliente recusou o resgate.'), findsOneWidget);
+  });
+
+  testWidgets('RN39: the attendant sees the own redemptions of the day', (
+    tester,
+  ) async {
+    await openHome(tester, const AttendantTabBar(), joao.id);
+
+    expect(find.text('Meus resgates de hoje'), findsOneWidget);
+    expect(find.text('Maria S.'), findsOneWidget);
+  });
+
+  testWidgets('RN39: the list of the day shows the redemption just '
+      'completed', (tester) async {
+    await openHome(tester, const AttendantTabBar(), joao.id);
+
+    await tester.tapButton('Resgatar pontos');
+    await tester.tap(find.text('Continuar como João Pereira'));
+    await settle(tester);
+    scanner.see(mariaToken, -60);
+    await settle(tester);
+    await tester.tap(find.text('Maria S.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await settle(tester);
+    redemptions
+      ..todays = [
+        OperatorRedemption(
+          customerName: 'Pedro A.',
+          total: Decimal.fromInt(80),
+          items: 'Lavagem simples',
+          completedAt: DateTime(2026, 11, 27, 15, 10),
+        ),
+        ...sampleTodays,
+      ]
+      ..outcomes.add(
+        const RedemptionOutcome(status: RedemptionStatus.completed),
+      );
+    await settle(tester);
+    await tester.tap(find.text('Concluir'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pedro A.'), findsOneWidget);
+    expect(find.text('3 resgates, 190,00 pontos no total.'), findsOneWidget);
   });
 
   testWidgets('HU33 criterion 2: the redemption of another operator goes in '
