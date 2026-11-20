@@ -102,4 +102,37 @@ void main() {
 
     expect(busy, [true, false]);
   });
+  test('keeps the request while the redemption is still pending', () async {
+    final cubit = await requested();
+
+    repository.outcomes.add(
+      const RedemptionOutcome(status: RedemptionStatus.pending),
+    );
+    await pumpEventQueue();
+
+    expect(cubit.state.request, sampleIncoming);
+    expect(cubit.state.result, isNull);
+  });
+
+  test('stays busy while the server refuses', () async {
+    final cubit = await requested();
+    final busy = <bool>[];
+    final subscription = cubit.stream.listen((state) => busy.add(state.isBusy));
+
+    await cubit.refuse();
+    await pumpEventQueue();
+    await subscription.cancel();
+
+    expect(busy, [true, false]);
+  });
+  test('keeps the request when the server does not answer', () async {
+    final cubit = await requested();
+    repository.confirmFailure = Exception('offline');
+
+    await cubit.confirm();
+
+    expect(cubit.state.request, sampleIncoming);
+    expect(cubit.state.result, isNull);
+    expect(cubit.state.errorMessage, RedemptionConfirmationCubit.failed);
+  });
 }

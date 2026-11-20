@@ -130,6 +130,8 @@ class FakeRedemptionRepository implements RedemptionRepository {
   final confirmed = <String>[];
   final refused = <String>[];
   List<OperatorRedemption> todays = sampleTodays;
+  Exception? todaysFailure;
+  Exception? confirmFailure;
   var published = 0;
   var withdrawn = 0;
 
@@ -188,6 +190,10 @@ class FakeRedemptionRepository implements RedemptionRepository {
 
   @override
   Future<ConfirmationResult> confirmRedemption(String id) async {
+    if (confirmFailure case final failure?) {
+      throw failure;
+    }
+
     confirmed.add(id);
 
     return confirmation;
@@ -200,7 +206,13 @@ class FakeRedemptionRepository implements RedemptionRepository {
   Future<Receipt> receipt(String id) async => sampleReceipt;
 
   @override
-  Future<List<OperatorRedemption>> myRedemptionsToday() async => todays;
+  Future<List<OperatorRedemption>> myRedemptionsToday() async {
+    if (todaysFailure case final failure?) {
+      throw failure;
+    }
+
+    return todays;
+  }
 }
 
 class FakePresenceBeacon implements PresenceBeacon {
