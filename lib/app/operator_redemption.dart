@@ -2,6 +2,7 @@ import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
 import 'package:conecta/features/redemption/domain/choose_redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/find_nearby_customers.dart';
+import 'package:conecta/features/redemption/domain/list_my_redemptions.dart';
 import 'package:conecta/features/redemption/domain/nearby_customer.dart';
 import 'package:conecta/features/redemption/domain/prepare_redemption.dart';
 import 'package:conecta/features/redemption/domain/redemption_operator.dart';
@@ -15,6 +16,7 @@ import 'package:conecta/features/redemption/presentation/nearby_customers_cubit.
 import 'package:conecta/features/redemption/presentation/nearby_customers_page.dart';
 import 'package:conecta/features/redemption/presentation/operator_choice_sheet.dart';
 import 'package:conecta/features/redemption/presentation/prepare_redemption_cubit.dart';
+import 'package:conecta/features/redemption/presentation/receipt_page.dart';
 import 'package:conecta/features/redemption/presentation/redemption_items_cubit.dart';
 import 'package:conecta/features/redemption/presentation/redemption_items_page.dart';
 import 'package:conecta/features/redemption/presentation/redemption_not_completed_page.dart';
@@ -34,7 +36,7 @@ Future<void> openOperatorRedemption(BuildContext context) async {
     final operator = await flow.chooseOperator();
 
     if (operator != null) {
-      flow.findCustomer(operator);
+      await flow.findCustomer(operator);
     }
   }
 }
@@ -127,8 +129,8 @@ class _OperatorRedemption {
     );
   }
 
-  void findCustomer(RedemptionOperator operator) {
-    _navigator.push(
+  Future<void> findCustomer(RedemptionOperator operator) {
+    return _navigator.push(
       CupertinoPageRoute<void>(
         builder: (_) => BlocProvider(
           create: (_) => NearbyCustomersCubit(
@@ -184,23 +186,31 @@ class _OperatorRedemption {
           child: AwaitingConfirmationPage(
             customerName: customer.name,
             total: total,
-            onFinished: _finish,
+            onFinished: (outcome) => _finish(id, outcome),
           ),
         ),
       ),
     );
   }
 
-  void _finish(RedemptionOutcome outcome) {
+  Future<void> _finish(String id, RedemptionOutcome outcome) async {
     if (outcome.status == RedemptionStatus.completed) {
-      _backHome();
+      final receipt = await ListMyRedemptions(
+        _dependencies.redemptionRepository,
+      ).receipt(id);
+
+      await _navigator.push(
+        CupertinoPageRoute<void>(
+          builder: (_) => ReceiptPage(receipt: receipt, onDone: _backHome),
+        ),
+      );
 
       return;
     }
 
     final backToItems = outcome.status == RedemptionStatus.notCompleted;
 
-    _navigator.push(
+    await _navigator.push(
       CupertinoPageRoute<void>(
         builder: (_) => RedemptionNotCompletedPage(
           reason: outcome.reason,
