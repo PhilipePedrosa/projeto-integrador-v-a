@@ -14,4 +14,10 @@ class CustomerDiscount {
   final Decimal amount;
   final String fuelName;
   final DateTime validUntil;
+
+  @override
+  bool operator ==(Object other) => other is CustomerDiscount && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }

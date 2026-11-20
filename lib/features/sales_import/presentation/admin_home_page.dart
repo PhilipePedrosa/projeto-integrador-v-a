@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:conecta/features/sales_import/domain/import_week.dart';
@@ -7,11 +8,16 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AdminHomePage extends StatelessWidget {
-  const AdminHomePage({required this.onOpenSalesImport, super.key});
+  const AdminHomePage({
+    required this.onOpenSalesImport,
+    required this.onRedeem,
+    super.key,
+  });
 
   static const _rowPadding = EdgeInsetsDirectional.fromSTEB(20, 12, 14, 12);
 
   final VoidCallback onOpenSalesImport;
+  final VoidCallback onRedeem;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +30,12 @@ class AdminHomePage extends StatelessWidget {
               SliverToBoxAdapter(
                 child: _ImportWarning(week: week, onImport: onOpenSalesImport),
               ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: RedeemButton(onPressed: onRedeem),
+              ),
+            ),
             SliverToBoxAdapter(
               child: CupertinoListSection.insetGrouped(
                 header: const Text('Gestão'),

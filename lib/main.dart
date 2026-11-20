@@ -20,7 +20,9 @@ import 'package:conecta/features/customer_account/data/supabase_customer_reposit
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
 import 'package:conecta/features/redemption/data/ble_presence_beacon.dart';
+import 'package:conecta/features/redemption/data/ble_presence_scanner.dart';
 import 'package:conecta/features/redemption/data/permission_handler_redemption_permissions.dart';
+import 'package:conecta/features/redemption/data/supabase_operator_access.dart';
 import 'package:conecta/features/redemption/data/supabase_redemption_repository.dart';
 import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
 import 'package:conecta/features/sales_import/data/local_notifications_import_reminder.dart';
@@ -51,6 +53,10 @@ Future<void> main() async {
   final database = LocalDatabase(driftDatabase(name: 'conecta'));
   final preferences = DriftPreferencesRepository(database);
   final authRepository = SupabaseAuthRepository(client);
+  final stationNetworkVerifier = HttpStationNetworkVerifier(
+    http.Client(),
+    key: const String.fromEnvironment('STATION_KEY'),
+  );
   final dependencies = AppDependencies(
     authRepository: authRepository,
     customerRepository: SupabaseCustomerRepository(client),
@@ -61,10 +67,7 @@ Future<void> main() async {
     credentialVault: const SecureStorageCredentialVault(FlutterSecureStorage()),
     preferencesRepository: preferences,
     linkOpener: const UrlLauncherLinkOpener(),
-    stationNetworkVerifier: HttpStationNetworkVerifier(
-      http.Client(),
-      key: const String.fromEnvironment('STATION_KEY'),
-    ),
+    stationNetworkVerifier: stationNetworkVerifier,
     biometricAuthenticator: LocalAuthBiometricAuthenticator(
       LocalAuthentication(),
       platform: defaultTargetPlatform,
@@ -89,6 +92,8 @@ Future<void> main() async {
     redemptionPermissions: const PermissionHandlerRedemptionPermissions(),
     redemptionRepository: SupabaseRedemptionRepository(client),
     presenceBeacon: BlePresenceBeacon(PeripheralManager()),
+    presenceScanner: BlePresenceScanner(CentralManager()),
+    operatorAccess: SupabaseOperatorAccess(client, stationNetworkVerifier),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

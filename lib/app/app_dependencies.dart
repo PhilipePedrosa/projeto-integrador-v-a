@@ -11,7 +11,9 @@ import 'package:conecta/features/customer_account/domain/cnpj_lookup.dart';
 import 'package:conecta/features/customer_account/domain/customer_repository.dart';
 import 'package:conecta/features/customer_account/domain/postal_code_lookup.dart';
 import 'package:conecta/features/operators/domain/operator_repository.dart';
+import 'package:conecta/features/redemption/domain/operator_access.dart';
 import 'package:conecta/features/redemption/domain/presence_beacon.dart';
+import 'package:conecta/features/redemption/domain/presence_scanner.dart';
 import 'package:conecta/features/redemption/domain/redemption_permissions.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
 import 'package:conecta/features/sales_import/domain/import_reminder.dart';
@@ -43,6 +45,8 @@ class AppDependencies {
     required this.redemptionPermissions,
     required this.redemptionRepository,
     required this.presenceBeacon,
+    required this.presenceScanner,
+    required this.operatorAccess,
   });
 
   final AuthRepository authRepository;
@@ -66,4 +70,6 @@ class AppDependencies {
   final RedemptionPermissions redemptionPermissions;
   final RedemptionRepository redemptionRepository;
   final PresenceBeacon presenceBeacon;
+  final PresenceScanner presenceScanner;
+  final OperatorAccess operatorAccess;
 }

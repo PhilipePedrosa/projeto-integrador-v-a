@@ -1,4 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/app/operator_redemption.dart';
 import 'package:conecta/features/sales_import/domain/check_weekly_import.dart';
 import 'package:conecta/features/sales_import/domain/import_sales.dart';
 import 'package:conecta/features/sales_import/presentation/admin_home_cubit.dart';
@@ -29,6 +30,7 @@ class AdminHomeEntry extends StatelessWidget {
             dependencies,
             context.read<AdminHomeCubit>(),
           ),
+          onRedeem: () => openOperatorRedemption(context),
         ),
       ),
     );
