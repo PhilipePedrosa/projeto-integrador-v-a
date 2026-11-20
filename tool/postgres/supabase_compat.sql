@@ -86,3 +86,5 @@ as $$
   on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command
   returning jobid;
 $$;
+
+create publication supabase_realtime;

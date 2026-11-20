@@ -30,6 +30,8 @@ AppDependencies fakeDependencies({
   FakeRedemptionPermissions? redemptionPermissions,
   FakeRedemptionRepository? redemptionRepository,
   FakePresenceBeacon? presenceBeacon,
+  FakePresenceScanner? presenceScanner,
+  FakeOperatorAccess? operatorAccess,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -58,6 +60,8 @@ AppDependencies fakeDependencies({
     redemptionPermissions: redemptionPermissions ?? FakeRedemptionPermissions(),
     redemptionRepository: redemptionRepository ?? FakeRedemptionRepository(),
     presenceBeacon: presenceBeacon ?? FakePresenceBeacon(),
+    presenceScanner: presenceScanner ?? FakePresenceScanner(),
+    operatorAccess: operatorAccess ?? FakeOperatorAccess(),
   );
 }
 

@@ -1,6 +1,8 @@
+import 'package:conecta/app/operator_redemption.dart';
 import 'package:conecta/app/operator_settings_entry.dart';
 import 'package:conecta/app/totem_entry.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/redemption/presentation/attendant_home_page.dart';
 import 'package:flutter/cupertino.dart';
 
 class AttendantTabBar extends StatelessWidget {
@@ -29,7 +31,7 @@ class AttendantTabBar extends StatelessWidget {
       tabBuilder: (context, index) => switch (index) {
         1 => const TotemEntry(),
         2 => const OperatorSettingsEntry(),
-        _ => const SizedBox.shrink(),
+        _ => AttendantHomePage(onRedeem: () => openOperatorRedemption(context)),
       },
     );
   }

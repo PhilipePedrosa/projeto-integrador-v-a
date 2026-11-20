@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(12);
 
 select has_role('anon');
 select has_role('authenticated');
@@ -11,6 +11,10 @@ select has_table('storage', 'buckets', 'storage.buckets exists for the image spa
 select has_table('storage', 'objects', 'storage.objects exists for the image policies');
 select has_table('cron', 'job', 'cron.job exists for the scheduled tasks');
 select has_function('cron', 'schedule', array['text', 'text', 'text'], 'cron.schedule() exists for the scheduled tasks');
+select ok(
+  exists (select 1 from pg_publication where pubname = 'supabase_realtime'),
+  'the supabase_realtime publication exists for the Realtime'
+);
 
 select set_config(
   'request.jwt.claims',
