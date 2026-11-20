@@ -9,7 +9,9 @@ import 'package:conecta/features/redemption/domain/presence.dart';
 import 'package:conecta/features/redemption/domain/presence_beacon.dart';
 import 'package:conecta/features/redemption/domain/presence_scanner.dart';
 import 'package:conecta/features/redemption/domain/presence_sighting.dart';
+import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/domain/redemption_operator.dart';
+import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
 import 'package:conecta/features/redemption/domain/redemption_permissions.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
 import 'package:decimal/decimal.dart';
@@ -69,6 +71,10 @@ class FakeRedemptionRepository implements RedemptionRepository {
   final Map<String, CounterCustomer> present;
   final identified = <String>[];
   Completer<void>? identifyGate;
+  final requests = <(String?, String, RedemptionCart)>[];
+  final cancelled = <(String?, String)>[];
+  final outcomes = StreamController<RedemptionOutcome>.broadcast();
+  Exception? requestFailure;
   var published = 0;
   var withdrawn = 0;
 
@@ -93,6 +99,29 @@ class FakeRedemptionRepository implements RedemptionRepository {
 
   @override
   Future<void> withdrawPresence() async => withdrawn++;
+
+  @override
+  Future<String> requestRedemption(
+    RedemptionOperator operator,
+    String token,
+    RedemptionCart cart,
+  ) async {
+    if (requestFailure case final failure?) {
+      throw failure;
+    }
+
+    requests.add((operator.accessToken, token, cart));
+
+    return 'redemption-1';
+  }
+
+  @override
+  Future<void> cancelRedemption(RedemptionOperator operator, String id) async {
+    cancelled.add((operator.accessToken, id));
+  }
+
+  @override
+  Stream<RedemptionOutcome> watchRedemption(String id) => outcomes.stream;
 }
 
 class FakePresenceBeacon implements PresenceBeacon {

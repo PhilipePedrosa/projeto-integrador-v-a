@@ -1,0 +1,146 @@
+import 'package:conecta/app/admin_tab_bar.dart';
+import 'package:conecta/app/attendant_tab_bar.dart';
+import 'package:conecta/core/domain/role.dart';
+import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/redemption/domain/permission_state.dart';
+import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
+import 'package:conecta/features/redemption/domain/redemption_status.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/access_fakes.dart';
+import '../support/app_dependencies.dart';
+import '../support/catalog_fakes.dart';
+import '../support/redemption_fakes.dart';
+import '../support/sign_up_driver.dart';
+
+void main() {
+  late FakeRedemptionRepository redemptions;
+  late FakePresenceScanner scanner;
+  late FakeOperatorAccess access;
+
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> openHome(WidgetTester tester, Widget home, String userId) async {
+    redemptions = FakeRedemptionRepository();
+    scanner = FakePresenceScanner();
+    access = FakeOperatorAccess();
+
+    await tester.pumpWidget(
+      withDependencies(
+        fakeDependencies(
+          authRepository: FakeAuthRepository(
+            current: Session(userId: userId, role: Role.admin),
+          ),
+          preferencesRepository: FakePreferencesRepository(tutorialSeen: true),
+          redemptionPermissions: FakeRedemptionPermissions(
+            state: PermissionState.granted,
+          ),
+          redemptionRepository: redemptions,
+          presenceScanner: scanner,
+          operatorAccess: access,
+          catalogRepository: FakeCatalogRepository([], [
+            product('Lavagem simples', '80'),
+          ]),
+        ),
+        CupertinoApp(theme: ConectaTheme.light(), home: home),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> reachItems(WidgetTester tester) async {
+    await tester.tapButton('Resgatar pontos');
+    await tester.tap(find.text('Continuar como Ana Lima'));
+    await settle(tester);
+
+    expect(find.text('Operador: Ana Lima'), findsOneWidget);
+
+    scanner.see(mariaToken, -60);
+    await settle(tester);
+    await tester.tap(find.text('Maria S.'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('HU31 criterion 1: the items chosen go to the customer, and '
+      'the app waits for the confirmation', (tester) async {
+    await openHome(tester, const AdminTabBar(), ana.id);
+    await reachItems(tester);
+
+    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await settle(tester);
+
+    expect(redemptions.requests.single.$2, mariaToken);
+    expect(find.text('Aguardando o cliente'), findsOneWidget);
+  });
+
+  testWidgets('HU31 criterion 3: the operator cancels the pending redemption '
+      'and sees that it was not completed', (tester) async {
+    await openHome(tester, const AdminTabBar(), ana.id);
+    await reachItems(tester);
+
+    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await settle(tester);
+    await tester.tap(find.text('Cancelar resgate'));
+    await tester.pump();
+    redemptions.outcomes.add(
+      const RedemptionOutcome(
+        status: RedemptionStatus.cancelled,
+        reason: 'cancelled',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(redemptions.cancelled.single.$2, 'redemption-1');
+    expect(find.text('O operador cancelou o resgate.'), findsOneWidget);
+
+    await tester.tapButton('Voltar ao início');
+
+    expect(find.text('Gestão'), findsOneWidget);
+  });
+
+  testWidgets('HU33 criterion 2: the redemption of another operator goes in '
+      'the name of that operator', (tester) async {
+    await openHome(tester, const AdminTabBar(), ana.id);
+
+    await tester.tapButton('Resgatar pontos');
+    await tester.tap(find.text('Outro operador'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('João P.'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(CupertinoTextField), '654321');
+    await settle(tester);
+
+    expect(find.text('Operador: João Pereira'), findsOneWidget);
+
+    scanner.see(mariaToken, -60);
+    await settle(tester);
+    await tester.tap(find.text('Maria S.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await settle(tester);
+
+    expect(redemptions.requests.single.$1, 'token-of-joao.frentista');
+  });
+
+  testWidgets('the attendant starts the redemption from Início (T26)', (
+    tester,
+  ) async {
+    await openHome(tester, const AttendantTabBar(), joao.id);
+
+    await tester.tapButton('Resgatar pontos');
+
+    expect(find.text('Continuar como João Pereira'), findsOneWidget);
+  });
+}
