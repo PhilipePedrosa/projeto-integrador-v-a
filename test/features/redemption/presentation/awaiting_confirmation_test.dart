@@ -65,6 +65,14 @@ void main() {
     await tester.pump();
 
     expect(repository.cancelled, [('token-of-joao', 'redemption-1')]);
+    expect(
+      tester
+          .widget<CupertinoButton>(
+            find.widgetWithText(CupertinoButton, 'Cancelar resgate'),
+          )
+          .onPressed,
+      isNull,
+    );
 
     repository.outcomes.add(
       const RedemptionOutcome(

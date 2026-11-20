@@ -116,6 +116,24 @@ void main() {
     expect(sent, [('redemption-1', Decimal.fromInt(140))]);
   });
 
+  test('stays busy while the request goes', () async {
+    final cubit = RedemptionItemsCubit(
+      getProducts: GetProducts(FakeCatalogRepository([], products)),
+      requestRedemption: RequestRedemption(FakeRedemptionRepository()),
+      operator: joao,
+      customer: customer,
+    )..changeQuantity(products.first, 1);
+    final busy = <bool>[];
+    final subscription = cubit.stream.listen((state) => busy.add(state.isBusy));
+
+    await cubit.send();
+    await pumpEventQueue();
+    await subscription.cancel();
+    await cubit.close();
+
+    expect(busy, [true, false]);
+  });
+
   testWidgets('takes a unit out with "−"', (tester) async {
     await pumpPage(tester);
 
