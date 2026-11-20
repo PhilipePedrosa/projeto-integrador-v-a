@@ -5,3 +5,7 @@ final class BluetoothUnavailable implements Exception {
 final class CustomerGone implements Exception {
   const CustomerGone();
 }
+
+final class BiometricsNotRecognized implements Exception {
+  const BiometricsNotRecognized();
+}

@@ -34,6 +34,7 @@ void main() {
           redemptionPermissions: permissions,
           redemptionRepository: redemptions,
           presenceBeacon: beacon,
+          biometricAuthenticator: FakeBiometricAuthenticator(),
         ),
         CupertinoApp(theme: ConectaTheme.light(), home: const CustomerTabBar()),
       ),
@@ -104,6 +105,50 @@ void main() {
 
     expect(beacon.stopped, 1);
     expect(redemptions.withdrawn, 1);
+    expect(find.text('Pontos disponíveis'), findsOneWidget);
+  });
+
+  Future<void> receiveRequest(WidgetTester tester) async {
+    await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Resgatar pontos'));
+    await tester.pump();
+    await settle(tester);
+    redemptions.incoming.add('redemption-1');
+    await settle(tester);
+  }
+
+  testWidgets('HU32 criterion 1: the customer confirms with the biometrics '
+      'and sees the receipt', (tester) async {
+    await receiveRequest(tester);
+
+    expect(find.text('João P. solicitou um resgate'), findsOneWidget);
+
+    await tester.tap(find.text('Confirmar com Face ID'));
+    await settle(tester);
+
+    expect(redemptions.confirmed, ['redemption-1']);
+    expect(find.text('Nº 000412'), findsOneWidget);
+
+    await tester.tap(find.text('Concluir'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pontos disponíveis'), findsOneWidget);
+    expect(redemptions.withdrawn, 1);
+  });
+
+  testWidgets('HU32 criterion 3: the refusal shows that the redemption was '
+      'not completed', (tester) async {
+    await receiveRequest(tester);
+
+    await tester.tap(find.text('Recusar'));
+    await settle(tester);
+
+    expect(redemptions.refused, ['redemption-1']);
+    expect(find.text('O cliente recusou o resgate.'), findsOneWidget);
+
+    await tester.tap(find.text('Concluir'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Pontos disponíveis'), findsOneWidget);
   });
 }

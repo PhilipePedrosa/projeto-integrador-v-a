@@ -1,8 +1,13 @@
 import 'dart:async';
 
+import 'package:conecta/features/redemption/domain/confirmation_result.dart';
 import 'package:conecta/features/redemption/domain/counter_customer.dart';
 import 'package:conecta/features/redemption/domain/customer_discount.dart';
+import 'package:conecta/features/redemption/domain/incoming_redemption.dart';
+import 'package:conecta/features/redemption/domain/operator_redemption.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
+import 'package:conecta/features/redemption/domain/receipt.dart';
+import 'package:conecta/features/redemption/domain/receipt_item.dart';
 import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/domain/redemption_errors.dart';
 import 'package:conecta/features/redemption/domain/redemption_operator.dart';
@@ -127,6 +132,118 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
     );
 
     return outcomes.stream;
+  }
+
+  @override
+  Stream<String> watchIncoming() {
+    late StreamSubscription<List<Map<String, dynamic>>> changes;
+    late final StreamController<String> ids;
+    final seen = <String>{};
+
+    ids = StreamController(
+      onListen: () {
+        changes = _client
+            .from('redemptions')
+            .stream(primaryKey: ['id'])
+            .eq('status', 1)
+            .listen(
+              (rows) {
+                for (final row in rows) {
+                  final id = row['id']! as String;
+
+                  if (seen.add(id)) {
+                    ids.add(id);
+                  }
+                }
+              },
+              onError: ids.addError,
+              onDone: ids.close,
+            );
+      },
+      onCancel: () => changes.cancel(),
+    );
+
+    return ids.stream;
+  }
+
+  @override
+  Future<IncomingRedemption> incomingRedemption(String id) async {
+    final data = await _client.rest.rpc<Map<String, dynamic>>(
+      'redemption_request',
+      params: {'p_id': id},
+    );
+
+    return IncomingRedemption(
+      id: data['id']! as String,
+      operatorName: data['operator']! as String,
+      items: _items(data['items']! as List<dynamic>),
+      total: Decimal.parse('${data['total']}'),
+      balance: Decimal.parse('${data['balance']}'),
+    );
+  }
+
+  @override
+  Future<ConfirmationResult> confirmRedemption(String id) async {
+    final data = await _client.rest.rpc<Map<String, dynamic>>(
+      'confirm_redemption',
+      params: {'p_id': id},
+    );
+
+    return data['status'] == 'completed'
+        ? Completed(_receipt(data))
+        : NotCompleted(data['reason']! as String);
+  }
+
+  @override
+  Future<void> refuseRedemption(String id) {
+    return _client.rest.rpc<void>('refuse_redemption', params: {'p_id': id});
+  }
+
+  @override
+  Future<Receipt> receipt(String id) async {
+    return _receipt(
+      await _client.rest.rpc<Map<String, dynamic>>(
+        'redemption_receipt',
+        params: {'p_id': id},
+      ),
+    );
+  }
+
+  @override
+  Future<List<OperatorRedemption>> myRedemptionsToday() async {
+    final rows = await _client.rest.rpc<List<dynamic>>('my_redemptions_today');
+
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        OperatorRedemption(
+          customerName: row['customer']! as String,
+          total: Decimal.parse('${row['total']}'),
+          items: row['items']! as String,
+          completedAt: DateTime.parse(row['completed_at']! as String),
+        ),
+    ];
+  }
+
+  static Receipt _receipt(Map<String, dynamic> data) {
+    return Receipt(
+      number: data['number']! as int,
+      completedAt: DateTime.parse(data['completed_at']! as String),
+      customerName: data['customer']! as String,
+      operatorName: data['operator']! as String,
+      items: _items(data['items']! as List<dynamic>),
+      total: Decimal.parse('${data['total']}'),
+    );
+  }
+
+  static List<ReceiptItem> _items(List<dynamic> items) {
+    return [
+      for (final item in items.cast<Map<String, dynamic>>())
+        ReceiptItem(
+          description: item['description']! as String,
+          quantity: item['quantity']! as int,
+          points: Decimal.parse('${item['points']}'),
+        ),
+    ];
   }
 
   PostgrestClient _rest(RedemptionOperator operator) {

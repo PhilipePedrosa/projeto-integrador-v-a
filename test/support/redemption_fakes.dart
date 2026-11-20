@@ -1,14 +1,19 @@
 import 'dart:async';
 
+import 'package:conecta/features/redemption/domain/confirmation_result.dart';
 import 'package:conecta/features/redemption/domain/counter_customer.dart';
 import 'package:conecta/features/redemption/domain/customer_discount.dart';
+import 'package:conecta/features/redemption/domain/incoming_redemption.dart';
 import 'package:conecta/features/redemption/domain/operator_access.dart';
 import 'package:conecta/features/redemption/domain/operator_access_errors.dart';
+import 'package:conecta/features/redemption/domain/operator_redemption.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
 import 'package:conecta/features/redemption/domain/presence_beacon.dart';
 import 'package:conecta/features/redemption/domain/presence_scanner.dart';
 import 'package:conecta/features/redemption/domain/presence_sighting.dart';
+import 'package:conecta/features/redemption/domain/receipt.dart';
+import 'package:conecta/features/redemption/domain/receipt_item.dart';
 import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/domain/redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
@@ -58,6 +63,51 @@ final gasolineDiscount = CustomerDiscount(
   validUntil: DateTime(2026, 11, 15, 23, 59),
 );
 
+final sampleItems = [
+  ReceiptItem(
+    description: 'Lavagem simples',
+    quantity: 1,
+    points: Decimal.fromInt(80),
+  ),
+  ReceiptItem(
+    description: 'Desconto de R\$ 20,00, gasolina comum',
+    quantity: 1,
+    points: Decimal.zero,
+  ),
+];
+
+final sampleIncoming = IncomingRedemption(
+  id: 'redemption-1',
+  operatorName: 'João P.',
+  items: sampleItems,
+  total: Decimal.fromInt(80),
+  balance: Decimal.parse('248.5'),
+);
+
+final sampleReceipt = Receipt(
+  number: 412,
+  completedAt: DateTime(2026, 10, 17, 14, 32),
+  customerName: 'Maria S.',
+  operatorName: 'João P.',
+  items: sampleItems,
+  total: Decimal.fromInt(80),
+);
+
+final sampleTodays = [
+  OperatorRedemption(
+    customerName: 'Maria S.',
+    total: Decimal.fromInt(80),
+    items: 'Lavagem simples, Desconto de R\$ 20,00, gasolina comum',
+    completedAt: DateTime(2026, 11, 27, 14, 32),
+  ),
+  OperatorRedemption(
+    customerName: 'Lucas F.',
+    total: Decimal.fromInt(30),
+    items: 'Aromatizante',
+    completedAt: DateTime(2026, 11, 27, 8, 47),
+  ),
+];
+
 final maria = CounterCustomer(name: 'Maria S.', discounts: [gasolineDiscount]);
 const ricardo = CounterCustomer(name: 'Ricardo A.', discounts: []);
 
@@ -75,6 +125,11 @@ class FakeRedemptionRepository implements RedemptionRepository {
   final cancelled = <(String?, String)>[];
   final outcomes = StreamController<RedemptionOutcome>.broadcast();
   Exception? requestFailure;
+  final incoming = StreamController<String>.broadcast();
+  ConfirmationResult confirmation = Completed(sampleReceipt);
+  final confirmed = <String>[];
+  final refused = <String>[];
+  List<OperatorRedemption> todays = sampleTodays;
   var published = 0;
   var withdrawn = 0;
 
@@ -122,6 +177,30 @@ class FakeRedemptionRepository implements RedemptionRepository {
 
   @override
   Stream<RedemptionOutcome> watchRedemption(String id) => outcomes.stream;
+
+  @override
+  Stream<String> watchIncoming() => incoming.stream;
+
+  @override
+  Future<IncomingRedemption> incomingRedemption(String id) async {
+    return sampleIncoming;
+  }
+
+  @override
+  Future<ConfirmationResult> confirmRedemption(String id) async {
+    confirmed.add(id);
+
+    return confirmation;
+  }
+
+  @override
+  Future<void> refuseRedemption(String id) async => refused.add(id);
+
+  @override
+  Future<Receipt> receipt(String id) async => sampleReceipt;
+
+  @override
+  Future<List<OperatorRedemption>> myRedemptionsToday() async => todays;
 }
 
 class FakePresenceBeacon implements PresenceBeacon {
