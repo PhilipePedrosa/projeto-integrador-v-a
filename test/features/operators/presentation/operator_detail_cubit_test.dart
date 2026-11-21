@@ -78,4 +78,40 @@ void main() {
     expect(detail.state.operator.role, Role.admin);
     expect(detail.state.errorMessage, isNull);
   });
+
+  test('resets the password and keeps the temporary password to show '
+      '(HU22 criterion 1)', () async {
+    final detail = cubit();
+    final busy = <bool>[];
+    final subscription = detail.stream.listen(
+      (state) => busy.add(state.isBusy),
+    );
+
+    await detail.resetPassword();
+    await pumpEventQueue();
+    await subscription.cancel();
+
+    expect(repository.changes, ['reset op-joao']);
+    expect(busy, [true, false]);
+    expect(detail.state.temporaryPassword, '123123');
+    expect(detail.state.operator.id, 'op-joao');
+  });
+
+  test('shows why the reset was refused', () async {
+    final detail = cubit(failure: const OwnAccessUnchangeable());
+
+    await detail.resetPassword();
+
+    expect(detail.state.temporaryPassword, isNull);
+    expect(detail.state.errorMessage, OperatorDetailCubit.ownAccess);
+  });
+
+  test('shows that the reset failed', () async {
+    final detail = cubit(failure: Exception('offline'));
+
+    await detail.resetPassword();
+
+    expect(detail.state.temporaryPassword, isNull);
+    expect(detail.state.errorMessage, OperatorDetailCubit.changeFailed);
+  });
 }

@@ -97,6 +97,14 @@ class FakeOperatorRepository implements OperatorRepository {
     _replace(id, (operator) => operator.copyWith(active: active));
   }
 
+  @override
+  Future<String> resetPassword(String id) async {
+    _fail();
+    changes.add('reset $id');
+
+    return '123123';
+  }
+
   void _fail() {
     if (failure case final failure?) {
       throw failure;

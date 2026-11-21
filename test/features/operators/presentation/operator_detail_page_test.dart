@@ -14,6 +14,7 @@ import '../../../support/sign_up_driver.dart';
 void main() {
   late FakeOperatorRepository repository;
   late List<Operator> edited;
+  late List<String> passwords;
 
   Future<void> pumpPage(
     WidgetTester tester, {
@@ -23,6 +24,7 @@ void main() {
   }) async {
     repository = FakeOperatorRepository(failure: failure);
     edited = [];
+    passwords = [];
 
     await tester.pumpWidget(
       CupertinoApp(
@@ -32,7 +34,10 @@ void main() {
             manageOperators: ManageOperators(repository),
             operator: sampleOperator(active: active),
           ),
-          child: OperatorDetailPage(onEdit: edited.add),
+          child: OperatorDetailPage(
+            onEdit: edited.add,
+            onPasswordReset: passwords.add,
+          ),
         ),
       ),
     );
@@ -111,6 +116,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(OperatorDetailCubit.ownAccess), findsOneWidget);
+  });
+
+  testWidgets('resets the password after the confirmation and shows the '
+      'temporary password (HU22 criterion 1, T52)', (tester) async {
+    await pumpPage(tester);
+
+    await tester.tapButton('Redefinir senha');
+
+    expect(find.text('Redefinir senha?'), findsOneWidget);
+    expect(
+      find.text(
+        'A senha do operador volta a ser 123123, e ele precisa trocá-la no '
+        'próximo login. As sessões abertas dele são encerradas.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Redefinir'));
+    await tester.pumpAndSettle();
+
+    expect(repository.changes, ['reset op-joao']);
+    expect(passwords, ['123123']);
+  });
+
+  testWidgets('keeps the password when the reset is canceled (RN64)', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tapButton('Redefinir senha');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(repository.changes, isEmpty);
+    expect(passwords, isEmpty);
   });
 
   testWidgets('opens the edition from "Editar"', (tester) async {

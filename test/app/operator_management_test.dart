@@ -107,4 +107,23 @@ void main() {
     expect(find.text('João P. Pereira'), findsOneWidget);
     expect(find.text('Administrador'), findsNWidgets(2));
   });
+
+  testWidgets('HU22 criterion 1: the confirmed reset shows the temporary '
+      'password and goes back to the detail', (tester) async {
+    await openUsers(tester);
+
+    await tester.tap(find.text('João Pereira'));
+    await tester.pumpAndSettle();
+    await tester.tapButton('Redefinir senha');
+    await tester.tap(find.text('Redefinir'));
+    await tester.pumpAndSettle();
+
+    expect(operators.changes, ['reset op-joao']);
+    expect(find.text('Senha temporária'), findsOneWidget);
+    expect(find.text('123123'), findsOneWidget);
+
+    await tester.tapButton('Concluir');
+
+    expect(find.text('Detalhe do operador'), findsOneWidget);
+  });
 }

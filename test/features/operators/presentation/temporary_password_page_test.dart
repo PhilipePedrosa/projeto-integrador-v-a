@@ -34,6 +34,28 @@ void main() {
     );
   });
 
+  testWidgets('tells to pass on the password after a reset (HU22)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      CupertinoApp(
+        theme: ConectaTheme.light(),
+        home: TemporaryPasswordPage(
+          password: '123123',
+          instruction: TemporaryPasswordPage.afterReset,
+          onDone: () {},
+        ),
+      ),
+    );
+
+    expect(
+      find.text(
+        'Repasse esta senha ao operador. Ele vai trocá-la no próximo login.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('finishes from "Concluir"', (tester) async {
     await pumpPage(tester);
 
