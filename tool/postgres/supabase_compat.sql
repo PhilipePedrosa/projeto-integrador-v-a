@@ -36,6 +36,15 @@ create table auth.identities (
   updated_at timestamptz
 );
 
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz default now()
+);
+
+create schema extensions;
+create extension pgcrypto with schema extensions;
+
 create function auth.uid() returns uuid
 language sql stable
 as $$
