@@ -11,13 +11,22 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OperatorDetailPage extends StatelessWidget {
-  const OperatorDetailPage({required this.onEdit, super.key});
+  const OperatorDetailPage({
+    required this.onEdit,
+    required this.onPasswordReset,
+    super.key,
+  });
 
   final ValueChanged<Operator> onEdit;
+  final ValueChanged<String> onPasswordReset;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<OperatorDetailCubit, OperatorDetailState>(
+    return BlocConsumer<OperatorDetailCubit, OperatorDetailState>(
+      listenWhen: (previous, current) =>
+          current.temporaryPassword != null &&
+          previous.temporaryPassword != current.temporaryPassword,
+      listener: (context, state) => onPasswordReset(state.temporaryPassword!),
       builder: (context, state) {
         final operator = state.operator;
 
@@ -166,6 +175,11 @@ class _AccessAction extends StatelessWidget {
         children: [
           CupertinoButton(
             minimumSize: const Size.square(48),
+            onPressed: isBusy ? null : () => _confirmReset(context),
+            child: const Text('Redefinir senha'),
+          ),
+          CupertinoButton(
+            minimumSize: const Size.square(48),
             onPressed: isBusy ? null : () => _confirm(context, active: active),
             child: Text(
               active ? 'Inativar operador' : 'Reativar operador',
@@ -189,6 +203,24 @@ class _AccessAction extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  static Future<void> _confirmReset(BuildContext context) async {
+    final cubit = context.read<OperatorDetailCubit>();
+    final confirmed = await showConfirmation(
+      context,
+      title: 'Redefinir senha?',
+      content:
+          'A senha do operador volta a ser 123123, e ele precisa trocá-la no '
+          'próximo login. As sessões abertas dele são encerradas.',
+      cancelLabel: 'Cancelar',
+      confirmLabel: 'Redefinir',
+      destructive: true,
+    );
+
+    if (confirmed) {
+      await cubit.resetPassword();
+    }
   }
 
   static Future<void> _confirm(

@@ -10,4 +10,6 @@ abstract interface class OperatorRepository {
   Future<void> update(String id, {required String name, required Role role});
 
   Future<void> setActive(String id, {required bool active});
+
+  Future<String> resetPassword(String id);
 }
