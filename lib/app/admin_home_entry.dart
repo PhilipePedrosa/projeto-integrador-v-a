@@ -1,5 +1,8 @@
 import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/app/operator_redemption.dart';
+import 'package:conecta/features/sales_import/domain/check_weekly_import.dart';
 import 'package:conecta/features/sales_import/domain/import_sales.dart';
+import 'package:conecta/features/sales_import/presentation/admin_home_cubit.dart';
 import 'package:conecta/features/sales_import/presentation/admin_home_page.dart';
 import 'package:conecta/features/sales_import/presentation/sales_import_cubit.dart';
 import 'package:conecta/features/sales_import/presentation/sales_import_page.dart';
@@ -11,14 +14,36 @@ class AdminHomeEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminHomePage(onOpenSalesImport: () => _openSalesImport(context));
+    final dependencies = context.read<AppDependencies>();
+
+    return BlocProvider(
+      create: (_) => AdminHomeCubit(
+        checkWeeklyImport: CheckWeeklyImport(
+          dependencies.salesImportRepository,
+          dependencies.importReminder,
+        ),
+      )..load(),
+      child: Builder(
+        builder: (context) => AdminHomePage(
+          onOpenSalesImport: () => _openSalesImport(
+            context,
+            dependencies,
+            context.read<AdminHomeCubit>(),
+          ),
+          onRedeem: () => openOperatorRedemption(context),
+        ),
+      ),
+    );
   }
 
-  static void _openSalesImport(BuildContext context) {
-    final dependencies = context.read<AppDependencies>();
+  static Future<void> _openSalesImport(
+    BuildContext context,
+    AppDependencies dependencies,
+    AdminHomeCubit home,
+  ) async {
     final navigator = Navigator.of(context);
 
-    navigator.push(
+    await navigator.push(
       CupertinoPageRoute<void>(
         builder: (_) => BlocProvider(
           create: (_) => SalesImportCubit(
@@ -32,5 +57,6 @@ class AdminHomeEntry extends StatelessWidget {
         ),
       ),
     );
+    await home.load();
   }
 }

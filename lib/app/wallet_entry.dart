@@ -1,4 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
+import 'package:conecta/app/customer_redemption.dart';
 import 'package:conecta/features/wallet/presentation/wallet_cubit.dart';
 import 'package:conecta/features/wallet/presentation/wallet_page.dart';
 import 'package:flutter/cupertino.dart';
@@ -14,7 +15,7 @@ class WalletEntry extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           WalletCubit(walletRepository: dependencies.walletRepository)..load(),
-      child: const WalletPage(),
+      child: WalletPage(onRedeem: () => openCustomerRedemption(context)),
     );
   }
 }

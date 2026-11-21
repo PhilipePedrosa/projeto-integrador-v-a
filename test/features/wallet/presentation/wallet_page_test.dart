@@ -9,6 +9,7 @@ import '../../../support/wallet_fakes.dart';
 
 void main() {
   final now = DateTime(2026, 11, 10, 22);
+  var redemptions = 0;
 
   Future<WalletCubit> pumpPage(
     WidgetTester tester,
@@ -22,7 +23,7 @@ void main() {
         theme: theme ?? ConectaTheme.light(),
         home: BlocProvider.value(
           value: cubit,
-          child: WalletPage(now: () => now),
+          child: WalletPage(now: () => now, onRedeem: () => redemptions++),
         ),
       ),
     );
@@ -43,6 +44,17 @@ void main() {
     expect(find.text('291,00 L'), findsOneWidget);
     expect(find.text('Descontos disponíveis'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('starts the redemption from "Resgatar pontos" (T13, HU29)', (
+    tester,
+  ) async {
+    redemptions = 0;
+    await pumpPage(tester, FakeWalletRepository(stored: sampleWallet));
+
+    await tester.tap(find.text('Resgatar pontos'));
+
+    expect(redemptions, 1);
   });
 
   testWidgets('groups the history by date, with the hour and two decimal '

@@ -11,7 +11,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class StorePage extends StatelessWidget {
-  const StorePage({super.key});
+  const StorePage({required this.onRedeem, super.key});
+
+  final VoidCallback onRedeem;
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +75,14 @@ class StorePage extends StatelessWidget {
     };
   }
 
-  static void _open(BuildContext context, Product product, StoreState state) {
+  void _open(BuildContext context, Product product, StoreState state) {
     Navigator.of(context).push(
       CupertinoPageRoute<void>(
-        builder: (_) => ProductPage(product: product, points: state.points),
+        builder: (_) => ProductPage(
+          product: product,
+          points: state.points,
+          onRedeem: onRedeem,
+        ),
       ),
     );
   }

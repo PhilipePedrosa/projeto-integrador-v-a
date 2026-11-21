@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/refueling.dart';
 import 'package:conecta/core/domain/transaction_type.dart';
 import 'package:conecta/core/domain/wallet_transaction.dart';
+import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -11,10 +12,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WalletPage extends StatelessWidget {
-  const WalletPage({this.now = DateTime.now, super.key});
+  const WalletPage({
+    required this.onRedeem,
+    this.now = DateTime.now,
+    super.key,
+  });
 
   static const _loadMoreDistance = 200.0;
 
+  final VoidCallback onRedeem;
   final DateTime Function() now;
 
   @override
@@ -35,7 +41,9 @@ class WalletPage extends StatelessWidget {
               if (state.isOffline)
                 SliverToBoxAdapter(child: _OfflineNotice(state)),
               if (state.wallet != null)
-                SliverToBoxAdapter(child: _BalanceCard(state)),
+                SliverToBoxAdapter(
+                  child: _BalanceCard(state, onRedeem: onRedeem),
+                ),
               SliverToBoxAdapter(child: _SegmentControl(state.segment)),
               ...switch (state.segment) {
                 WalletSegment.history => _history(state.transactions),
@@ -252,11 +260,12 @@ class _OfflineNotice extends StatelessWidget {
 }
 
 class _BalanceCard extends StatelessWidget {
-  const _BalanceCard(this.state);
+  const _BalanceCard(this.state, {required this.onRedeem});
 
   static const _white = CupertinoColors.white;
 
   final WalletState state;
+  final VoidCallback onRedeem;
 
   @override
   Widget build(BuildContext context) {
@@ -296,6 +305,8 @@ class _BalanceCard extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          RedeemButton(onPressed: onRedeem),
         ],
       ),
     );

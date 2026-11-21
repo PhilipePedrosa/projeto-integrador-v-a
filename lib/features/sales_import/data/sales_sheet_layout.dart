@@ -1,9 +1,9 @@
 enum SalesColumn {
   saleNumber('Venda', ['venda', 'numero da venda', 'cupom']),
-  soldAt('Data', ['data', 'data e hora']),
+  soldAt('Data', ['data', 'data e hora', 'data do abastecimento']),
   document('CPF/CNPJ', ['cpf/cnpj', 'documento', 'cpf', 'cnpj']),
-  fuel('Combustível', ['combustivel', 'produto']),
-  liters('Litros', ['litros', 'litragem', 'quantidade']),
+  fuel('Combustível', ['combustivel', 'tipo de combustivel', 'produto']),
+  liters('Litros', ['litros', 'litragem']),
   amount('Valor', ['valor', 'valor total', 'total']),
   unitPrice('Preço unitário', ['preco unitario', 'valor unitario']);
 

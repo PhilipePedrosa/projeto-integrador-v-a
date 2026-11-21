@@ -1,0 +1,141 @@
+import 'package:conecta/core/presentation/components/error_message.dart';
+import 'package:conecta/core/presentation/formats.dart';
+import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/redemption/domain/presence.dart';
+import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
+import 'package:conecta/features/redemption/presentation/redemption_waves.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class ReadyToRedeemPage extends StatelessWidget {
+  const ReadyToRedeemPage({required this.onClose, super.key});
+
+  static const wavesKey = Key('redemption-waves');
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPageScaffold(
+      navigationBar: CupertinoNavigationBar(
+        automaticallyImplyLeading: false,
+        middle: const Text('Resgatar pontos'),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size.square(48),
+          onPressed: onClose,
+          child: const Text('Fechar'),
+        ),
+      ),
+      child: SafeArea(
+        child: BlocBuilder<ReadyToRedeemCubit, ReadyToRedeemState>(
+          builder: (context, state) => switch (state) {
+            ReadyToRedeemState(:final presence?) => _Visible(presence),
+            ReadyToRedeemState(:final failure?) => _Failure(failure),
+            _ => const Center(child: CupertinoActivityIndicator()),
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Visible extends StatelessWidget {
+  const _Visible(this.presence);
+
+  final Presence presence;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = TextStyle(
+      color: ConectaTheme.secondaryTextColor.resolveFrom(context),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          const Expanded(
+            child: Center(
+              child: RedemptionWaves(key: ReadyToRedeemPage.wavesKey),
+            ),
+          ),
+          Text(
+            'Aproxime-se do frentista',
+            textAlign: TextAlign.center,
+            style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle
+                .copyWith(fontSize: 26),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'O seu aparelho está visível para o posto como '
+            '${presence.customerName}',
+            textAlign: TextAlign.center,
+            style: secondary,
+          ),
+          CupertinoListSection.insetGrouped(
+            margin: const EdgeInsets.symmetric(vertical: 24),
+            children: [
+              CupertinoListTile(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 12),
+                title: const Text('Saldo disponível'),
+                trailing: Text(
+                  '${formatDecimal(presence.points)} pts',
+                  style: TextStyle(
+                    color: CupertinoTheme.of(context).primaryColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(
+              'Mantenha esta tela aberta até concluir o resgate.',
+              textAlign: TextAlign.center,
+              style: secondary.copyWith(fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Failure extends StatelessWidget {
+  const _Failure(this.failure);
+
+  final ReadyFailure failure;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = switch (failure) {
+      ReadyFailure.bluetoothOff =>
+        'Ligue o Bluetooth para que o posto encontre o seu aparelho.',
+      ReadyFailure.offline =>
+        'Não foi possível falar com o servidor. Confira a conexão.',
+    };
+
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            failure == ReadyFailure.bluetoothOff
+                ? 'Ligue o Bluetooth'
+                : 'Sem conexão',
+            style: CupertinoTheme.of(context).textTheme.navTitleTextStyle,
+          ),
+          const SizedBox(height: 8),
+          ErrorMessage(message),
+          const SizedBox(height: 16),
+          CupertinoButton.filled(
+            onPressed: context.read<ReadyToRedeemCubit>().start,
+            child: const Text('Tentar de novo'),
+          ),
+        ],
+      ),
+    );
+  }
+}

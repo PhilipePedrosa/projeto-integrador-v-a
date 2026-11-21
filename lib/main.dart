@@ -1,3 +1,4 @@
+import 'package:bluetooth_low_energy/bluetooth_low_energy.dart';
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/routes.dart';
@@ -18,7 +19,13 @@ import 'package:conecta/features/customer_account/data/cnpja_lookup.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
+import 'package:conecta/features/redemption/data/ble_presence_beacon.dart';
+import 'package:conecta/features/redemption/data/ble_presence_scanner.dart';
+import 'package:conecta/features/redemption/data/permission_handler_redemption_permissions.dart';
+import 'package:conecta/features/redemption/data/supabase_operator_access.dart';
+import 'package:conecta/features/redemption/data/supabase_redemption_repository.dart';
 import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
+import 'package:conecta/features/sales_import/data/local_notifications_import_reminder.dart';
 import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
 import 'package:conecta/features/sales_import/data/supabase_sales_import_repository.dart';
 import 'package:conecta/features/wallet/data/cached_wallet_repository.dart';
@@ -28,6 +35,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -45,6 +53,10 @@ Future<void> main() async {
   final database = LocalDatabase(driftDatabase(name: 'conecta'));
   final preferences = DriftPreferencesRepository(database);
   final authRepository = SupabaseAuthRepository(client);
+  final stationNetworkVerifier = HttpStationNetworkVerifier(
+    http.Client(),
+    key: const String.fromEnvironment('STATION_KEY'),
+  );
   final dependencies = AppDependencies(
     authRepository: authRepository,
     customerRepository: SupabaseCustomerRepository(client),
@@ -55,10 +67,7 @@ Future<void> main() async {
     credentialVault: const SecureStorageCredentialVault(FlutterSecureStorage()),
     preferencesRepository: preferences,
     linkOpener: const UrlLauncherLinkOpener(),
-    stationNetworkVerifier: HttpStationNetworkVerifier(
-      http.Client(),
-      key: const String.fromEnvironment('STATION_KEY'),
-    ),
+    stationNetworkVerifier: stationNetworkVerifier,
     biometricAuthenticator: LocalAuthBiometricAuthenticator(
       LocalAuthentication(),
       platform: defaultTargetPlatform,
@@ -77,6 +86,14 @@ Future<void> main() async {
     salesImportRepository: SupabaseSalesImportRepository(client),
     salesSheetPicker: const FileSelectorSalesSheetPicker(),
     salesSheetReader: const SpreadsheetSalesSheetReader(),
+    importReminder: LocalNotificationsImportReminder(
+      FlutterLocalNotificationsPlugin(),
+    ),
+    redemptionPermissions: const PermissionHandlerRedemptionPermissions(),
+    redemptionRepository: SupabaseRedemptionRepository(client),
+    presenceBeacon: BlePresenceBeacon(PeripheralManager()),
+    presenceScanner: BlePresenceScanner(CentralManager()),
+    operatorAccess: SupabaseOperatorAccess(client, stationNetworkVerifier),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

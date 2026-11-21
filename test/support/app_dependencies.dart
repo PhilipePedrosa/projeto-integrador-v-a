@@ -7,6 +7,7 @@ import 'access_fakes.dart';
 import 'catalog_fakes.dart';
 import 'customer_account_fakes.dart';
 import 'operators_fakes.dart';
+import 'redemption_fakes.dart';
 import 'sales_import_fakes.dart';
 import 'wallet_fakes.dart';
 
@@ -25,6 +26,12 @@ AppDependencies fakeDependencies({
   FakeSalesImportRepository? salesImportRepository,
   FakeSalesSheetPicker? salesSheetPicker,
   FakeSalesSheetReader? salesSheetReader,
+  FakeImportReminder? importReminder,
+  FakeRedemptionPermissions? redemptionPermissions,
+  FakeRedemptionRepository? redemptionRepository,
+  FakePresenceBeacon? presenceBeacon,
+  FakePresenceScanner? presenceScanner,
+  FakeOperatorAccess? operatorAccess,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -49,6 +56,12 @@ AppDependencies fakeDependencies({
     salesImportRepository: salesImportRepository ?? FakeSalesImportRepository(),
     salesSheetPicker: salesSheetPicker ?? FakeSalesSheetPicker(),
     salesSheetReader: salesSheetReader ?? FakeSalesSheetReader(),
+    importReminder: importReminder ?? FakeImportReminder(),
+    redemptionPermissions: redemptionPermissions ?? FakeRedemptionPermissions(),
+    redemptionRepository: redemptionRepository ?? FakeRedemptionRepository(),
+    presenceBeacon: presenceBeacon ?? FakePresenceBeacon(),
+    presenceScanner: presenceScanner ?? FakePresenceScanner(),
+    operatorAccess: operatorAccess ?? FakeOperatorAccess(),
   );
 }
 

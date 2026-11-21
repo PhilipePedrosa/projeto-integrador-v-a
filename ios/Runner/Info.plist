@@ -77,6 +77,8 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>O Conecta usa o Bluetooth para encontrar os aparelhos por perto no resgate de pontos.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>O Conecta usa o Face ID para você entrar sem digitar a senha.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
