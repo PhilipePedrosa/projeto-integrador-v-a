@@ -13,9 +13,9 @@ void main() {
   late FakeProfileRepository repository;
   late FakePostalCodeLookup postalCodes;
 
-  ProfileEditCubit cubit({bool company = false}) {
+  ProfileEditCubit cubit({bool company = false, Exception? lookupFailure}) {
     repository = FakeProfileRepository();
-    postalCodes = FakePostalCodeLookup();
+    postalCodes = FakePostalCodeLookup(failure: lookupFailure);
 
     return ProfileEditCubit(
       manageAccount: ManageAccount(repository),
@@ -142,5 +142,48 @@ void main() {
       edition.state.fields.address,
       isA<Address>().having((a) => a.district, 'district', 'Setor Oeste'),
     );
+  });
+
+  test('saves the changed last name', () async {
+    final edition = cubit()..enterLastName('Lima');
+
+    await edition.save();
+
+    expect(repository.sent.single.lastName, 'Lima');
+  });
+
+  test('stays busy while the postal code is looked up', () async {
+    final edition = cubit();
+    final busy = <bool>[];
+    final subscription = edition.stream.listen(
+      (state) => busy.add(state.isBusy),
+    );
+
+    await edition.enterPostalCode('74000-000');
+    await pumpEventQueue();
+    await subscription.cancel();
+
+    expect(busy, [false, true, false]);
+  });
+
+  test('tells that the postal code was not found', () async {
+    final edition = cubit();
+
+    await edition.enterPostalCode('00000-000');
+
+    expect(edition.state.errorMessage, 'CEP não encontrado.');
+    expect(edition.state.isBusy, isFalse);
+  });
+
+  test('tells that the postal code could not be looked up', () async {
+    final edition = cubit(lookupFailure: const PostalCodeServiceUnavailable());
+
+    await edition.enterPostalCode('74000-000');
+
+    expect(
+      edition.state.errorMessage,
+      'Não foi possível consultar o CEP. Tente de novo.',
+    );
+    expect(edition.state.isBusy, isFalse);
   });
 }
