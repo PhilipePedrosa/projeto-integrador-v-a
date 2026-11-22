@@ -32,6 +32,7 @@ AppDependencies fakeDependencies({
   FakePresenceBeacon? presenceBeacon,
   FakePresenceScanner? presenceScanner,
   FakeOperatorAccess? operatorAccess,
+  FakeProfileRepository? profileRepository,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -62,6 +63,7 @@ AppDependencies fakeDependencies({
     presenceBeacon: presenceBeacon ?? FakePresenceBeacon(),
     presenceScanner: presenceScanner ?? FakePresenceScanner(),
     operatorAccess: operatorAccess ?? FakeOperatorAccess(),
+    profileRepository: profileRepository ?? FakeProfileRepository(),
   );
 }
 

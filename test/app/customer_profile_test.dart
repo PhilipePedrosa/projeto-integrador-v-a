@@ -1,6 +1,7 @@
 import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/routes.dart';
 import 'package:conecta/features/access/presentation/sign_in_page.dart';
+import 'package:conecta/features/customer_account/presentation/account_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,13 +11,18 @@ import '../support/sign_up_driver.dart';
 
 void main() {
   late FakeCustomerRepository customers;
+  late FakeProfileRepository profiles;
 
   Future<void> openProfile(WidgetTester tester, {bool consent = false}) async {
     customers = FakeCustomerRepository(consent: consent);
+    profiles = FakeProfileRepository();
 
     await tester.pumpWidget(
       withDependencies(
-        fakeDependencies(customerRepository: customers),
+        fakeDependencies(
+          customerRepository: customers,
+          profileRepository: profiles,
+        ),
         const ConectaApp(initialRoute: Routes.customerHome),
       ),
     );
@@ -35,6 +41,8 @@ void main() {
 
     expect(switchValue(tester), isFalse);
 
+    await tester.ensureVisible(find.byType(CupertinoSwitch));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(CupertinoSwitch));
     await tester.pumpAndSettle();
 
@@ -48,6 +56,8 @@ void main() {
 
     expect(switchValue(tester), isTrue);
 
+    await tester.ensureVisible(find.byType(CupertinoSwitch));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(CupertinoSwitch));
     await tester.pumpAndSettle();
 
@@ -78,5 +88,69 @@ void main() {
 
     expect(customers.deleted, 1);
     expect(find.byType(SignInPage), findsOneWidget);
+  });
+
+  testWidgets('HU10 criterion 1: the changed phone appears in the Perfil', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.tap(find.text('Editar'));
+    await tester.pumpAndSettle();
+    await tester.fill('Telefone', '62988887777');
+    await tester.tapButton('Salvar');
+
+    expect(find.text('Perfil'), findsWidgets);
+    expect(find.text('(62) 98888-7777'), findsOneWidget);
+  });
+
+  testWidgets('HU10 criterion 2: the CPF cannot be changed', (tester) async {
+    await openProfile(tester);
+
+    await tester.tap(find.text('Editar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('529.982.247-25'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(CupertinoFormRow, 'CPF'),
+        matching: find.byType(EditableText),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('HU10 criterion 3: the change made without the connection '
+      'waits in the queue and goes when the connection comes back', (
+    tester,
+  ) async {
+    await openProfile(tester);
+    profiles.offline = true;
+
+    await tester.tap(find.text('Editar'));
+    await tester.pumpAndSettle();
+    await tester.fill('Telefone', '62988887777');
+    await tester.tapButton('Salvar');
+
+    expect(profiles.queued, hasLength(1));
+    expect(find.text('(62) 98888-7777'), findsOneWidget);
+    expect(
+      find.textContaining(
+        'A alteração vai ser enviada quando a conexão voltar.',
+      ),
+      findsOneWidget,
+    );
+
+    profiles.offline = false;
+    await tester.pump(AccountCubit.defaultRetryInterval);
+    await tester.pumpAndSettle();
+
+    expect(profiles.sent, hasLength(1));
+    expect(
+      find.textContaining(
+        'A alteração vai ser enviada quando a conexão voltar.',
+      ),
+      findsNothing,
+    );
   });
 }

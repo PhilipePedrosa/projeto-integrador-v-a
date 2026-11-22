@@ -30,14 +30,25 @@ class CacheEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {syncedTable, id};
 }
+
+class PendingOperations extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get syncedTable => text().named('table_name')();
+  TextColumn get operation => text()();
+  TextColumn get data => text()();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+}
 // coverage:ignore-end
 
-@DriftDatabase(tables: [Preferences, SyncStates, CacheEntries])
+@DriftDatabase(
+  tables: [Preferences, SyncStates, CacheEntries, PendingOperations],
+)
 class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,6 +61,10 @@ class LocalDatabase extends _$LocalDatabase {
             columnTransformer: {syncStates.checkedAt: syncStates.lastSyncedAt},
           ),
         );
+      }
+
+      if (from < 3) {
+        await migrator.createTable(pendingOperations);
       }
     },
   );

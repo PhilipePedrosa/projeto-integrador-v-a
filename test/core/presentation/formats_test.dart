@@ -48,4 +48,21 @@ void main() {
     expect(formatDayMonth(DateTime(2026, 1, 5, 9)), '05/01');
     expect(formatDayMonth(DateTime(2025, 12, 28)), '28/12');
   });
+
+  test(
+    'shows the long date of the Perfil with the name of the month (RN62)',
+    () {
+      expect(formatLongDate(DateTime(2026, 9, 2)), '2 de setembro de 2026');
+      expect(formatLongDate(DateTime(2026, 1, 15)), '15 de janeiro de 2026');
+    },
+  );
+
+  test('shows the phone with the area code', () {
+    expect(formatPhone('62999998888'), '(62) 99999-8888');
+    expect(formatPhone('6233334444'), '(62) 3333-4444');
+  });
+
+  test('shows the postal code with the dash', () {
+    expect(formatPostalCode('74000000'), '74000-000');
+  });
 }

@@ -25,6 +25,8 @@ create table auth.users (
   updated_at timestamptz
 );
 
+create unique index users_email_partial_key on auth.users (email);
+
 create table auth.identities (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,

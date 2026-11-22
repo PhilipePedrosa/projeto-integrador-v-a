@@ -1,5 +1,8 @@
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
+import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/customer_account/domain/customer_account.dart';
+import 'package:conecta/features/customer_account/presentation/account_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/marketing_consent_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_state.dart';
@@ -7,9 +10,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProfilePage extends StatelessWidget {
-  const ProfilePage({required this.onSignedOut, super.key});
+  const ProfilePage({
+    required this.onSignedOut,
+    required this.onEdit,
+    super.key,
+  });
 
   final VoidCallback onSignedOut;
+  final ValueChanged<CustomerAccount> onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +25,27 @@ class ProfilePage extends StatelessWidget {
       listenWhen: (previous, current) => current.signedOut,
       listener: (context, state) => onSignedOut(),
       builder: (context, state) {
+        final account = context.watch<AccountCubit>().state.account;
+
         return CupertinoPageScaffold(
-          navigationBar: const CupertinoNavigationBar(middle: Text('Perfil')),
+          navigationBar: CupertinoNavigationBar(
+            middle: const Text('Perfil'),
+            trailing: account == null
+                ? null
+                : CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size.square(48),
+                    onPressed: () => onEdit(account),
+                    child: const Text('Editar'),
+                  ),
+          ),
           child: SafeArea(
             child: ListView(
               children: [
+                if (account != null) ...[
+                  _Header(account),
+                  _RegistrationData(account),
+                ],
                 const _MarketingConsent(),
                 CupertinoListSection.insetGrouped(
                   children: [
@@ -120,6 +144,103 @@ class _MarketingConsent extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.account);
+
+  final CustomerAccount account;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = CupertinoTheme.of(context).textTheme;
+    final secondary = TextStyle(
+      color: ConectaTheme.secondaryTextColor.resolveFrom(context),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            account.displayName,
+            style: textTheme.navTitleTextStyle.copyWith(fontSize: 22),
+          ),
+          if (account.isCompany)
+            Text(account.profile.legalName!, style: secondary),
+          Text(
+            'Pontuando desde ${formatLongDate(account.customerSince.toLocal())}',
+            style: secondary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RegistrationData extends StatelessWidget {
+  const _RegistrationData(this.account);
+
+  final CustomerAccount account;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AccountCubit>().state;
+    final profile = account.profile;
+    final address = profile.address!;
+    final synchronizedAt = state.lastSynchronizedAt;
+
+    return CupertinoListSection.insetGrouped(
+      header: const Text('Dados cadastrais'),
+      footer: state.pendingChanges == 0
+          ? null
+          : Text(
+              'A alteração vai ser enviada quando a conexão voltar.'
+              '${synchronizedAt == null ? '' : ' Última sincronização em '
+                        '${formatDateTime(synchronizedAt.toLocal())}.'}',
+              style: TextStyle(
+                color: ConectaTheme.secondaryTextColor.resolveFrom(context),
+              ),
+            ),
+      children: [
+        _Row(
+          label: account.isCompany ? 'CNPJ' : 'CPF',
+          value: account.document.formatted(),
+        ),
+        _Row(label: 'Telefone', value: formatPhone(profile.phone!)),
+        _Row(label: 'E-mail', value: profile.email!),
+        _Row(
+          label: 'Endereço',
+          value:
+              '${address.street}, ${address.district}, ${address.city}, '
+              '${address.state}, ${formatPostalCode(address.postalCode)}',
+        ),
+      ],
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoListTile(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      title: Text(label),
+      subtitle: Text(
+        value,
+        maxLines: 3,
+        style: TextStyle(
+          color: ConectaTheme.secondaryTextColor.resolveFrom(context),
+        ),
+      ),
     );
   }
 }
