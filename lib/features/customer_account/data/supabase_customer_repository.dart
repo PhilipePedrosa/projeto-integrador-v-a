@@ -51,6 +51,12 @@ class SupabaseCustomerRepository implements CustomerRepository {
     );
   }
 
+  @override
+  Future<void> deleteAccount() async {
+    await _client.functions.invoke('delete-account');
+    await _client.auth.signOut(scope: SignOutScope.local);
+  }
+
   static Map<String, Object?> _body(CustomerRegistration registration) {
     final address = registration.address;
 

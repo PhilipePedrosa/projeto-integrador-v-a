@@ -1,6 +1,7 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/routes.dart';
 import 'package:conecta/features/access/domain/sign_out.dart';
+import 'package:conecta/features/customer_account/domain/delete_account.dart';
 import 'package:conecta/features/customer_account/domain/manage_marketing_consent.dart';
 import 'package:conecta/features/customer_account/presentation/marketing_consent_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_cubit.dart';
@@ -21,6 +22,11 @@ class ProfileEntry extends StatelessWidget {
           create: (_) => ProfileCubit(
             signOut: SignOut(
               dependencies.authRepository,
+              dependencies.credentialVault,
+              dependencies.localCache,
+            ),
+            deleteAccount: DeleteAccount(
+              dependencies.customerRepository,
               dependencies.credentialVault,
               dependencies.localCache,
             ),
