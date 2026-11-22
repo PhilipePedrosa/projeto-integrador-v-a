@@ -3,4 +3,8 @@ import 'package:conecta/features/customer_account/domain/customer_registration.d
 
 abstract interface class CustomerRepository {
   Future<Session> register(CustomerRegistration registration);
+
+  Future<bool> marketingConsent();
+
+  Future<void> recordMarketingConsent({required bool granted});
 }

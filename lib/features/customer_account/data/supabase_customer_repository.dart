@@ -38,6 +38,19 @@ class SupabaseCustomerRepository implements CustomerRepository {
     }
   }
 
+  @override
+  Future<bool> marketingConsent() {
+    return _client.rest.rpc<bool>('marketing_consent');
+  }
+
+  @override
+  Future<void> recordMarketingConsent({required bool granted}) {
+    return _client.rest.rpc<void>(
+      'set_marketing_consent',
+      params: {'p_granted': granted},
+    );
+  }
+
   static Map<String, Object?> _body(CustomerRegistration registration) {
     final address = registration.address;
 
