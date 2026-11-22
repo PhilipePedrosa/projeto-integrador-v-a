@@ -46,3 +46,34 @@ String formatListDate(DateTime date, DateTime now) {
       ? formatDayMonth(date)
       : '${formatDayMonth(date)}/${date.year}';
 }
+
+const _months = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+String formatLongDate(DateTime date) {
+  return '${date.day} de ${_months[date.month - 1]} de ${date.year}';
+}
+
+String formatPhone(String digits) {
+  final area = digits.substring(0, 2);
+  final number = digits.substring(2);
+  final split = number.length - 4;
+
+  return '($area) ${number.substring(0, split)}-${number.substring(split)}';
+}
+
+String formatPostalCode(String digits) {
+  return '${digits.substring(0, 5)}-${digits.substring(5)}';
+}
