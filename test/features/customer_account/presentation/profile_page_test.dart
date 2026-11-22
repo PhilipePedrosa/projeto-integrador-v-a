@@ -1,7 +1,11 @@
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/sign_out.dart';
+import 'package:conecta/features/customer_account/domain/customer_account.dart';
 import 'package:conecta/features/customer_account/domain/delete_account.dart';
+import 'package:conecta/features/customer_account/domain/manage_account.dart';
 import 'package:conecta/features/customer_account/domain/manage_marketing_consent.dart';
+import 'package:conecta/features/customer_account/domain/profile_changes.dart';
+import 'package:conecta/features/customer_account/presentation/account_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/marketing_consent_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_page.dart';
@@ -16,14 +20,20 @@ import '../../../support/sign_up_driver.dart';
 void main() {
   late FakeAuthRepository repository;
   late FakeCustomerRepository customers;
+  late FakeProfileRepository profiles;
+  late List<CustomerAccount> edited;
   late int signedOut;
 
   Future<void> pumpPage(
     WidgetTester tester, {
     CupertinoThemeData? theme,
+    CustomerAccount? account,
+    bool offline = false,
   }) async {
     repository = FakeAuthRepository();
     customers = FakeCustomerRepository();
+    profiles = FakeProfileRepository(account: account)..offline = offline;
+    edited = [];
     signedOut = 0;
 
     await tester.pumpWidget(
@@ -50,8 +60,15 @@ void main() {
                 manageMarketingConsent: ManageMarketingConsent(customers),
               )..load(),
             ),
+            BlocProvider(
+              create: (_) =>
+                  AccountCubit(manageAccount: ManageAccount(profiles))..start(),
+            ),
           ],
-          child: ProfilePage(onSignedOut: () => signedOut++),
+          child: ProfilePage(
+            onSignedOut: () => signedOut++,
+            onEdit: edited.add,
+          ),
         ),
       ),
     );
@@ -60,11 +77,73 @@ void main() {
   testWidgets('signs out from "Sair" and reports it (T18)', (tester) async {
     await pumpPage(tester);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Sair'));
-    await tester.pumpAndSettle();
+    await tester.tapButton('Sair');
 
     expect(repository.events, ['sign out', 'delete credential', 'clear cache']);
     expect(signedOut, 1);
+  });
+
+  testWidgets('shows the name, the date of the account and the data of a '
+      'person (T18, RN62)', (tester) async {
+    await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Maria Souza'), findsOneWidget);
+    expect(find.text('Pontuando desde 2 de setembro de 2026'), findsOneWidget);
+    expect(find.text('529.982.247-25'), findsOneWidget);
+    expect(find.text('(62) 99999-8888'), findsOneWidget);
+    expect(find.text('maria@example.com'), findsOneWidget);
+    expect(
+      find.text('Avenida Goiás, Setor Central, Goiânia, GO, 74000-000'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows the trade name and the CNPJ of a company (T18)', (
+    tester,
+  ) async {
+    await pumpPage(tester, account: sampleCompanyAccount);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cerrado Fretes'), findsOneWidget);
+    expect(find.text('Transportes Cerrado Ltda.'), findsOneWidget);
+    expect(find.text('12.ABC.345/01DE-35'), findsOneWidget);
+  });
+
+  testWidgets('opens the edition from "Editar" (T19)', (tester) async {
+    await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Editar'));
+
+    expect(edited.single, sampleAccount);
+  });
+
+  testWidgets('tells that a change waits for the connection (HU10 criterion '
+      '3)', (tester) async {
+    await pumpPage(tester, offline: true);
+    await tester.pumpAndSettle();
+    await profiles.save(
+      ProfileChanges(
+        phone: '62988887777',
+        email: 'maria@example.com',
+        address: sampleAccount.profile.address!,
+      ),
+    );
+    await tester
+        .element(find.byType(ProfilePage))
+        .read<AccountCubit>()
+        .refresh();
+    await tester.pumpAndSettle();
+
+    expect(find.text('(62) 98888-7777'), findsOneWidget);
+    expect(
+      find.text(
+        'A alteração vai ser enviada quando a conexão voltar. Última '
+        'sincronização em 30/11/2026 às 19h05.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('authorizes and revokes the promotions from the switch (HU11 '
@@ -81,6 +160,8 @@ void main() {
       findsOneWidget,
     );
 
+    await tester.ensureVisible(find.byType(CupertinoSwitch));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(CupertinoSwitch));
     await tester.pumpAndSettle();
 
@@ -90,6 +171,8 @@ void main() {
       isTrue,
     );
 
+    await tester.ensureVisible(find.byType(CupertinoSwitch));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(CupertinoSwitch));
     await tester.pumpAndSettle();
 

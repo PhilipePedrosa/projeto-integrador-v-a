@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(15);
 
 select has_role('anon');
 select has_role('authenticated');
@@ -7,6 +7,8 @@ select has_role('service_role');
 select has_role('supabase_auth_admin');
 select has_table('auth', 'users', 'auth.users exists for foreign keys');
 select has_function('auth', 'uid', 'auth.uid() exists for row level security');
+select has_index('auth', 'users', 'users_email_partial_key', array['email'],
+  'the e-mail of the access is unique, as in the Supabase Auth');
 select has_table('auth', 'sessions', 'auth.sessions exists for ending the sessions of a user');
 select has_function('extensions', 'crypt', array['text', 'text'], 'extensions.crypt() exists for the password hashes');
 select has_table('storage', 'buckets', 'storage.buckets exists for the image spaces');
