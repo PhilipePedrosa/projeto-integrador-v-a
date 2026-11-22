@@ -1,4 +1,5 @@
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/customer_account/presentation/marketing_consent_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_state.dart';
 import 'package:flutter/cupertino.dart';
@@ -20,6 +21,7 @@ class ProfilePage extends StatelessWidget {
           child: SafeArea(
             child: ListView(
               children: [
+                const _MarketingConsent(),
                 CupertinoListSection.insetGrouped(
                   children: [
                     CupertinoButton(
@@ -46,6 +48,43 @@ class ProfilePage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _MarketingConsent extends StatelessWidget {
+  const _MarketingConsent();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<MarketingConsentCubit>().state;
+    final granted = state.granted;
+
+    return CupertinoListSection.insetGrouped(
+      footer: Text(
+        state.errorMessage ??
+            'O posto pode usar os seus dados para enviar promoções. Você pode '
+                'mudar essa escolha quando quiser.',
+        style: TextStyle(
+          color: state.errorMessage == null
+              ? ConectaTheme.secondaryTextColor.resolveFrom(context)
+              : ConectaTheme.errorColor.resolveFrom(context),
+        ),
+      ),
+      children: [
+        CupertinoListTile(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          title: const Text('Receber promoções'),
+          trailing: CupertinoSwitch(
+            value: granted ?? false,
+            onChanged: granted == null || state.isBusy
+                ? null
+                : (value) => context.read<MarketingConsentCubit>().change(
+                    granted: value,
+                  ),
+          ),
+        ),
+      ],
     );
   }
 }
