@@ -267,9 +267,15 @@ class FakeOperatorAccess implements OperatorAccess {
   final String password;
   Exception? failure;
   final attempts = <(String, String)>[];
+  final released = <String>[];
 
   @override
   Future<List<RedemptionOperator>> activeOperators() async => operators;
+
+  @override
+  Future<void> release(RedemptionOperator operator) async {
+    released.add(operator.accessToken!);
+  }
 
   @override
   Future<RedemptionOperator> authenticate(

@@ -223,6 +223,15 @@ void main() {
     await settle(tester);
 
     expect(redemptions.requests.single.$1, 'token-of-joao.frentista');
+
+    redemptions.outcomes.add(
+      const RedemptionOutcome(status: RedemptionStatus.completed),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Concluir'));
+    await tester.pumpAndSettle();
+
+    expect(access.released, ['token-of-joao.frentista']);
   });
 
   testWidgets('the attendant starts the redemption from Início (T26)', (

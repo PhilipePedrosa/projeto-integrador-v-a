@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'access_fakes.dart';
 import 'catalog_fakes.dart';
 import 'customer_account_fakes.dart';
+import 'hot_petro_mode_fakes.dart';
 import 'operators_fakes.dart';
 import 'redemption_fakes.dart';
 import 'sales_import_fakes.dart';
@@ -33,6 +34,7 @@ AppDependencies fakeDependencies({
   FakePresenceScanner? presenceScanner,
   FakeOperatorAccess? operatorAccess,
   FakeProfileRepository? profileRepository,
+  FakeHotPetroModeRepository? hotPetroModeRepository,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -64,6 +66,8 @@ AppDependencies fakeDependencies({
     presenceScanner: presenceScanner ?? FakePresenceScanner(),
     operatorAccess: operatorAccess ?? FakeOperatorAccess(),
     profileRepository: profileRepository ?? FakeProfileRepository(),
+    hotPetroModeRepository:
+        hotPetroModeRepository ?? FakeHotPetroModeRepository(),
   );
 }
 

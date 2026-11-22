@@ -1,6 +1,8 @@
+import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/access/domain/biometric_preference.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
+import 'package:conecta/features/access/domain/enter_hot_petro_mode.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
@@ -42,6 +44,7 @@ void main() {
 
     return SignInCubit(
       signIn: signIn,
+      enterHotPetroMode: EnterHotPetroMode(repository, verifier),
       checkStationNetwork: CheckStationNetwork(verifier, vault),
       signInWithBiometrics: SignInWithBiometrics(
         signIn,
@@ -277,4 +280,28 @@ void main() {
       expect(vault.login, isNull);
     });
   });
+
+  test('enters the Hot Petro Mode on the station network (HU34)', () async {
+    final signInCubit = cubit(
+      proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+    );
+
+    await signInCubit.enterHotPetroMode();
+
+    expect(signInCubit.state.session!.role, Role.station);
+    expect(signInCubit.state.login, isNull);
+    expect(signInCubit.state.isBusy, isFalse);
+  });
+
+  test(
+    'tells that the Hot Petro Mode works only on the station network',
+    () async {
+      final signInCubit = cubit();
+
+      await signInCubit.enterHotPetroMode();
+
+      expect(signInCubit.state.session, isNull);
+      expect(signInCubit.state.errorMessage, SignInCubit.hotPetroOutside);
+    },
+  );
 }
