@@ -12,10 +12,26 @@ import 'package:conecta/features/customer_account/domain/registration_errors.dar
 import 'customer_registrations.dart';
 
 class FakeCustomerRepository implements CustomerRepository {
-  FakeCustomerRepository({this.failure});
+  FakeCustomerRepository({this.failure, this.consent = false});
 
   final Exception? failure;
   final registrations = <CustomerRegistration>[];
+  bool consent;
+  Exception? consentFailure;
+  final consentChanges = <bool>[];
+
+  @override
+  Future<bool> marketingConsent() async => consent;
+
+  @override
+  Future<void> recordMarketingConsent({required bool granted}) async {
+    if (consentFailure case final failure?) {
+      throw failure;
+    }
+
+    consentChanges.add(granted);
+    consent = granted;
+  }
 
   @override
   Future<Session> register(CustomerRegistration registration) async {
