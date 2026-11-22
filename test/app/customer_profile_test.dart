@@ -1,10 +1,12 @@
-import 'package:conecta/app/customer_tab_bar.dart';
-import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/app/conecta_app.dart';
+import 'package:conecta/app/routes.dart';
+import 'package:conecta/features/access/presentation/sign_in_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/app_dependencies.dart';
 import '../support/customer_account_fakes.dart';
+import '../support/sign_up_driver.dart';
 
 void main() {
   late FakeCustomerRepository customers;
@@ -15,7 +17,7 @@ void main() {
     await tester.pumpWidget(
       withDependencies(
         fakeDependencies(customerRepository: customers),
-        CupertinoApp(theme: ConectaTheme.light(), home: const CustomerTabBar()),
+        const ConectaApp(initialRoute: Routes.customerHome),
       ),
     );
     await tester.pumpAndSettle();
@@ -51,5 +53,30 @@ void main() {
 
     expect(customers.consentChanges, [false]);
     expect(switchValue(tester), isFalse);
+  });
+
+  testWidgets('HU12 criterion 1: the canceled deletion keeps the account', (
+    tester,
+  ) async {
+    await openProfile(tester);
+
+    await tester.tapButton('Excluir conta');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(customers.deleted, 0);
+    expect(find.text('Receber promoções'), findsOneWidget);
+  });
+
+  testWidgets('HU12 criterion 2: the confirmed deletion removes the account '
+      'and goes back to the sign-in', (tester) async {
+    await openProfile(tester);
+
+    await tester.tapButton('Excluir conta');
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+
+    expect(customers.deleted, 1);
+    expect(find.byType(SignInPage), findsOneWidget);
   });
 }

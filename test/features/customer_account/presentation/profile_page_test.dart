@@ -1,5 +1,6 @@
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/sign_out.dart';
+import 'package:conecta/features/customer_account/domain/delete_account.dart';
 import 'package:conecta/features/customer_account/domain/manage_marketing_consent.dart';
 import 'package:conecta/features/customer_account/presentation/marketing_consent_cubit.dart';
 import 'package:conecta/features/customer_account/presentation/profile_cubit.dart';
@@ -10,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/access_fakes.dart';
 import '../../../support/customer_account_fakes.dart';
+import '../../../support/sign_up_driver.dart';
 
 void main() {
   late FakeAuthRepository repository;
@@ -33,6 +35,11 @@ void main() {
               create: (_) => ProfileCubit(
                 signOut: SignOut(
                   repository,
+                  FakeCredentialVault(events: repository.events),
+                  FakeLocalCache(repository.events),
+                ),
+                deleteAccount: DeleteAccount(
+                  customers,
                   FakeCredentialVault(events: repository.events),
                   FakeLocalCache(repository.events),
                 ),
@@ -87,6 +94,49 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(customers.consentChanges, [true, false]);
+  });
+
+  testWidgets('asks for the confirmation before deleting the account (T20, '
+      'RN64)', (tester) async {
+    await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tapButton('Excluir conta');
+
+    expect(find.text('Excluir conta?'), findsOneWidget);
+    expect(
+      find.text(
+        'Os seus pontos, a sua litragem e os seus descontos serão apagados de '
+        'forma definitiva. Essa ação não pode ser desfeita.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('keeps the account when the deletion is canceled (HU12 '
+      'criterion 1)', (tester) async {
+    await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tapButton('Excluir conta');
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(customers.deleted, 0);
+    expect(signedOut, 0);
+  });
+
+  testWidgets('deletes the account after the confirmation and leaves the '
+      'profile (HU12 criterion 2)', (tester) async {
+    await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    await tester.tapButton('Excluir conta');
+    await tester.tap(find.text('Excluir'));
+    await tester.pumpAndSettle();
+
+    expect(customers.deleted, 1);
+    expect(signedOut, 1);
   });
 
   for (final (name, theme) in [
