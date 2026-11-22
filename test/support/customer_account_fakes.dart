@@ -19,6 +19,17 @@ class FakeCustomerRepository implements CustomerRepository {
   bool consent;
   Exception? consentFailure;
   final consentChanges = <bool>[];
+  Exception? deletionFailure;
+  var deleted = 0;
+
+  @override
+  Future<void> deleteAccount() async {
+    if (deletionFailure case final failure?) {
+      throw failure;
+    }
+
+    deleted++;
+  }
 
   @override
   Future<bool> marketingConsent() async => consent;

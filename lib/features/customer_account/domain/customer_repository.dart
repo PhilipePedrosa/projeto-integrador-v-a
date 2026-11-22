@@ -7,4 +7,6 @@ abstract interface class CustomerRepository {
   Future<bool> marketingConsent();
 
   Future<void> recordMarketingConsent({required bool granted});
+
+  Future<void> deleteAccount();
 }
