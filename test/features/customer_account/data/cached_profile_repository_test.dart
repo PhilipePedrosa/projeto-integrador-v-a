@@ -164,6 +164,21 @@ void main() {
     expect((await repository.watch().first)!.profile.phone, '62988887777');
   });
 
+  test('counts the failed attempts of a queued change', () async {
+    await repository.synchronize();
+    remote.offline = true;
+    await repository.save(changes);
+
+    await expectLater(repository.synchronize(), throwsException);
+    await expectLater(repository.synchronize(), throwsException);
+
+    final queued = await database
+        .select(database.pendingOperations)
+        .getSingle();
+
+    expect(queued.attempts, 2);
+  });
+
   test('drops a queued change that the server refuses', () async {
     await repository.synchronize();
     remote.offline = true;

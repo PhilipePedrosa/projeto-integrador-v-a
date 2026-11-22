@@ -43,7 +43,7 @@ class ProfileLocalDataSource {
     for (final MapEntry(:key, :value) in changes.entries) {
       final column = key.substring('p_'.length);
 
-      if (value != null || !profile.containsKey(column)) {
+      if (value != null) {
         profile[column] = value;
       }
     }
