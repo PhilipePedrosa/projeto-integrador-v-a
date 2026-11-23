@@ -27,8 +27,6 @@ class RedemptionsByOperatorCubit extends Cubit<RedemptionsByOperatorState> {
   Future<void> chooseEnd(DateTime end) => _show(state.period.withEnd(end));
 
   Future<void> _show(ReportPeriod period) async {
-    emit(RedemptionsByOperatorState(period: period, counts: state.counts));
-
     try {
       emit(
         RedemptionsByOperatorState(
