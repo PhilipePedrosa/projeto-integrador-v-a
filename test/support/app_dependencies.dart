@@ -9,6 +9,7 @@ import 'customer_account_fakes.dart';
 import 'hot_petro_mode_fakes.dart';
 import 'operators_fakes.dart';
 import 'redemption_fakes.dart';
+import 'reports_fakes.dart';
 import 'sales_import_fakes.dart';
 import 'wallet_fakes.dart';
 
@@ -35,6 +36,7 @@ AppDependencies fakeDependencies({
   FakeOperatorAccess? operatorAccess,
   FakeProfileRepository? profileRepository,
   FakeHotPetroModeRepository? hotPetroModeRepository,
+  FakeReportsRepository? reportsRepository,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -68,6 +70,7 @@ AppDependencies fakeDependencies({
     profileRepository: profileRepository ?? FakeProfileRepository(),
     hotPetroModeRepository:
         hotPetroModeRepository ?? FakeHotPetroModeRepository(),
+    reportsRepository: reportsRepository ?? FakeReportsRepository(),
   );
 }
 
