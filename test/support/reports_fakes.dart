@@ -19,6 +19,7 @@ class FakeReportsRepository implements ReportsRepository {
   FakeReportsRepository({this.counts = sampleCounts});
 
   List<OperatorRedemptionCount> counts;
+  Exception? failure;
   final periods = <ReportPeriod>[];
 
   @override
@@ -26,6 +27,10 @@ class FakeReportsRepository implements ReportsRepository {
     ReportPeriod period,
   ) async {
     periods.add(period);
+
+    if (failure case final failure?) {
+      throw failure;
+    }
 
     return counts;
   }
