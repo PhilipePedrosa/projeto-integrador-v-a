@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class AdminHomePage extends StatelessWidget {
   const AdminHomePage({
     required this.onOpenSalesImport,
+    required this.onOpenRedemptionsByOperator,
     required this.onRedeem,
     super.key,
   });
@@ -17,6 +18,7 @@ class AdminHomePage extends StatelessWidget {
   static const _rowPadding = EdgeInsetsDirectional.fromSTEB(20, 12, 14, 12);
 
   final VoidCallback onOpenSalesImport;
+  final VoidCallback onOpenRedemptionsByOperator;
   final VoidCallback onRedeem;
 
   @override
@@ -46,6 +48,13 @@ class AdminHomePage extends StatelessWidget {
                     title: const Text('Importação de vendas'),
                     trailing: const CupertinoListTileChevron(),
                     onTap: onOpenSalesImport,
+                  ),
+                  CupertinoListTile(
+                    padding: _rowPadding,
+                    leading: const Icon(CupertinoIcons.person_2),
+                    title: const Text('Resgates por operador'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: onOpenRedemptionsByOperator,
                   ),
                 ],
               ),

@@ -28,6 +28,7 @@ import 'package:conecta/features/redemption/data/ble_presence_scanner.dart';
 import 'package:conecta/features/redemption/data/permission_handler_redemption_permissions.dart';
 import 'package:conecta/features/redemption/data/supabase_operator_access.dart';
 import 'package:conecta/features/redemption/data/supabase_redemption_repository.dart';
+import 'package:conecta/features/reports/data/supabase_reports_repository.dart';
 import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
 import 'package:conecta/features/sales_import/data/local_notifications_import_reminder.dart';
 import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
@@ -104,6 +105,7 @@ Future<void> main() async {
       Synchronizer(database),
     ),
     hotPetroModeRepository: SupabaseHotPetroModeRepository(client),
+    reportsRepository: SupabaseReportsRepository(client),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null
