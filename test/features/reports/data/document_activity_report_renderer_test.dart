@@ -101,4 +101,88 @@ void main() {
       );
     },
   );
+
+  test('the parts of the spreadsheet follow the Office Open XML package, so '
+      'that a spreadsheet program opens it (HU36 criterion 2)', () async {
+    final archive = ZipDecoder().decodeBytes(
+      await renderer.render(november, sampleActivity, ReportFormat.xlsx),
+    );
+    String part(String name) {
+      return utf8.decode(archive.findFile(name)!.content as List<int>);
+    }
+
+    const officeDocument =
+        'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const spreadsheet =
+        'application/vnd.openxmlformats-officedocument.spreadsheetml';
+
+    for (final name in [
+      '[Content_Types].xml',
+      '_rels/.rels',
+      'xl/workbook.xml',
+      'xl/_rels/workbook.xml.rels',
+      'xl/worksheets/sheet1.xml',
+    ]) {
+      expect(
+        part(name),
+        startsWith('<?xml version="1.0" encoding="UTF-8"?>'),
+        reason: name,
+      );
+    }
+
+    final types = XmlDocument.parse(part('[Content_Types].xml')).rootElement;
+
+    expect(types.name.local, 'Types');
+    expect(
+      {
+        for (final element in types.findElements('Default'))
+          element.getAttribute('Extension'): element.getAttribute(
+            'ContentType',
+          ),
+      },
+      {
+        'rels': 'application/vnd.openxmlformats-package.relationships+xml',
+        'xml': 'application/xml',
+      },
+    );
+    expect(
+      {
+        for (final element in types.findElements('Override'))
+          element.getAttribute('PartName'): element.getAttribute('ContentType'),
+      },
+      {
+        '/xl/workbook.xml': '$spreadsheet.sheet.main+xml',
+        '/xl/worksheets/sheet1.xml': '$spreadsheet.worksheet+xml',
+      },
+    );
+
+    final root = XmlDocument.parse(part('_rels/.rels')).rootElement
+        .findElements('Relationship')
+        .single;
+
+    expect(root.getAttribute('Type'), '$officeDocument/officeDocument');
+    expect(root.getAttribute('Target'), 'xl/workbook.xml');
+
+    final workbook = XmlDocument.parse(part('xl/workbook.xml')).rootElement;
+    final sheet = workbook.findAllElements('sheet').single;
+
+    expect(workbook.name.local, 'workbook');
+    expect(sheet.getAttribute('name'), 'Movimentação');
+    expect(sheet.getAttribute('r:id'), 'rId1');
+
+    final worksheet = XmlDocument.parse(part('xl/_rels/workbook.xml.rels'))
+        .rootElement
+        .findElements('Relationship')
+        .single;
+
+    expect(worksheet.getAttribute('Id'), 'rId1');
+    expect(worksheet.getAttribute('Type'), '$officeDocument/worksheet');
+    expect(worksheet.getAttribute('Target'), 'worksheets/sheet1.xml');
+    expect(
+      XmlDocument.parse(part('xl/worksheets/sheet1.xml'))
+          .rootElement
+          .namespaceUri,
+      'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+    );
+  });
 }
