@@ -29,6 +29,7 @@ import 'package:conecta/features/redemption/data/permission_handler_redemption_p
 import 'package:conecta/features/redemption/data/supabase_operator_access.dart';
 import 'package:conecta/features/redemption/data/supabase_redemption_repository.dart';
 import 'package:conecta/features/reports/data/supabase_reports_repository.dart';
+import 'package:conecta/features/reports/data/system_report_sharer.dart';
 import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
 import 'package:conecta/features/sales_import/data/local_notifications_import_reminder.dart';
 import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
@@ -45,6 +46,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -106,6 +109,7 @@ Future<void> main() async {
     ),
     hotPetroModeRepository: SupabaseHotPetroModeRepository(client),
     reportsRepository: SupabaseReportsRepository(client),
+    reportSharer: SystemReportSharer(SharePlus.instance, getTemporaryDirectory),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null
