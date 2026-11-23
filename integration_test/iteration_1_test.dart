@@ -65,8 +65,7 @@ void main() {
     );
 
     await openTab(tester, 'Perfil');
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Sair'));
-    await tester.pumpAndSettle();
+    await tester.tapButton('Sair');
 
     expect(find.byType(SignInPage), findsOneWidget);
   });
