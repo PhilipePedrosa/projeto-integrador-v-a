@@ -16,4 +16,6 @@ abstract interface class AuthRepository {
   Future<Session> changePassword(Password newPassword);
 
   Future<void> signOut();
+
+  Future<Session> enterHotPetroMode(NetworkProof proof);
 }
