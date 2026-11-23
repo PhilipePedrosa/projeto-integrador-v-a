@@ -170,7 +170,7 @@ void main() {
       Role.admin: Routes.adminHome,
       Role.attendant: Routes.attendantHome,
       Role.system: Routes.systemHome,
-      Role.station: Routes.signIn,
+      Role.station: Routes.hotPetroMode,
     };
 
     expect({for (final role in Role.values) role: homeRoute(role)}, routes);

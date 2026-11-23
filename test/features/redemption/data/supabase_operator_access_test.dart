@@ -16,6 +16,10 @@ class MockSupabaseClient extends Mock implements SupabaseClient {}
 
 class MockFunctionsClient extends Mock implements FunctionsClient {}
 
+class MockGoTrueClient extends Mock implements GoTrueClient {}
+
+class MockAdminApi extends Mock implements GoTrueAdminApi {}
+
 void main() {
   const proof = NetworkProof(nonce: '1700000000000.abc', signature: 'f00d');
 
@@ -136,4 +140,21 @@ void main() {
       throwsA(isA<OperatorRefused>()),
     );
   });
+
+  test(
+    'ends the session of the operator when the redemption ends (RN21)',
+    () async {
+      final auth = MockGoTrueClient();
+      final admin = MockAdminApi();
+      when(() => client.auth).thenReturn(auth);
+      when(() => auth.admin).thenReturn(admin);
+      when(() => admin.signOut('token-of-ana', scope: SignOutScope.local))
+          .thenAnswer((_) async {});
+
+      await access.release(ana.withAccessToken('token-of-ana'));
+
+      verify(() => admin.signOut('token-of-ana', scope: SignOutScope.local))
+          .called(1);
+    },
+  );
 }

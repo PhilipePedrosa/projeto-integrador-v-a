@@ -10,6 +10,7 @@ abstract final class Routes {
   static const attendantHome = 'attendant-home';
   static const systemHome = 'system-home';
   static const changePassword = 'change-password';
+  static const hotPetroMode = 'hot-petro-mode';
 }
 
 String homeRoute(Role role) {
@@ -18,7 +19,7 @@ String homeRoute(Role role) {
     Role.admin => Routes.adminHome,
     Role.attendant => Routes.attendantHome,
     Role.system => Routes.systemHome,
-    Role.station => Routes.signIn,
+    Role.station => Routes.hotPetroMode,
   };
 }
 

@@ -4,6 +4,7 @@ import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/attendant_tab_bar.dart';
 import 'package:conecta/app/change_password_entry.dart';
 import 'package:conecta/app/customer_tab_bar.dart';
+import 'package:conecta/app/hot_petro_mode_entry.dart';
 import 'package:conecta/app/operator_sign_in_entry.dart';
 import 'package:conecta/app/routes.dart';
 import 'package:conecta/app/sign_in_entry.dart';
@@ -69,6 +70,7 @@ class ConectaApp extends StatelessWidget {
           Routes.attendantHome: (_) => const AttendantTabBar(),
           Routes.systemHome: (_) => const AdminRegistrationEntry(),
           Routes.changePassword: (_) => const ChangePasswordEntry(),
+          Routes.hotPetroMode: (_) => const HotPetroModeEntry(),
         },
       ),
     );

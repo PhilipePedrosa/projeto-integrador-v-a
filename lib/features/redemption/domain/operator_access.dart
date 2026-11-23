@@ -7,4 +7,6 @@ abstract interface class OperatorAccess {
     RedemptionOperator operator,
     String password,
   );
+
+  Future<void> release(RedemptionOperator operator);
 }

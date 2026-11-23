@@ -22,4 +22,10 @@ class ChooseRedemptionOperator {
 
     return _access.authenticate(operator, password);
   }
+
+  Future<void> release(RedemptionOperator operator) async {
+    if (operator.accessToken != null) {
+      await _access.release(operator);
+    }
+  }
 }

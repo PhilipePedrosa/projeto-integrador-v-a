@@ -1,9 +1,11 @@
+import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/components/brand_logo.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/access/domain/biometric_preference.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
+import 'package:conecta/features/access/domain/enter_hot_petro_mode.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
@@ -51,6 +53,7 @@ void main() {
           create: (_) =>
               SignInCubit(
                   signIn: signIn,
+                  enterHotPetroMode: EnterHotPetroMode(repository, verifier),
                   checkStationNetwork: CheckStationNetwork(verifier, vault),
                   signInWithBiometrics: SignInWithBiometrics(
                     signIn,
@@ -192,6 +195,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(operatorSignInTaps, 1);
+  });
+
+  testWidgets('enters the Hot Petro Mode from the operator access (HU34 '
+      'criterion 1, T03)', (tester) async {
+    await pumpPage(
+      tester,
+      proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Operador'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Modo Hot Petro'));
+    await tester.pumpAndSettle();
+
+    expect(signedIn.single.role, Role.station);
   });
 
   group('biometrics (T02)', () {

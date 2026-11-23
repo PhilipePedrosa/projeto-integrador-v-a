@@ -21,6 +21,7 @@ import 'package:conecta/features/customer_account/data/profile_local_data_source
 import 'package:conecta/features/customer_account/data/profile_remote_data_source.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
+import 'package:conecta/features/hot_petro_mode/data/supabase_hot_petro_mode_repository.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
 import 'package:conecta/features/redemption/data/ble_presence_beacon.dart';
 import 'package:conecta/features/redemption/data/ble_presence_scanner.dart';
@@ -102,6 +103,7 @@ Future<void> main() async {
       ProfileLocalDataSource(database),
       Synchronizer(database),
     ),
+    hotPetroModeRepository: SupabaseHotPetroModeRepository(client),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

@@ -37,6 +37,7 @@ Future<void> openOperatorRedemption(BuildContext context) async {
 
     if (operator != null) {
       await flow.findCustomer(operator);
+      await flow.release(operator);
     }
   }
 }
@@ -71,6 +72,11 @@ class _OperatorRedemption {
     );
 
     return ready ?? false;
+  }
+
+  Future<void> release(RedemptionOperator operator) {
+    return ChooseRedemptionOperator(_dependencies.operatorAccess)
+        .release(operator);
   }
 
   Future<RedemptionOperator?> chooseOperator() async {

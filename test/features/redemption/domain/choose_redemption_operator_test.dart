@@ -39,4 +39,19 @@ void main() {
       expect(access.attempts, isEmpty);
     },
   );
+
+  test('ends the session of the operator who confirmed with the password '
+      '(RN21)', () async {
+    final chosen = await choose.confirm(joao, '654321');
+
+    await choose.release(chosen);
+
+    expect(access.released, ['token-of-joao.frentista']);
+  });
+
+  test('keeps the session of the operator signed in on the device', () async {
+    await choose.release(ana);
+
+    expect(access.released, isEmpty);
+  });
 }
