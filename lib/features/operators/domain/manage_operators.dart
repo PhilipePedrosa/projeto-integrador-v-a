@@ -28,4 +28,8 @@ class ManageOperators {
 
     return operator.copyWith(active: active);
   }
+
+  Future<String> resetPassword(Operator operator) {
+    return _repository.resetPassword(operator.id);
+  }
 }

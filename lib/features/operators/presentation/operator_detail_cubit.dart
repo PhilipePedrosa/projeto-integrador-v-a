@@ -34,4 +34,23 @@ class OperatorDetailCubit extends Cubit<OperatorDetailState> {
       emit(OperatorDetailState(operator: operator, errorMessage: changeFailed));
     }
   }
+
+  Future<void> resetPassword() async {
+    final operator = state.operator;
+
+    emit(OperatorDetailState(operator: operator, isBusy: true));
+
+    try {
+      emit(
+        OperatorDetailState(
+          operator: operator,
+          temporaryPassword: await _manageOperators.resetPassword(operator),
+        ),
+      );
+    } on OwnAccessUnchangeable {
+      emit(OperatorDetailState(operator: operator, errorMessage: ownAccess));
+    } on Exception {
+      emit(OperatorDetailState(operator: operator, errorMessage: changeFailed));
+    }
+  }
 }

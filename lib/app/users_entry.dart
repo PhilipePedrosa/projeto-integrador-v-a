@@ -90,6 +90,15 @@ class UsersEntry extends StatelessWidget {
                 operator,
                 context.read<OperatorDetailCubit>(),
               ),
+              onPasswordReset: (password) => navigator.push(
+                CupertinoPageRoute<void>(
+                  builder: (_) => TemporaryPasswordPage(
+                    password: password,
+                    instruction: TemporaryPasswordPage.afterReset,
+                    onDone: navigator.pop,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

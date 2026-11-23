@@ -7,9 +7,11 @@ class OperatorDetailState {
     required this.operator,
     this.isBusy = false,
     this.errorMessage,
+    this.temporaryPassword,
   });
 
   final Operator operator;
   final bool isBusy;
   final String? errorMessage;
+  final String? temporaryPassword;
 }

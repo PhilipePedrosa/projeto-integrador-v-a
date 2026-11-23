@@ -13,6 +13,8 @@ import '../../../support/sign_up_driver.dart';
 void main() {
   final monday = DateTime.utc(2026, 10, 12, 12);
   late int opened;
+  late int reports;
+  late int activity;
   late int redemptions;
 
   Future<void> pumpPage(
@@ -21,6 +23,8 @@ void main() {
     CupertinoThemeData? theme,
   }) async {
     opened = 0;
+    reports = 0;
+    activity = 0;
     redemptions = 0;
 
     await tester.pumpWidget(
@@ -38,6 +42,8 @@ void main() {
           )..load(),
           child: AdminHomePage(
             onOpenSalesImport: () => opened++,
+            onOpenRedemptionsByOperator: () => reports++,
+            onOpenActivityReport: () => activity++,
             onRedeem: () => redemptions++,
           ),
         ),
@@ -57,6 +63,24 @@ void main() {
     await tester.tap(find.text('Importação de vendas'));
 
     expect(opened, 1);
+  });
+
+  testWidgets('opens the redemptions by operator from the management '
+      'section (T25, HU35)', (tester) async {
+    await pumpPage(tester, imported: true);
+
+    await tester.tap(find.text('Resgates por operador'));
+
+    expect(reports, 1);
+  });
+
+  testWidgets('opens the movement report from the management section (T25, '
+      'HU36)', (tester) async {
+    await pumpPage(tester, imported: true);
+
+    await tester.tap(find.text('Relatório de movimentação'));
+
+    expect(activity, 1);
   });
 
   testWidgets('starts the redemption from "Resgatar pontos" (T25)', (

@@ -88,6 +88,25 @@ class SupabaseAuthRepository implements AuthRepository {
     await _client.auth.signOut();
   }
 
+  @override
+  Future<Session> enterHotPetroMode(NetworkProof proof) async {
+    try {
+      final response = await _client.functions.invoke(
+        'enter-hot-petro-mode',
+        body: {
+          'proof': {'nonce': proof.nonce, 'signature': proof.signature},
+        },
+      );
+      final data = response.data as Map<String, Object?>;
+
+      await _client.auth.setSession(data['refresh_token']! as String);
+
+      return Session(userId: data['user_id']! as String, role: Role.station);
+    } on FunctionException catch (error) {
+      throw error.status == _forbidden ? const OutsideStationNetwork() : error;
+    }
+  }
+
   static Session? _session(supabase.Session? current) {
     if (current == null) {
       return null;

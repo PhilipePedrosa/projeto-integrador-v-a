@@ -40,7 +40,11 @@ class SignInPage extends StatelessWidget {
                       const Center(child: BrandLogo(width: 180)),
                       const SizedBox(height: 24),
                       if (operator)
-                        _OperatorAccess(onOperatorSignIn: onOperatorSignIn)
+                        _OperatorAccess(
+                          state: state,
+                          onOperatorSignIn: onOperatorSignIn,
+                          onHotPetroMode: cubit.enterHotPetroMode,
+                        )
                       else
                         ..._customerAccess(state, cubit),
                     ],
@@ -116,9 +120,15 @@ class SignInPage extends StatelessWidget {
 }
 
 class _OperatorAccess extends StatelessWidget {
-  const _OperatorAccess({required this.onOperatorSignIn});
+  const _OperatorAccess({
+    required this.state,
+    required this.onOperatorSignIn,
+    required this.onHotPetroMode,
+  });
 
+  final SignInState state;
   final VoidCallback onOperatorSignIn;
+  final VoidCallback onHotPetroMode;
 
   @override
   Widget build(BuildContext context) {
@@ -135,17 +145,18 @@ class _OperatorAccess extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const SizedBox(
+          SizedBox(
             width: double.infinity,
             height: 96,
             child: CupertinoButton.tinted(
-              onPressed: null,
-              child: Column(
+              onPressed: state.isBusy ? null : onHotPetroMode,
+              child: const Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [Text('Modo Hot Petro'), Text('Resgate de pontos')],
               ),
             ),
           ),
+          if (state.errorMessage case final error?) ErrorMessage(error),
         ],
       ),
     );

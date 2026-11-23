@@ -1,12 +1,15 @@
+import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/access/domain/biometric_preference.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
+import 'package:conecta/features/access/domain/enter_hot_petro_mode.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/access/domain/sign_in_with_biometrics.dart';
 import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
+import 'package:conecta/features/access/presentation/sign_in_messages.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,6 +45,7 @@ void main() {
 
     return SignInCubit(
       signIn: signIn,
+      enterHotPetroMode: EnterHotPetroMode(repository, verifier),
       checkStationNetwork: CheckStationNetwork(verifier, vault),
       signInWithBiometrics: SignInWithBiometrics(
         signIn,
@@ -276,5 +280,89 @@ void main() {
       expect(signIn.state.biometricKind, isNull);
       expect(vault.login, isNull);
     });
+  });
+
+  test('enters the Hot Petro Mode on the station network (HU34)', () async {
+    final signInCubit = cubit(
+      proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+    );
+
+    await signInCubit.enterHotPetroMode();
+
+    expect(signInCubit.state.session!.role, Role.station);
+    expect(signInCubit.state.login, isNull);
+    expect(signInCubit.state.isBusy, isFalse);
+  });
+
+  test(
+    'tells that the Hot Petro Mode works only on the station network',
+    () async {
+      final signInCubit = cubit();
+
+      await signInCubit.enterHotPetroMode();
+
+      expect(signInCubit.state.session, isNull);
+      expect(signInCubit.state.errorMessage, SignInCubit.hotPetroOutside);
+    },
+  );
+
+  group('busy state', () {
+    Future<List<bool>> busyWhile(
+      SignInCubit signInCubit,
+      Future<void> Function() action,
+    ) async {
+      final busy = <bool>[];
+      final subscription = signInCubit.stream.listen(
+        (state) => busy.add(state.isBusy),
+      );
+
+      await action();
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      return busy;
+    }
+
+    test('stays busy while the password is checked', () async {
+      final signInCubit = cubit()
+        ..enterIdentifier('529.982.247-25')
+        ..enterPassword('482915');
+
+      expect(await busyWhile(signInCubit, signInCubit.signIn), [true, false]);
+    });
+
+    test('stays busy while the biometrics signs in', () async {
+      final signInCubit = cubit(biometrics: BiometricPreference.enabled);
+      await signInCubit.checkBiometrics();
+
+      expect(await busyWhile(signInCubit, signInCubit.signInWithBiometrics), [
+        true,
+        false,
+      ]);
+    });
+
+    test('stays busy while the Hot Petro Mode opens', () async {
+      final signInCubit = cubit(
+        proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+      );
+
+      expect(await busyWhile(signInCubit, signInCubit.enterHotPetroMode), [
+        true,
+        false,
+      ]);
+    });
+  });
+
+  test('tells that the sign-in with the biometrics failed', () async {
+    final signInCubit = cubit(
+      biometrics: BiometricPreference.enabled,
+      failure: Exception('offline'),
+    );
+    await signInCubit.checkBiometrics();
+
+    await signInCubit.signInWithBiometrics();
+
+    expect(signInCubit.state.session, isNull);
+    expect(signInCubit.state.errorMessage, signInFailed);
   });
 }

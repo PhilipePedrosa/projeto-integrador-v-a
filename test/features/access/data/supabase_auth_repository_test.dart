@@ -339,4 +339,56 @@ void main() {
       ]);
     },
   );
+
+  group('Hot Petro Mode', () {
+    const proof = NetworkProof(nonce: 'nonce', signature: 'signature');
+
+    test('asks for the session of the station with the proof and keeps it '
+        '(HU34)', () async {
+      when(
+        () =>
+            functions.invoke('enter-hot-petro-mode', body: any(named: 'body')),
+      ).thenAnswer(
+        (_) async => const FunctionResponse(
+          status: 200,
+          data: {
+            'user_id': 'station-1',
+            'access_token': 'access',
+            'refresh_token': 'station-refresh',
+          },
+        ),
+      );
+
+      final session = await repository().enterHotPetroMode(proof);
+
+      verify(
+        () => functions.invoke(
+          'enter-hot-petro-mode',
+          body: {
+            'proof': {'nonce': 'nonce', 'signature': 'signature'},
+          },
+        ),
+      ).called(1);
+      verify(() => auth.setSession('station-refresh')).called(1);
+      expect(session.userId, 'station-1');
+      expect(session.role, Role.station);
+    });
+
+    test('tells that the device is outside the station network', () async {
+      when(
+        () =>
+            functions.invoke('enter-hot-petro-mode', body: any(named: 'body')),
+      ).thenThrow(
+        const FunctionException(
+          status: 403,
+          details: {'reason': 'outside_station_network'},
+        ),
+      );
+
+      await expectLater(
+        repository().enterHotPetroMode(proof),
+        throwsA(isA<OutsideStationNetwork>()),
+      );
+    });
+  });
 }

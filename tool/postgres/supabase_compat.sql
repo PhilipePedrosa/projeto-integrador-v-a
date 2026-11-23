@@ -25,6 +25,8 @@ create table auth.users (
   updated_at timestamptz
 );
 
+create unique index users_email_partial_key on auth.users (email);
+
 create table auth.identities (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -35,6 +37,15 @@ create table auth.identities (
   created_at timestamptz,
   updated_at timestamptz
 );
+
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz default now()
+);
+
+create schema extensions;
+create extension pgcrypto with schema extensions;
 
 create function auth.uid() returns uuid
 language sql stable

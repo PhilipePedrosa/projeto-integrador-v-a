@@ -9,6 +9,7 @@ class DriftLocalCache implements LocalCache {
   @override
   Future<void> clear() {
     return _database.transaction(() async {
+      await _database.delete(_database.pendingOperations).go();
       await _database.delete(_database.cacheEntries).go();
       await _database.delete(_database.syncStates).go();
     });

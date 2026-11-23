@@ -95,6 +95,17 @@ void main() {
     });
   });
 
+  test('resets the password of an operator (HU22 criterion 1)', () async {
+    respondWith(200, '123123');
+
+    final password = await SupabaseOperatorRepository(client)
+        .resetPassword('op-1');
+
+    expect(requests.single.url.path, '/rest/v1/rpc/reset_operator_password');
+    expect(jsonDecode(requests.single.body), {'p_id': 'op-1'});
+    expect(password, '123123');
+  });
+
   test('tells that an administrator does not change the own access', () async {
     respondWith(400, {
       'code': '22023',
@@ -108,6 +119,10 @@ void main() {
     await expectLater(
       SupabaseOperatorRepository(client)
           .update('me', name: 'Ana', role: Role.attendant),
+      throwsA(isA<OwnAccessUnchangeable>()),
+    );
+    await expectLater(
+      SupabaseOperatorRepository(client).resetPassword('me'),
       throwsA(isA<OwnAccessUnchangeable>()),
     );
   });

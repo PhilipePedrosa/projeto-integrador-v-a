@@ -7,7 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 typedef Column = ({String type, bool notNull, bool primaryKey});
 
 const er05 = 'docs/diagramas/entidade-relacionamento/er05-aparelho.puml';
-const sqliteTypes = {'text': 'TEXT', 'datetime': 'INTEGER'};
+const sqliteTypes = {
+  'text': 'TEXT',
+  'datetime': 'INTEGER',
+  'integer': 'INTEGER',
+};
 
 Map<String, Column> diagramColumns(String entity) {
   final diagram = File(er05).readAsStringSync();
@@ -50,7 +54,7 @@ void main() {
     },
   );
 
-  for (final table in ['sync_states', 'cache_entries']) {
+  for (final table in ['sync_states', 'cache_entries', 'pending_operations']) {
     test('the $table table matches entity $table of diagram er05', () async {
       expect(await tableColumns(table), diagramColumns(table));
     });
@@ -110,6 +114,45 @@ void main() {
     expect(state.lastSyncedAt, state.checkedAt);
     expect(state.checkedAt.millisecondsSinceEpoch, 1793000000 * 1000);
     expect(entries.single.id, 'a');
+    await upgraded.close();
+  });
+
+  test('keeps the cache of version 2 when the schema changes to version 3, '
+      'which adds the queue of pending operations', () async {
+    final upgraded = LocalDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw
+            ..execute(
+              'CREATE TABLE preferences (key TEXT NOT NULL PRIMARY KEY, '
+              'value TEXT NOT NULL)',
+            )
+            ..execute(
+              'CREATE TABLE sync_states (table_name TEXT NOT NULL PRIMARY KEY, '
+              'last_synced_at INTEGER NULL, checked_at INTEGER NOT NULL)',
+            )
+            ..execute(
+              'CREATE TABLE cache_entries (table_name TEXT NOT NULL '
+              'REFERENCES sync_states (table_name), id TEXT NOT NULL, '
+              'data TEXT NOT NULL, updated_at INTEGER NOT NULL, '
+              'PRIMARY KEY (table_name, id))',
+            )
+            ..execute(
+              "INSERT INTO sync_states VALUES ('fuels', 1793000000, 1793000000)",
+            )
+            ..execute(
+              "INSERT INTO cache_entries VALUES ('fuels', 'a', '{}', 1793000000)",
+            )
+            ..execute('PRAGMA user_version = 2');
+        },
+      ),
+    );
+
+    final entries = await upgraded.select(upgraded.cacheEntries).get();
+    final pending = await upgraded.select(upgraded.pendingOperations).get();
+
+    expect(entries.single.id, 'a');
+    expect(pending, isEmpty);
     await upgraded.close();
   });
 }

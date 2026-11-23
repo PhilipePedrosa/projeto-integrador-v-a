@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/parse_document.dart';
 import 'package:conecta/core/domain/password.dart';
 import 'package:conecta/features/access/domain/check_station_network.dart';
+import 'package:conecta/features/access/domain/enter_hot_petro_mode.dart';
 import 'package:conecta/features/access/domain/sign_in.dart';
 import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/access/domain/sign_in_with_biometrics.dart';
@@ -12,12 +13,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class SignInCubit extends Cubit<SignInState> {
   SignInCubit({
     required this._signIn,
+    required this._enterHotPetroMode,
     required this._checkStationNetwork,
     required this._signInWithBiometrics,
     this._now = DateTime.now,
   }) : super(const SignInState());
 
+  static const hotPetroOutside =
+      'O Modo Hot Petro só funciona na rede do posto.';
+
   final SignIn _signIn;
+  final EnterHotPetroMode _enterHotPetroMode;
   final CheckStationNetwork _checkStationNetwork;
   final SignInWithBiometrics _signInWithBiometrics;
   final DateTime Function() _now;
@@ -100,6 +106,18 @@ class SignInCubit extends Cubit<SignInState> {
       );
     } on Exception catch (exception) {
       emit(state.copyWith(isBusy: false, errorMessage: _message(exception)));
+    }
+  }
+
+  Future<void> enterHotPetroMode() async {
+    emit(state.copyWith(isBusy: true));
+
+    try {
+      final session = await _enterHotPetroMode.execute();
+
+      emit(state.copyWith(isBusy: false, session: session));
+    } on Exception {
+      emit(state.copyWith(isBusy: false, errorMessage: hotPetroOutside));
     }
   }
 

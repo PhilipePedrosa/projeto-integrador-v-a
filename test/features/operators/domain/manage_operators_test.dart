@@ -55,4 +55,12 @@ void main() {
     expect(inactive.active, isFalse);
     expect(active.active, isTrue);
   });
+
+  test('resets the password and gives the temporary password (HU22 '
+      'criterion 1, RN12)', () async {
+    final password = await manageOperators.resetPassword(sampleOperator());
+
+    expect(repository.changes, ['reset op-joao']);
+    expect(password, '123123');
+  });
 }

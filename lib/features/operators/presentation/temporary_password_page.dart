@@ -4,10 +4,18 @@ class TemporaryPasswordPage extends StatelessWidget {
   const TemporaryPasswordPage({
     required this.password,
     required this.onDone,
+    this.instruction = afterRegistration,
     super.key,
   });
 
+  static const afterRegistration =
+      'Repasse esta senha ao novo operador. Ele vai trocá-la no primeiro '
+      'login.';
+  static const afterReset =
+      'Repasse esta senha ao operador. Ele vai trocá-la no próximo login.';
+
   final String password;
+  final String instruction;
   final VoidCallback onDone;
 
   @override
@@ -27,11 +35,7 @@ class TemporaryPasswordPage extends StatelessWidget {
               const Spacer(),
               Text(password, style: textTheme.navLargeTitleTextStyle),
               const SizedBox(height: 16),
-              const Text(
-                'Repasse esta senha ao novo operador. Ele vai trocá-la no '
-                'primeiro login.',
-                textAlign: TextAlign.center,
-              ),
+              Text(instruction, textAlign: TextAlign.center),
               const Spacer(),
               SizedBox(
                 width: double.infinity,

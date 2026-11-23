@@ -15,15 +15,22 @@ import 'package:conecta/features/catalog/data/cached_catalog_repository.dart';
 import 'package:conecta/features/catalog/data/catalog_local_data_source.dart';
 import 'package:conecta/features/catalog/data/catalog_remote_data_source.dart';
 import 'package:conecta/features/catalog/data/image_picker_product_image_picker.dart';
+import 'package:conecta/features/customer_account/data/cached_profile_repository.dart';
 import 'package:conecta/features/customer_account/data/cnpja_lookup.dart';
+import 'package:conecta/features/customer_account/data/profile_local_data_source.dart';
+import 'package:conecta/features/customer_account/data/profile_remote_data_source.dart';
 import 'package:conecta/features/customer_account/data/supabase_customer_repository.dart';
 import 'package:conecta/features/customer_account/data/via_cep_lookup.dart';
+import 'package:conecta/features/hot_petro_mode/data/supabase_hot_petro_mode_repository.dart';
 import 'package:conecta/features/operators/data/supabase_operator_repository.dart';
 import 'package:conecta/features/redemption/data/ble_presence_beacon.dart';
 import 'package:conecta/features/redemption/data/ble_presence_scanner.dart';
 import 'package:conecta/features/redemption/data/permission_handler_redemption_permissions.dart';
 import 'package:conecta/features/redemption/data/supabase_operator_access.dart';
 import 'package:conecta/features/redemption/data/supabase_redemption_repository.dart';
+import 'package:conecta/features/reports/data/document_activity_report_renderer.dart';
+import 'package:conecta/features/reports/data/supabase_reports_repository.dart';
+import 'package:conecta/features/reports/data/system_report_sharer.dart';
 import 'package:conecta/features/sales_import/data/file_selector_sales_sheet_picker.dart';
 import 'package:conecta/features/sales_import/data/local_notifications_import_reminder.dart';
 import 'package:conecta/features/sales_import/data/spreadsheet_sales_sheet_reader.dart';
@@ -40,6 +47,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -94,6 +103,15 @@ Future<void> main() async {
     presenceBeacon: BlePresenceBeacon(PeripheralManager()),
     presenceScanner: BlePresenceScanner(CentralManager()),
     operatorAccess: SupabaseOperatorAccess(client, stationNetworkVerifier),
+    profileRepository: CachedProfileRepository(
+      ProfileRemoteDataSource(client),
+      ProfileLocalDataSource(database),
+      Synchronizer(database),
+    ),
+    hotPetroModeRepository: SupabaseHotPetroModeRepository(client),
+    reportsRepository: SupabaseReportsRepository(client),
+    reportSharer: SystemReportSharer(SharePlus.instance, getTemporaryDirectory),
+    activityReportRenderer: const DocumentActivityReportRenderer(),
   );
   final session = await authRepository.currentSession();
   final initialRoute = session == null

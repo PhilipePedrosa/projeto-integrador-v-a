@@ -1,13 +1,16 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
+import 'package:conecta/features/reports/data/document_activity_report_renderer.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'access_fakes.dart';
 import 'catalog_fakes.dart';
 import 'customer_account_fakes.dart';
+import 'hot_petro_mode_fakes.dart';
 import 'operators_fakes.dart';
 import 'redemption_fakes.dart';
+import 'reports_fakes.dart';
 import 'sales_import_fakes.dart';
 import 'wallet_fakes.dart';
 
@@ -32,6 +35,10 @@ AppDependencies fakeDependencies({
   FakePresenceBeacon? presenceBeacon,
   FakePresenceScanner? presenceScanner,
   FakeOperatorAccess? operatorAccess,
+  FakeProfileRepository? profileRepository,
+  FakeHotPetroModeRepository? hotPetroModeRepository,
+  FakeReportsRepository? reportsRepository,
+  FakeReportSharer? reportSharer,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -62,6 +69,12 @@ AppDependencies fakeDependencies({
     presenceBeacon: presenceBeacon ?? FakePresenceBeacon(),
     presenceScanner: presenceScanner ?? FakePresenceScanner(),
     operatorAccess: operatorAccess ?? FakeOperatorAccess(),
+    profileRepository: profileRepository ?? FakeProfileRepository(),
+    hotPetroModeRepository:
+        hotPetroModeRepository ?? FakeHotPetroModeRepository(),
+    reportsRepository: reportsRepository ?? FakeReportsRepository(),
+    reportSharer: reportSharer ?? FakeReportSharer(),
+    activityReportRenderer: const DocumentActivityReportRenderer(),
   );
 }
 

@@ -69,9 +69,14 @@ class SupabaseOperatorRepository implements OperatorRepository {
     return _change('set_operator_active', {'p_id': id, 'p_active': active});
   }
 
-  Future<void> _change(String function, Map<String, Object> params) async {
+  @override
+  Future<String> resetPassword(String id) {
+    return _change('reset_operator_password', {'p_id': id});
+  }
+
+  Future<T> _change<T>(String function, Map<String, Object> params) async {
     try {
-      await _client.rest.rpc<void>(function, params: params);
+      return await _client.rest.rpc<T>(function, params: params);
     } on PostgrestException catch (error) {
       if (error.code == _ownAccess) {
         throw const OwnAccessUnchangeable();

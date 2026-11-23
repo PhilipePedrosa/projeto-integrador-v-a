@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/access_fakes.dart';
 import '../support/app_dependencies.dart';
+import '../support/sign_up_driver.dart';
 
 void main() {
   late FakeAuthRepository auth;
@@ -72,8 +73,7 @@ void main() {
     await openApp(tester);
     await openTab(tester, 'Perfil');
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Sair'));
-    await tester.pumpAndSettle();
+    await tester.tapButton('Sair');
 
     expect(find.byType(SignInPage), findsOneWidget);
     expect(find.byType(CustomerTabBar), findsNothing);

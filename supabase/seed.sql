@@ -1,4 +1,4 @@
--- Test operators for local development only. Remove before the delivery.
+-- Test operators for the local stack only. supabase db push never sends this file.
 do $$
 declare
   operator record;

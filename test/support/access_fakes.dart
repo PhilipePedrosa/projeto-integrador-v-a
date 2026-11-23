@@ -78,6 +78,17 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async => events.add('sign out');
+
+  @override
+  Future<Session> enterHotPetroMode(NetworkProof proof) async {
+    proofs.add(proof);
+
+    if (failure case final failure?) {
+      throw failure;
+    }
+
+    return const Session(userId: 'station', role: Role.station);
+  }
 }
 
 class FakeCredentialVault implements CredentialVault {

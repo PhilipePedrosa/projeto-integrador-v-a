@@ -64,4 +64,12 @@ class SupabaseOperatorAccess implements OperatorAccess {
       };
     }
   }
+
+  @override
+  Future<void> release(RedemptionOperator operator) {
+    return _client.auth.admin.signOut(
+      operator.accessToken!,
+      scope: SignOutScope.local,
+    );
+  }
 }
