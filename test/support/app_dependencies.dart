@@ -1,5 +1,6 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/features/access/domain/station_network_verifier.dart';
+import 'package:conecta/features/reports/data/document_activity_report_renderer.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -73,6 +74,7 @@ AppDependencies fakeDependencies({
         hotPetroModeRepository ?? FakeHotPetroModeRepository(),
     reportsRepository: reportsRepository ?? FakeReportsRepository(),
     reportSharer: reportSharer ?? FakeReportSharer(),
+    activityReportRenderer: const DocumentActivityReportRenderer(),
   );
 }
 

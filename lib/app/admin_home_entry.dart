@@ -1,6 +1,5 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/operator_redemption.dart';
-import 'package:conecta/features/reports/data/document_activity_report_renderer.dart';
 import 'package:conecta/features/reports/domain/count_redemptions_by_operator.dart';
 import 'package:conecta/features/reports/domain/generate_activity_report.dart';
 import 'package:conecta/features/reports/presentation/activity_report_cubit.dart';
@@ -55,7 +54,7 @@ class AdminHomeEntry extends StatelessWidget {
                 create: (_) => ActivityReportCubit(
                   generateActivityReport: GenerateActivityReport(
                     dependencies.reportsRepository,
-                    const DocumentActivityReportRenderer(),
+                    dependencies.activityReportRenderer,
                     dependencies.reportSharer,
                   ),
                 ),
