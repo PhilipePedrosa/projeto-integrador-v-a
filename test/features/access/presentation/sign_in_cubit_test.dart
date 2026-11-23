@@ -9,6 +9,7 @@ import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/access/domain/sign_in_with_biometrics.dart';
 import 'package:conecta/features/access/domain/stored_login.dart';
 import 'package:conecta/features/access/presentation/sign_in_cubit.dart';
+import 'package:conecta/features/access/presentation/sign_in_messages.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -304,4 +305,64 @@ void main() {
       expect(signInCubit.state.errorMessage, SignInCubit.hotPetroOutside);
     },
   );
+
+  group('busy state', () {
+    Future<List<bool>> busyWhile(
+      SignInCubit signInCubit,
+      Future<void> Function() action,
+    ) async {
+      final busy = <bool>[];
+      final subscription = signInCubit.stream.listen(
+        (state) => busy.add(state.isBusy),
+      );
+
+      await action();
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      return busy;
+    }
+
+    test('stays busy while the password is checked', () async {
+      final signInCubit = cubit()
+        ..enterIdentifier('529.982.247-25')
+        ..enterPassword('482915');
+
+      expect(await busyWhile(signInCubit, signInCubit.signIn), [true, false]);
+    });
+
+    test('stays busy while the biometrics signs in', () async {
+      final signInCubit = cubit(biometrics: BiometricPreference.enabled);
+      await signInCubit.checkBiometrics();
+
+      expect(await busyWhile(signInCubit, signInCubit.signInWithBiometrics), [
+        true,
+        false,
+      ]);
+    });
+
+    test('stays busy while the Hot Petro Mode opens', () async {
+      final signInCubit = cubit(
+        proof: const NetworkProof(nonce: 'nonce', signature: 'signature'),
+      );
+
+      expect(await busyWhile(signInCubit, signInCubit.enterHotPetroMode), [
+        true,
+        false,
+      ]);
+    });
+  });
+
+  test('tells that the sign-in with the biometrics failed', () async {
+    final signInCubit = cubit(
+      biometrics: BiometricPreference.enabled,
+      failure: Exception('offline'),
+    );
+    await signInCubit.checkBiometrics();
+
+    await signInCubit.signInWithBiometrics();
+
+    expect(signInCubit.state.session, isNull);
+    expect(signInCubit.state.errorMessage, signInFailed);
+  });
 }
