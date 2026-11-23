@@ -37,6 +37,7 @@ AppDependencies fakeDependencies({
   FakeProfileRepository? profileRepository,
   FakeHotPetroModeRepository? hotPetroModeRepository,
   FakeReportsRepository? reportsRepository,
+  FakeReportSharer? reportSharer,
 }) {
   final auth = authRepository ?? FakeAuthRepository();
 
@@ -71,6 +72,7 @@ AppDependencies fakeDependencies({
     hotPetroModeRepository:
         hotPetroModeRepository ?? FakeHotPetroModeRepository(),
     reportsRepository: reportsRepository ?? FakeReportsRepository(),
+    reportSharer: reportSharer ?? FakeReportSharer(),
   );
 }
 

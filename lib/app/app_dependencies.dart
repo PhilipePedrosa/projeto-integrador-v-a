@@ -18,6 +18,7 @@ import 'package:conecta/features/redemption/domain/presence_beacon.dart';
 import 'package:conecta/features/redemption/domain/presence_scanner.dart';
 import 'package:conecta/features/redemption/domain/redemption_permissions.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
+import 'package:conecta/features/reports/domain/report_sharer.dart';
 import 'package:conecta/features/reports/domain/reports_repository.dart';
 import 'package:conecta/features/sales_import/domain/import_reminder.dart';
 import 'package:conecta/features/sales_import/domain/sales_import_repository.dart';
@@ -53,6 +54,7 @@ class AppDependencies {
     required this.profileRepository,
     required this.hotPetroModeRepository,
     required this.reportsRepository,
+    required this.reportSharer,
   });
 
   final AuthRepository authRepository;
@@ -81,4 +83,5 @@ class AppDependencies {
   final ProfileRepository profileRepository;
   final HotPetroModeRepository hotPetroModeRepository;
   final ReportsRepository reportsRepository;
+  final ReportSharer reportSharer;
 }

@@ -11,6 +11,7 @@ class AdminHomePage extends StatelessWidget {
   const AdminHomePage({
     required this.onOpenSalesImport,
     required this.onOpenRedemptionsByOperator,
+    required this.onOpenActivityReport,
     required this.onRedeem,
     super.key,
   });
@@ -19,6 +20,7 @@ class AdminHomePage extends StatelessWidget {
 
   final VoidCallback onOpenSalesImport;
   final VoidCallback onOpenRedemptionsByOperator;
+  final VoidCallback onOpenActivityReport;
   final VoidCallback onRedeem;
 
   @override
@@ -55,6 +57,13 @@ class AdminHomePage extends StatelessWidget {
                     title: const Text('Resgates por operador'),
                     trailing: const CupertinoListTileChevron(),
                     onTap: onOpenRedemptionsByOperator,
+                  ),
+                  CupertinoListTile(
+                    padding: _rowPadding,
+                    leading: const Icon(CupertinoIcons.doc_text),
+                    title: const Text('Relatório de movimentação'),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: onOpenActivityReport,
                   ),
                 ],
               ),

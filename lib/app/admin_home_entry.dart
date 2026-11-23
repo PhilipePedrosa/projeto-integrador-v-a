@@ -1,6 +1,10 @@
 import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/operator_redemption.dart';
+import 'package:conecta/features/reports/data/document_activity_report_renderer.dart';
 import 'package:conecta/features/reports/domain/count_redemptions_by_operator.dart';
+import 'package:conecta/features/reports/domain/generate_activity_report.dart';
+import 'package:conecta/features/reports/presentation/activity_report_cubit.dart';
+import 'package:conecta/features/reports/presentation/activity_report_page.dart';
 import 'package:conecta/features/reports/presentation/redemptions_by_operator_cubit.dart';
 import 'package:conecta/features/reports/presentation/redemptions_by_operator_page.dart';
 import 'package:conecta/features/sales_import/domain/check_weekly_import.dart';
@@ -42,6 +46,20 @@ class AdminHomeEntry extends StatelessWidget {
                   ),
                 )..load(),
                 child: const RedemptionsByOperatorPage(),
+              ),
+            ),
+          ),
+          onOpenActivityReport: () => Navigator.of(context).push(
+            CupertinoPageRoute<void>(
+              builder: (_) => BlocProvider(
+                create: (_) => ActivityReportCubit(
+                  generateActivityReport: GenerateActivityReport(
+                    dependencies.reportsRepository,
+                    const DocumentActivityReportRenderer(),
+                    dependencies.reportSharer,
+                  ),
+                ),
+                child: const ActivityReportPage(),
               ),
             ),
           ),
