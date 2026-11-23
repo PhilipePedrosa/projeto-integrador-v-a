@@ -60,4 +60,16 @@ void main() {
 
     expect(report.state.counts, isEmpty);
   });
+
+  test('keeps the last counts when the server does not answer', () async {
+    final report = cubit();
+    await report.load();
+    repository.failure = Exception('offline');
+
+    await report.chooseStart(DateTime(2026, 11));
+
+    expect(report.state.period.start, DateTime(2026, 11));
+    expect(report.state.counts, sampleCounts);
+    expect(report.state.errorMessage, RedemptionsByOperatorCubit.loadFailed);
+  });
 }
