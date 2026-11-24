@@ -41,7 +41,8 @@ class NearbyCustomers {
           NearbyCustomer(
             token: token,
             name: customer.name,
-            discounts: customer.discounts,
+            items: customer.items,
+            total: customer.total,
             signal: _average(token),
           ),
     ]..sort((first, second) => second.signal.compareTo(first.signal));

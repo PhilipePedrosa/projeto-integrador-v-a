@@ -6,7 +6,7 @@ class RedeemButton extends StatelessWidget {
 
   static const _textColor = Color(0xFF3A2E05);
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

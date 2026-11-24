@@ -22,6 +22,7 @@ class OperatorEditPage extends StatelessWidget {
         final cubit = context.read<OperatorEditCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: const CupertinoNavigationBar(
             middle: Text('Editar operador'),
           ),

@@ -24,6 +24,7 @@ class HotPetroModePage extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.systemGroupedBackground,
         child: SafeArea(
           child: Column(
             children: [

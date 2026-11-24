@@ -21,6 +21,8 @@ import 'package:conecta/features/redemption/domain/redemption_permissions.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
 import 'package:decimal/decimal.dart';
 
+import 'catalog_fakes.dart';
+
 final samplePresence = Presence(
   token: '0123456789abcdef01234567',
   customerName: 'Maria S.',
@@ -108,8 +110,26 @@ final sampleTodays = [
   ),
 ];
 
-final maria = CounterCustomer(name: 'Maria S.', discounts: [gasolineDiscount]);
-const ricardo = CounterCustomer(name: 'Ricardo A.', discounts: []);
+final maria = CounterCustomer(
+  name: 'Maria S.',
+  items: sampleItems,
+  total: Decimal.fromInt(80),
+);
+final ricardo = CounterCustomer(
+  name: 'Ricardo A.',
+  items: [
+    ReceiptItem(
+      description: 'Café expresso',
+      quantity: 1,
+      points: Decimal.fromInt(20),
+    ),
+  ],
+  total: Decimal.fromInt(20),
+);
+
+final sampleOrder = const RedemptionCart()
+    .withQuantity(product('Lavagem simples', '80'), 1)
+    .toggle(gasolineDiscount);
 
 class FakeRedemptionRepository implements RedemptionRepository {
   FakeRedemptionRepository({
@@ -121,7 +141,8 @@ class FakeRedemptionRepository implements RedemptionRepository {
   final Map<String, CounterCustomer> present;
   final identified = <String>[];
   Completer<void>? identifyGate;
-  final requests = <(String?, String, RedemptionCart)>[];
+  final requests = <(String?, String)>[];
+  final publishedOrders = <RedemptionCart>[];
   final cancelled = <(String?, String)>[];
   final outcomes = StreamController<RedemptionOutcome>.broadcast();
   Exception? requestFailure;
@@ -144,12 +165,13 @@ class FakeRedemptionRepository implements RedemptionRepository {
   }
 
   @override
-  Future<Presence> publishPresence() async {
+  Future<Presence> publishPresence(RedemptionCart order) async {
     if (failure case final failure?) {
       throw failure;
     }
 
     published++;
+    publishedOrders.add(order);
 
     return samplePresence;
   }
@@ -161,13 +183,12 @@ class FakeRedemptionRepository implements RedemptionRepository {
   Future<String> requestRedemption(
     RedemptionOperator operator,
     String token,
-    RedemptionCart cart,
   ) async {
     if (requestFailure case final failure?) {
       throw failure;
     }
 
-    requests.add((operator.accessToken, token, cart));
+    requests.add((operator.accessToken, token));
 
     return 'redemption-1';
   }

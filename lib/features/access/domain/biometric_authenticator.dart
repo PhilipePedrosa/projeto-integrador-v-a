@@ -4,4 +4,6 @@ abstract interface class BiometricAuthenticator {
   Future<BiometricKind?> availableKind();
 
   Future<bool> authenticate();
+
+  Future<bool> confirmOwner();
 }

@@ -23,6 +23,7 @@ class SignUpPage extends StatelessWidget {
         final cubit = context.read<SignUpCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
             middle: const Text('Criar conta'),
             leading: state.step == SignUpStep.document

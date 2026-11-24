@@ -26,20 +26,25 @@ values ('d1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-0000000
 insert into products (id, name, image_path, price, points_cost) values
   ('a1000000-0000-4000-8000-000000000001', 'Lavagem simples', 'lavagem.png', 40, 80),
   ('a2000000-0000-4000-8000-000000000002', 'Café expresso', 'cafe.png', 8, 20);
-insert into redemption_presences (token, customer_id, expires_at) values
-  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes');
+insert into redemption_presences (token, customer_id, expires_at, items) values
+  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes',
+    '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
+      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c3000000-0000-4000-8000-000000000003"}', true);
 create temporary table requested (name text, id uuid) on commit drop;
-insert into requested values
-  ('first', request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa', '[
-    {"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
-    {"discount_id": "d1000000-0000-4000-8000-000000000001"}]')),
-  ('second', request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa', '[
-    {"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 3}]')),
-  ('third', request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa', '[
-    {"product_id": "a2000000-0000-4000-8000-000000000002", "quantity": 1}]'));
+insert into requested values ('first', request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa'));
+reset role;
+update redemption_presences
+set items = '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 3}]';
+set local role authenticated;
+insert into requested values ('second', request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa'));
+reset role;
+update redemption_presences
+set items = '[{"product_id": "a2000000-0000-4000-8000-000000000002", "quantity": 1}]';
+set local role authenticated;
+insert into requested values ('third', request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa'));
 
 select set_config('request.jwt.claims', '{"sub": "c1000000-0000-4000-8000-000000000001"}', true);
 

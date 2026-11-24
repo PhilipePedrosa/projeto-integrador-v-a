@@ -25,6 +25,7 @@ class ProfileEditPage extends StatelessWidget {
         final address = fields.address;
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: const CupertinoNavigationBar(
             middle: Text('Editar dados'),
           ),

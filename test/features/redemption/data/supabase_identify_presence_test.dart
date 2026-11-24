@@ -37,17 +37,19 @@ void main() {
     requests = [];
   });
 
-  test('identifies the customer with the available discounts (sd21)', () async {
+  test('identifies the customer with the order that the customer built '
+      '(sd21, HU37 criterion 5)', () async {
     answer({
       'name': 'Maria S.',
-      'discounts': [
+      'items': [
+        {'description': 'Lavagem simples', 'quantity': 2, 'points': 80},
         {
-          'id': 'discount-1',
-          'amount': 20,
-          'fuel': 'Gasolina comum',
-          'valid_until': '2026-11-16T02:59:00+00:00',
+          'description': 'Desconto de R\$ 20,00, gasolina comum',
+          'quantity': 1,
+          'points': 0,
         },
       ],
+      'total': 160,
     });
 
     final customer = await SupabaseRedemptionRepository(client)
@@ -58,13 +60,12 @@ void main() {
       'p_token': 'aaaaaaaaaaaaaaaaaaaaaaaa',
     });
     expect(customer!.name, 'Maria S.');
-    expect(customer.discounts.single.id, 'discount-1');
-    expect(customer.discounts.single.amount, Decimal.fromInt(20));
-    expect(customer.discounts.single.fuelName, 'Gasolina comum');
-    expect(
-      customer.discounts.single.validUntil,
-      DateTime.utc(2026, 11, 16, 2, 59),
-    );
+    expect(customer.items, hasLength(2));
+    expect(customer.items.first.description, 'Lavagem simples');
+    expect(customer.items.first.quantity, 2);
+    expect(customer.items.first.points, Decimal.fromInt(80));
+    expect(customer.items.last.isDiscount, isTrue);
+    expect(customer.total, Decimal.fromInt(160));
   });
 
   test('identifies nobody with an unknown identifier', () async {

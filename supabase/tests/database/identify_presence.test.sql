@@ -1,5 +1,5 @@
 begin;
-select plan(6);
+select plan(7);
 
 insert into auth.users (id) values
   ('c1000000-0000-4000-8000-000000000001'),
@@ -31,9 +31,14 @@ values
     20, now() + interval '9 days', now() - interval '1 day');
 update discounts set valid_until = now() + interval '5 days'
   where id = 'd1000000-0000-4000-8000-000000000001';
-insert into redemption_presences (token, customer_id, expires_at) values
-  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes'),
-  ('bbbbbbbbbbbbbbbbbbbbbbbb', 'c2000000-0000-4000-8000-000000000002', now() - interval '1 minute');
+insert into products (id, name, image_path, price, points_cost) values
+  ('a1000000-0000-4000-8000-000000000001', 'Lavagem simples', 'lavagem.png', 40, 80);
+insert into redemption_presences (token, customer_id, expires_at, items) values
+  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes',
+    '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 2},
+      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]'),
+  ('bbbbbbbbbbbbbbbbbbbbbbbb', 'c2000000-0000-4000-8000-000000000002', now() - interval '1 minute',
+    '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c3000000-0000-4000-8000-000000000003"}', true);
@@ -46,10 +51,18 @@ select is(
 );
 
 select results_eq(
-  $$select (item ->> 'id')::uuid, (item ->> 'amount')::numeric, item ->> 'fuel'
-    from jsonb_array_elements(identify_presence('aaaaaaaaaaaaaaaaaaaaaaaa') -> 'discounts') item$$,
-  $$values ('d1000000-0000-4000-8000-000000000001'::uuid, 20::numeric, 'Gasolina comum'::text)$$,
-  'only the discounts not used and not expired come with the customer (T30)'
+  $$select item ->> 'description', (item ->> 'quantity')::integer, (item ->> 'points')::numeric
+    from jsonb_array_elements(identify_presence('aaaaaaaaaaaaaaaaaaaaaaaa') -> 'items') item$$,
+  $$values ('Lavagem simples'::text, 2, 80::numeric),
+    ('Desconto de R$ 20,00, gasolina comum', 1, 0)$$,
+  'the operator sees the items that the customer chose, with the points of each unit '
+    || '(HU37 criterion 5, T30)'
+);
+
+select is(
+  (identify_presence('aaaaaaaaaaaaaaaaaaaaaaaa') ->> 'total')::numeric,
+  160::numeric,
+  'the operator sees the total of the order, without the balance of the customer (HU37 criterion 5)'
 );
 
 select is(

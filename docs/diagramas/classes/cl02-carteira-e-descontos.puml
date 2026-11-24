@@ -40,6 +40,7 @@ class DiscountType {
   + litersToNext(liters : Decimal) : Decimal
 }
 class Discount {
+  + id : String
   + amount : Decimal
   + earnedAt : DateTime
   + validUntil : DateTime

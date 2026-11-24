@@ -3,6 +3,7 @@ import 'package:decimal/decimal.dart';
 
 class Discount {
   const Discount({
+    required this.id,
     required this.type,
     required this.amount,
     required this.earnedAt,
@@ -10,6 +11,7 @@ class Discount {
     required this.usedAt,
   });
 
+  final String id;
   final DiscountType type;
   final Decimal amount;
   final DateTime earnedAt;

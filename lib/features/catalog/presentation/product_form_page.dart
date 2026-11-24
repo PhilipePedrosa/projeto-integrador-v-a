@@ -25,6 +25,7 @@ class ProductFormPage extends StatelessWidget {
         final cubit = context.read<ProductFormCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
             middle: Text(state.editing ? 'Produto' : 'Novo produto'),
           ),

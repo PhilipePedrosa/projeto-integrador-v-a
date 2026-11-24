@@ -26,6 +26,7 @@ class AdminHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       child: BlocBuilder<AdminHomeCubit, AdminHomeState>(
         builder: (context, state) => CustomScrollView(
           slivers: [

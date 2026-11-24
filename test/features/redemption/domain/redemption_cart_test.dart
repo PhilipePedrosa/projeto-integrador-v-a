@@ -26,6 +26,13 @@ void main() {
     expect(cart.isEmpty, isFalse);
   });
 
+  test('exceeds the balance only when the total passes it (RN38A)', () {
+    final cart = const RedemptionCart().withQuantity(wash, 3);
+
+    expect(cart.exceeds(Decimal.fromInt(240)), isFalse);
+    expect(cart.exceeds(Decimal.parse('239.99')), isTrue);
+  });
+
   test('a discount adds no points', () {
     final cart = const RedemptionCart().toggle(gasolineDiscount);
 

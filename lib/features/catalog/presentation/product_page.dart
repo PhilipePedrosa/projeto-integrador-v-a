@@ -1,20 +1,30 @@
 import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
-import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/cupertino.dart';
 
-class ProductPage extends StatelessWidget {
+class ProductPage extends StatefulWidget {
   const ProductPage({
     required this.product,
     required this.points,
-    required this.onRedeem,
+    required this.quantity,
+    required this.onAdd,
     super.key,
   });
 
+  final Product product;
+  final Decimal? points;
+  final int quantity;
+  final ValueChanged<int> onAdd;
+
+  @override
+  State<ProductPage> createState() => _ProductPageState();
+}
+
+class _ProductPageState extends State<ProductPage> {
   static const _costColor = CupertinoDynamicColor.withBrightness(
     color: BrandColors.green,
     darkColor: BrandColors.darkAccentGreen,
@@ -22,9 +32,9 @@ class ProductPage extends StatelessWidget {
 
   static const _imageSize = 240.0;
 
-  final Product product;
-  final Decimal? points;
-  final VoidCallback onRedeem;
+  late var _quantity = widget.quantity > 0 ? widget.quantity : 1;
+
+  Product get product => widget.product;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +44,7 @@ class ProductPage extends StatelessWidget {
     );
 
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(middle: Text(product.name)),
       child: SafeArea(
         child: ListView(
@@ -76,20 +87,31 @@ class ProductPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (points case final balance?) ..._balance(balance, secondary),
+                if (widget.points case final balance?)
+                  ..._balance(balance, secondary),
               ],
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 36),
               child: Text(
-                'O resgate é feito no posto. Toque em Resgatar pontos perto do '
-                'frentista e confirme no seu aparelho.',
+                'O resgate é feito no posto. Adicione o item ao pedido e toque '
+                'em Resgatar pontos, na loja, perto do frentista.',
                 style: secondary,
               ),
             ),
+            _QuantityControl(
+              quantity: _quantity,
+              onChanged: (quantity) => setState(() => _quantity = quantity),
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
-              child: RedeemButton(onPressed: onRedeem),
+              child: CupertinoButton.filled(
+                onPressed: () {
+                  widget.onAdd(_quantity);
+                  Navigator.of(context).pop();
+                },
+                child: const Text('Adicionar ao pedido'),
+              ),
             ),
           ],
         ),
@@ -119,4 +141,51 @@ class ProductPage extends StatelessWidget {
   }
 
   static String _points(Decimal value) => '${formatDecimal(value)} pts';
+}
+
+class _QuantityControl extends StatelessWidget {
+  const _QuantityControl({required this.quantity, required this.onChanged});
+
+  final int quantity;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Semantics(
+            label: 'Diminuir a quantidade',
+            button: true,
+            excludeSemantics: true,
+            child: CupertinoButton(
+              minimumSize: const Size.square(48),
+              onPressed: quantity > 1 ? () => onChanged(quantity - 1) : null,
+              child: const Icon(CupertinoIcons.minus_circle),
+            ),
+          ),
+          SizedBox(
+            width: 48,
+            child: Text(
+              '$quantity',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+            ),
+          ),
+          Semantics(
+            label: 'Aumentar a quantidade',
+            button: true,
+            excludeSemantics: true,
+            child: CupertinoButton(
+              minimumSize: const Size.square(48),
+              onPressed: () => onChanged(quantity + 1),
+              child: const Icon(CupertinoIcons.plus_circle),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

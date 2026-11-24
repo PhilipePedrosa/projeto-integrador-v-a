@@ -31,6 +31,7 @@ class RedemptionNotice extends StatelessWidget {
     final theme = CupertinoTheme.of(context);
 
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

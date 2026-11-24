@@ -144,6 +144,7 @@ void main() {
 
     expect(wallet.points, Decimal.parse('248.5'));
     expect(wallet.totalLiters(), Decimal.parse('291'));
+    expect(wallet.discounts.single.id, 'd1');
     expect(wallet.discounts.single.amount, Decimal.fromInt(20));
     expect(wallet.discounts.single.validUntil, DateTime.utc(2026, 12, 1, 12));
   });

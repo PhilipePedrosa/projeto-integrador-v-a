@@ -34,6 +34,7 @@ class SalesImportSummaryPage extends StatelessWidget {
     );
 
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: const CupertinoNavigationBar(
         automaticallyImplyLeading: false,
         middle: Text('Importação concluída'),

@@ -2,21 +2,30 @@ import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
+import 'package:conecta/features/redemption/domain/redemption_cart.dart';
+import 'package:conecta/features/redemption/presentation/order_items.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
+import 'package:conecta/features/redemption/presentation/receipt_lines.dart';
 import 'package:conecta/features/redemption/presentation/redemption_waves.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ReadyToRedeemPage extends StatelessWidget {
-  const ReadyToRedeemPage({required this.onClose, super.key});
+  const ReadyToRedeemPage({
+    required this.order,
+    required this.onClose,
+    super.key,
+  });
 
   static const wavesKey = Key('redemption-waves');
 
+  final RedemptionCart order;
   final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(
         automaticallyImplyLeading: false,
         middle: const Text('Resgatar pontos'),
@@ -30,7 +39,7 @@ class ReadyToRedeemPage extends StatelessWidget {
       child: SafeArea(
         child: BlocBuilder<ReadyToRedeemCubit, ReadyToRedeemState>(
           builder: (context, state) => switch (state) {
-            ReadyToRedeemState(:final presence?) => _Visible(presence),
+            ReadyToRedeemState(:final presence?) => _Visible(presence, order),
             ReadyToRedeemState(:final failure?) => _Failure(failure),
             _ => const Center(child: CupertinoActivityIndicator()),
           },
@@ -41,9 +50,12 @@ class ReadyToRedeemPage extends StatelessWidget {
 }
 
 class _Visible extends StatelessWidget {
-  const _Visible(this.presence);
+  const _Visible(this.presence, this.order);
+
+  static const _wavesHeight = 220.0;
 
   final Presence presence;
+  final RedemptionCart order;
 
   @override
   Widget build(BuildContext context) {
@@ -51,11 +63,12 @@ class _Visible extends StatelessWidget {
       color: ConectaTheme.secondaryTextColor.resolveFrom(context),
     );
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
-          const Expanded(
+          const SizedBox(
+            height: _wavesHeight,
             child: Center(
               child: RedemptionWaves(key: ReadyToRedeemPage.wavesKey),
             ),
@@ -72,6 +85,22 @@ class _Visible extends StatelessWidget {
             '${presence.customerName}',
             textAlign: TextAlign.center,
             style: secondary,
+          ),
+          CupertinoListSection.insetGrouped(
+            margin: const EdgeInsets.only(top: 24),
+            header: const Text('Pedido'),
+            children: [
+              for (final item in orderItems(order))
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: ReceiptLine(item, quantityApart: true),
+                ),
+              CupertinoListTile(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 12),
+                title: const Text('Total do pedido'),
+                trailing: Text('${formatDecimal(order.total)} pts'),
+              ),
+            ],
           ),
           CupertinoListSection.insetGrouped(
             margin: const EdgeInsets.symmetric(vertical: 24),

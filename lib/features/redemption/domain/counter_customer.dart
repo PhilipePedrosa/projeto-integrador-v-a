@@ -1,10 +1,16 @@
-import 'package:conecta/features/redemption/domain/customer_discount.dart';
+import 'package:conecta/features/redemption/domain/receipt_item.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/foundation.dart';
 
 @immutable
 class CounterCustomer {
-  const CounterCustomer({required this.name, required this.discounts});
+  const CounterCustomer({
+    required this.name,
+    required this.items,
+    required this.total,
+  });
 
   final String name;
-  final List<CustomerDiscount> discounts;
+  final List<ReceiptItem> items;
+  final Decimal total;
 }

@@ -125,8 +125,6 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
     redemptions.outcomes.add(

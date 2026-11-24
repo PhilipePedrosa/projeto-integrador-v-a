@@ -9,17 +9,13 @@ import 'package:conecta/features/redemption/domain/redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
 
 abstract interface class RedemptionRepository {
-  Future<Presence> publishPresence();
+  Future<Presence> publishPresence(RedemptionCart order);
 
   Future<void> withdrawPresence();
 
   Future<CounterCustomer?> identifyPresence(String token);
 
-  Future<String> requestRedemption(
-    RedemptionOperator operator,
-    String token,
-    RedemptionCart cart,
-  );
+  Future<String> requestRedemption(RedemptionOperator operator, String token);
 
   Future<void> cancelRedemption(RedemptionOperator operator, String id);
 

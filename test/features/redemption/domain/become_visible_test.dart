@@ -15,11 +15,12 @@ void main() {
     return BecomeVisible(repository, beacon);
   }
 
-  test('announces the temporary identifier that the server gives '
-      '(HU29 criterion 1)', () async {
-    final presence = await becomeVisible().start();
+  test('publishes the order and announces the temporary identifier that the '
+      'server gives (HU29 criterion 1, HU37 criterion 4)', () async {
+    final presence = await becomeVisible().start(sampleOrder);
 
     expect(presence, samplePresence);
+    expect(repository.publishedOrders, [sampleOrder]);
     expect(beacon.started, [samplePresence.token]);
   });
 
@@ -27,7 +28,7 @@ void main() {
       '(HU29 criterion 2)', () async {
     final visible = becomeVisible();
 
-    await visible.start();
+    await visible.start(sampleOrder);
     await visible.stop();
 
     expect(beacon.stopped, 1);
@@ -37,7 +38,10 @@ void main() {
   test('invalidates the identifier when the Bluetooth is off', () async {
     final visible = becomeVisible(beaconFailure: const BluetoothUnavailable());
 
-    await expectLater(visible.start(), throwsA(isA<BluetoothUnavailable>()));
+    await expectLater(
+      visible.start(sampleOrder),
+      throwsA(isA<BluetoothUnavailable>()),
+    );
     expect(repository.withdrawn, 1);
   });
 }
