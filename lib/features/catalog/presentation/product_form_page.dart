@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
@@ -26,8 +27,8 @@ class ProductFormPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: CupertinoNavigationBar(
-            middle: Text(state.editing ? 'Produto' : 'Novo produto'),
+          navigationBar: ConectaNavigationBar(
+            title: state.editing ? 'Produto' : 'Novo produto',
           ),
           child: SafeArea(
             child: ListView(

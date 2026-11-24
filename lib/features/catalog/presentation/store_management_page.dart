@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/discount_type.dart';
 import 'package:conecta/core/domain/product.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/features/catalog/presentation/discount_types_cubit.dart';
@@ -21,7 +22,7 @@ class StoreManagementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: const CupertinoNavigationBar(middle: Text('Loja')),
+      navigationBar: const ConectaNavigationBar(title: 'Loja'),
       child: SafeArea(
         child: BlocBuilder<ProductsCubit, List<Product>?>(
           builder: (context, products) => ListView(

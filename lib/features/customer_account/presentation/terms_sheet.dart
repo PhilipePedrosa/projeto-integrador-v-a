@@ -1,3 +1,5 @@
+import 'package:conecta/core/presentation/components/bar_button.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/features/customer_account/presentation/terms.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -5,13 +7,11 @@ Future<void> showTermsSheet(BuildContext context) {
   return showCupertinoSheet<void>(
     context: context,
     scrollableBuilder: (context, controller) => CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('Termos'),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('OK'),
-        ),
+      navigationBar: ConectaNavigationBar(
+        title: 'Termos',
+        actions: [
+          BarButton.text('OK', onPressed: () => Navigator.of(context).pop()),
+        ],
       ),
       child: SafeArea(
         child: ListView(

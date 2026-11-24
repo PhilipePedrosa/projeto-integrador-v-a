@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -44,9 +45,7 @@ class SalesImportPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: const CupertinoNavigationBar(
-            middle: Text('Importação'),
-          ),
+          navigationBar: const ConectaNavigationBar(title: 'Importação'),
           child: SafeArea(
             child: Column(
               children: [

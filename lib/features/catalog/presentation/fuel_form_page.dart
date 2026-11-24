@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -25,8 +26,8 @@ class FuelFormPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: CupertinoNavigationBar(
-            middle: Text(state.editing ? 'Combustível' : 'Novo combustível'),
+          navigationBar: ConectaNavigationBar(
+            title: state.editing ? 'Combustível' : 'Novo combustível',
           ),
           child: SafeArea(
             child: ListView(

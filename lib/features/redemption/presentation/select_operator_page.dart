@@ -1,3 +1,5 @@
+import 'package:conecta/core/presentation/components/bar_button.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/components/initials_avatar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -25,15 +27,10 @@ class SelectOperatorPage extends StatelessWidget {
           previous.chosen == null && current.chosen != null,
       listener: (context, state) => onChosen(state.chosen!),
       builder: (context, state) => CupertinoPageScaffold(
-        navigationBar: CupertinoNavigationBar(
+        navigationBar: ConectaNavigationBar(
           automaticallyImplyLeading: false,
-          leading: CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size.square(48),
-            onPressed: onCancel,
-            child: const Text('Cancelar'),
-          ),
-          middle: const Text('Resgatar pontos'),
+          leading: BarButton.text('Cancelar', onPressed: onCancel),
+          title: 'Resgatar pontos',
         ),
         child: SafeArea(
           child: ListView(

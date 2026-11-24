@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/product.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
@@ -45,7 +46,7 @@ class _ProductPageState extends State<ProductPage> {
 
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: CupertinoNavigationBar(middle: Text(product.name)),
+      navigationBar: ConectaNavigationBar(title: product.name),
       child: SafeArea(
         child: ListView(
           children: [

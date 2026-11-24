@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/discount.dart';
 import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
+import 'package:conecta/core/presentation/components/large_title_scaffold.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
 import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
@@ -20,32 +21,33 @@ class StorePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
+    return LargeTitleScaffold(
+      title: 'Loja de pontos',
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      child: BlocBuilder<StoreCubit, StoreState>(
-        builder: (context, state) => Column(
-          children: [
-            Expanded(
-              child: CustomScrollView(
-                slivers: [
-                  const CupertinoSliverNavigationBar(
-                    largeTitle: Text('Loja de pontos'),
+      builder: (context, scrollController, largeTitle) =>
+          BlocBuilder<StoreCubit, StoreState>(
+            builder: (context, state) => Column(
+              children: [
+                Expanded(
+                  child: CustomScrollView(
+                    controller: scrollController,
+                    slivers: [
+                      largeTitle,
+                      if (state.points case final points?)
+                        SliverToBoxAdapter(
+                          child: _Points('${formatDecimal(points)} pontos'),
+                        ),
+                      if (state.availableDiscounts.isNotEmpty ||
+                          state.progress.isNotEmpty)
+                        SliverToBoxAdapter(child: _DiscountsSection(state)),
+                      ..._products(context, state),
+                    ],
                   ),
-                  if (state.points case final points?)
-                    SliverToBoxAdapter(
-                      child: _Points('${formatDecimal(points)} pontos'),
-                    ),
-                  if (state.availableDiscounts.isNotEmpty ||
-                      state.progress.isNotEmpty)
-                    SliverToBoxAdapter(child: _DiscountsSection(state)),
-                  ..._products(context, state),
-                ],
-              ),
+                ),
+                if (!state.order.isEmpty) _OrderBar(state, onRedeem),
+              ],
             ),
-            if (!state.order.isEmpty) _OrderBar(state, onRedeem),
-          ],
-        ),
-      ),
+          ),
     );
   }
 
