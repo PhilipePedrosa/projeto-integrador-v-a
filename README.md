@@ -33,6 +33,34 @@ O `supabase start` aplica as migrações e o seed. No emulador do Android, troqu
 
 Os operadores só entram com o servidor do posto ligado.
 
+## Instalar no aparelho
+
+Use o mesmo `conecta.env`, com as chaves do Supabase publicado e do posto.
+
+| Aparelho | Comando |
+|---|---|
+| Android | `flutter build apk --release --dart-define-from-file=conecta.env` e `flutter install -d <aparelho>` |
+| iPhone | Escolha a equipe em Signing & Capabilities no `ios/Runner.xcworkspace` e rode `flutter run --release -d <aparelho> --dart-define-from-file=conecta.env` |
+
+## Servidor do posto
+
+No computador do posto, com o Windows:
+
+1. Crie na pasta `station` o arquivo `station.key`, com a chave do posto.
+   1. A chave do posto é o segredo com que o servidor assina o desafio que o aplicativo envia para confirmar a rede da loja. O mesmo valor vai no `STATION_KEY` do `conecta.env` e no segredo `STATION_KEY` das Edge Functions do Supabase publicado.
+   2. Para gerar a chave, abra o PowerShell na pasta `station` e rode o comando abaixo. Ele grava no `station.key` uma chave aleatória de 64 caracteres hexadecimais.
+
+      ```powershell
+      $bytes = [byte[]]::new(32); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); -join ($bytes | ForEach-Object { $_.ToString('x2') }) | Set-Content -NoNewline station.key
+      ```
+
+   3. Copie a chave para o `STATION_KEY` do `conecta.env` e registre o segredo com `supabase secrets set STATION_KEY=<chave>`. Um aplicativo gerado com outra chave não reconhece o posto.
+2. Fixe o endereço IP desse computador no roteador. Esse endereço é o `STATION_SERVER_HOST`.
+3. No PowerShell aberto como administrador, libere a porta 80 no firewall com `New-NetFirewallRule -DisplayName "Conecta - servidor do posto" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow`.
+4. Na mesma janela, rode `powershell -ExecutionPolicy Bypass -File station\station-server.ps1`.
+
+O servidor fica ativo enquanto a janela estiver aberta.
+
 ## Testes
 
 | Comando | Verifica |
