@@ -11,7 +11,6 @@ import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Presence;
 
-import '../../../support/catalog_fakes.dart';
 import '../../../support/redemption_fakes.dart';
 
 class MockSupabaseClient extends Mock implements SupabaseClient {}

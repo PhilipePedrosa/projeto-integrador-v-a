@@ -119,6 +119,16 @@ void main() {
     );
   });
 
+  Future<void> reveal(WidgetTester tester, String text) async {
+    await tester.scrollUntilVisible(
+      find.text(text),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text(text), findsOneWidget);
+  }
+
   Future<void> addToOrder(
     WidgetTester tester,
     String name, {
@@ -129,7 +139,9 @@ void main() {
     await tester.tap(find.text(name));
     await tester.pumpAndSettle();
     for (var i = 0; i < more; i++) {
-      await tester.tap(find.bySemanticsLabel('Aumentar a quantidade'));
+      await tester.ensureVisible(find.byIcon(CupertinoIcons.plus_circle));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(CupertinoIcons.plus_circle));
       await tester.pump();
     }
     await tester.tapButton('Adicionar ao pedido');
@@ -144,10 +156,12 @@ void main() {
 
     await tester.tap(find.text('Disponível'));
     await tester.pumpAndSettle();
-    await addToOrder(tester, 'Caneca');
 
     expect(find.text('No pedido'), findsOneWidget);
-    expect(find.text('1× no pedido'), findsOneWidget);
+
+    await addToOrder(tester, 'Caneca');
+    await reveal(tester, '1× no pedido');
+
     expect(find.text('2 itens · 180,50 pontos'), findsOneWidget);
 
     await tester.tapButton('Resgatar pontos');
@@ -161,8 +175,7 @@ void main() {
     await pumpPage(tester, products, wallet: sampleWallet);
 
     await addToOrder(tester, 'Caneca', more: 1);
-
-    expect(find.text('2× no pedido'), findsOneWidget);
+    await reveal(tester, '2× no pedido');
     expect(find.text('2 itens · 361,00 pontos'), findsOneWidget);
   });
 

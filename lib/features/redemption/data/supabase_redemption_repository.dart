@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:conecta/features/redemption/domain/confirmation_result.dart';
 import 'package:conecta/features/redemption/domain/counter_customer.dart';
-import 'package:conecta/features/redemption/domain/customer_discount.dart';
 import 'package:conecta/features/redemption/domain/incoming_redemption.dart';
 import 'package:conecta/features/redemption/domain/operator_redemption.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
@@ -25,9 +24,16 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   final SupabaseClient _client;
 
   @override
-  Future<Presence> publishPresence() async {
+  Future<Presence> publishPresence(RedemptionCart order) async {
     final data = await _client.rest.rpc<Map<String, dynamic>>(
       'publish_presence',
+      params: {
+        'p_items': [
+          for (final (product, quantity) in order.products)
+            {'product_id': product.id, 'quantity': quantity},
+          for (final discount in order.discounts) {'discount_id': discount.id},
+        ],
+      },
     );
 
     return Presence(
@@ -55,17 +61,8 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
 
     return CounterCustomer(
       name: data['name']! as String,
-      discounts: [
-        for (final discount
-            in (data['discounts']! as List<dynamic>)
-                .cast<Map<String, dynamic>>())
-          CustomerDiscount(
-            id: discount['id']! as String,
-            amount: Decimal.parse('${discount['amount']}'),
-            fuelName: discount['fuel']! as String,
-            validUntil: DateTime.parse(discount['valid_until']! as String),
-          ),
-      ],
+      items: _items(data['items']! as List<dynamic>),
+      total: Decimal.parse('${data['total']}'),
     );
   }
 
@@ -73,20 +70,10 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   Future<String> requestRedemption(
     RedemptionOperator operator,
     String token,
-    RedemptionCart cart,
   ) async {
     try {
-      return await _rest(operator).rpc<String>(
-        'request_redemption',
-        params: {
-          'p_token': token,
-          'p_items': [
-            for (final (product, quantity) in cart.products)
-              {'product_id': product.id, 'quantity': quantity},
-            for (final discount in cart.discounts) {'discount_id': discount.id},
-          ],
-        },
-      );
+      return await _rest(operator)
+          .rpc<String>('request_redemption', params: {'p_token': token});
     } on PostgrestException catch (error) {
       if (error.code == _customerGone) {
         throw const CustomerGone();

@@ -10,6 +10,7 @@ class LocalAuthBiometricAuthenticator implements BiometricAuthenticator {
   });
 
   static const _reason = 'Confirme a sua identidade para entrar no Conecta.';
+  static const _ownerReason = 'Confirme o resgate no Conecta.';
 
   final LocalAuthentication _localAuth;
   final TargetPlatform _platform;
@@ -41,6 +42,18 @@ class LocalAuthBiometricAuthenticator implements BiometricAuthenticator {
       return await _localAuth.authenticate(
         localizedReason: _reason,
         biometricOnly: true,
+      );
+    } on LocalAuthException {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> confirmOwner() async {
+    try {
+      return await _localAuth.authenticate(
+        localizedReason: _ownerReason,
+        biometricOnly: false,
       );
     } on LocalAuthException {
       return false;

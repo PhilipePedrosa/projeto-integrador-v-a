@@ -1,4 +1,3 @@
-import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/domain/redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
@@ -8,12 +7,8 @@ class RequestRedemption {
 
   final RedemptionRepository _repository;
 
-  Future<String> send(
-    RedemptionOperator operator,
-    String token,
-    RedemptionCart cart,
-  ) {
-    return _repository.requestRedemption(operator, token, cart);
+  Future<String> send(RedemptionOperator operator, String token) {
+    return _repository.requestRedemption(operator, token);
   }
 
   Future<void> cancel(RedemptionOperator operator, String id) {

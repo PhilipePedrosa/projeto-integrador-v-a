@@ -3,6 +3,7 @@ import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/redemption/domain/become_visible.dart';
 import 'package:conecta/features/redemption/domain/confirm_redemption.dart';
 import 'package:conecta/features/redemption/domain/confirmation_result.dart';
+import 'package:conecta/features/redemption/presentation/confirm_redemption_sheet.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
 import 'package:conecta/features/redemption/presentation/redemption_confirmation_cubit.dart';
 import 'package:conecta/features/redemption/presentation/redemption_confirmation_view.dart';
@@ -67,10 +68,15 @@ void main() {
 
     expect(find.text('Confirmar resgate'), findsOneWidget);
     expect(find.text('João P. vai entregar os itens abaixo'), findsOneWidget);
-    expect(find.text('Lavagem simples'), findsOneWidget);
-    expect(find.text('80,00 pts'), findsWidgets);
-    expect(find.text('Desconto de R\$ 20,00, gasolina comum'), findsOneWidget);
-    expect(find.text('Desconto'), findsOneWidget);
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(ConfirmRedemptionSheet),
+      matching: find.text(text),
+    );
+
+    expect(inSheet('Lavagem simples'), findsOneWidget);
+    expect(inSheet('80,00 pts'), findsWidgets);
+    expect(inSheet('Desconto de R\$ 20,00, gasolina comum'), findsOneWidget);
+    expect(inSheet('Desconto'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
     expect(find.text('Saldo após o resgate'), findsOneWidget);
     expect(find.text('168,50 pts'), findsOneWidget);

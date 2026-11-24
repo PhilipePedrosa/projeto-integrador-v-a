@@ -88,6 +88,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tapButton('Resgatar pontos');
+    await tester.ensureVisible(find.text('Lavagem simples'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lavagem simples'));
     await tester.pumpAndSettle();
     await tester.tapButton('Adicionar ao pedido');

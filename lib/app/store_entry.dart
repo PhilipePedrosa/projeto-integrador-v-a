@@ -20,7 +20,15 @@ class StoreEntry extends StatelessWidget {
         getDiscountTypes: GetDiscountTypes(dependencies.catalogRepository),
         walletRepository: dependencies.walletRepository,
       )..load(),
-      child: StorePage(onRedeem: () => openCustomerRedemption(context)),
+      child: Builder(
+        builder: (context) => StorePage(
+          onRedeem: (order) => openCustomerRedemption(
+            context,
+            order,
+            onCompleted: context.read<StoreCubit>().clearOrder,
+          ),
+        ),
+      ),
     );
   }
 }

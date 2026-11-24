@@ -1,38 +1,48 @@
 import 'package:conecta/core/domain/discount.dart';
 import 'package:conecta/core/domain/product.dart';
+import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/components/product_image.dart';
+import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/catalog/presentation/product_page.dart';
 import 'package:conecta/features/catalog/presentation/store_cubit.dart';
 import 'package:conecta/features/catalog/presentation/store_state.dart';
+import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class StorePage extends StatelessWidget {
   const StorePage({required this.onRedeem, super.key});
 
-  final VoidCallback onRedeem;
+  final ValueChanged<RedemptionCart> onRedeem;
 
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
       child: BlocBuilder<StoreCubit, StoreState>(
-        builder: (context, state) => CustomScrollView(
-          slivers: [
-            const CupertinoSliverNavigationBar(
-              largeTitle: Text('Loja de pontos'),
-            ),
-            if (state.points case final points?)
-              SliverToBoxAdapter(
-                child: _Points('${formatDecimal(points)} pontos'),
+        builder: (context, state) => Column(
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  const CupertinoSliverNavigationBar(
+                    largeTitle: Text('Loja de pontos'),
+                  ),
+                  if (state.points case final points?)
+                    SliverToBoxAdapter(
+                      child: _Points('${formatDecimal(points)} pontos'),
+                    ),
+                  if (state.availableDiscounts.isNotEmpty ||
+                      state.progress.isNotEmpty)
+                    SliverToBoxAdapter(child: _DiscountsSection(state)),
+                  ..._products(context, state),
+                ],
               ),
-            if (state.availableDiscounts.isNotEmpty ||
-                state.progress.isNotEmpty)
-              SliverToBoxAdapter(child: _DiscountsSection(state)),
-            ..._products(context, state),
+            ),
+            if (!state.order.isEmpty) _OrderBar(state, onRedeem),
           ],
         ),
       ),
@@ -67,7 +77,10 @@ class StorePage extends StatelessWidget {
               for (final product in products)
                 GestureDetector(
                   onTap: () => _open(context, product, state),
-                  child: _ProductCard(product),
+                  child: _ProductCard(
+                    product,
+                    quantity: state.order.quantityOf(product),
+                  ),
                 ),
             ],
           ),
@@ -77,12 +90,18 @@ class StorePage extends StatelessWidget {
   }
 
   void _open(BuildContext context, Product product, StoreState state) {
+    final cubit = context.read<StoreCubit>();
+
     Navigator.of(context).push(
       CupertinoPageRoute<void>(
         builder: (_) => ProductPage(
           product: product,
           points: state.points,
-          onRedeem: onRedeem,
+          quantity: state.order.quantityOf(product),
+          onAdd: (quantity) => cubit.changeQuantity(
+            product,
+            quantity - cubit.state.order.quantityOf(product),
+          ),
         ),
       ),
     );
@@ -147,7 +166,13 @@ class _DiscountsSection extends StatelessWidget {
       children: [
         const _Header('Descontos de abastecimento'),
         for (final discount in state.availableDiscounts)
-          _AvailableDiscount(discount),
+          GestureDetector(
+            onTap: () => context.read<StoreCubit>().toggle(discount),
+            child: _AvailableDiscount(
+              discount,
+              chosen: state.isInOrder(discount),
+            ),
+          ),
         if (state.progress.isNotEmpty)
           CupertinoListSection.insetGrouped(
             topMargin: 8,
@@ -161,11 +186,12 @@ class _DiscountsSection extends StatelessWidget {
 }
 
 class _AvailableDiscount extends StatelessWidget {
-  const _AvailableDiscount(this.discount);
+  const _AvailableDiscount(this.discount, {required this.chosen});
 
   static const _text = TextStyle(color: CupertinoColors.black);
 
   final Discount discount;
+  final bool chosen;
 
   @override
   Widget build(BuildContext context) {
@@ -202,9 +228,9 @@ class _AvailableDiscount extends StatelessWidget {
               color: CupertinoColors.white,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              child: Text('Disponível', style: _text),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              child: Text(chosen ? 'No pedido' : 'Disponível', style: _text),
             ),
           ),
         ],
@@ -269,9 +295,10 @@ class _ProgressRow extends StatelessWidget {
 }
 
 class _ProductCard extends StatelessWidget {
-  const _ProductCard(this.product);
+  const _ProductCard(this.product, {required this.quantity});
 
   final Product product;
+  final int quantity;
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +318,57 @@ class _ProductCard extends StatelessWidget {
               color: ConectaTheme.secondaryTextColor.resolveFrom(context),
             ),
           ),
+          if (quantity > 0)
+            Text(
+              '$quantity× no pedido',
+              style: TextStyle(
+                color: CupertinoTheme.of(context).primaryColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+class _OrderBar extends StatelessWidget {
+  const _OrderBar(this.state, this.onRedeem);
+
+  final StoreState state;
+  final ValueChanged<RedemptionCart> onRedeem;
+
+  @override
+  Widget build(BuildContext context) {
+    final order = state.order;
+    final count =
+        order.products.fold(0, (sum, item) => sum + item.$2) +
+        order.discounts.length;
+
+    return Container(
+      color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+        context,
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '$count ${count == 1 ? 'item' : 'itens'} · '
+              '${formatDecimal(order.total)} pontos',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            if (state.exceedsBalance)
+              const ErrorMessage('Os seus pontos não bastam para este pedido.'),
+            const SizedBox(height: 8),
+            RedeemButton(
+              onPressed: state.exceedsBalance ? null : () => onRedeem(order),
+            ),
+          ],
+        ),
       ),
     );
   }

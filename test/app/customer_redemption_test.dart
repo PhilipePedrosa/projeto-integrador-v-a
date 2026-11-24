@@ -2,6 +2,7 @@ import 'package:conecta/app/customer_tab_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
+import 'package:conecta/features/redemption/presentation/ready_to_redeem_page.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +59,8 @@ void main() {
 
   Future<void> orderTheWash(WidgetTester tester) async {
     await tester.tapButton('Resgatar pontos');
+    await tester.ensureVisible(find.text('Lavagem simples'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Lavagem simples'));
     await tester.pumpAndSettle();
     await tester.tapButton('Adicionar ao pedido');
@@ -126,8 +129,13 @@ void main() {
     expect(beacon.started, [samplePresence.token]);
     expect(redemptions.publishedOrders.single.total, Decimal.fromInt(80));
     expect(find.text('Aproxime-se do frentista'), findsOneWidget);
-    expect(find.text('Lavagem simples'), findsOneWidget);
-    expect(find.text('80,00 pts'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(ReadyToRedeemPage),
+        matching: find.text('Lavagem simples'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('HU29 criterion 2: leaving the screen stops the announcement '
