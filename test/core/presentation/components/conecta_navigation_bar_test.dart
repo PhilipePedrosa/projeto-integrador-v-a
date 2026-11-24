@@ -136,6 +136,26 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the back button can run the action of the page', (tester) async {
+    var backs = 0;
+    await tester.pumpWidget(
+      _app(
+        CupertinoPageScaffold(
+          navigationBar: ConectaNavigationBar(
+            title: 'Criar conta',
+            leading: ConectaBackButton(onPressed: () => backs++),
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(ConectaBackButton));
+    await tester.pumpAndSettle();
+
+    expect(backs, 1);
+  });
+
   testWidgets('does not show the back button when the page asks so', (
     tester,
   ) async {
@@ -170,6 +190,7 @@ void main() {
 
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       semantics.dispose();
     });
   }
