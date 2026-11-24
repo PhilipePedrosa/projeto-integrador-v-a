@@ -19,6 +19,8 @@ class RedemptionCart {
     (sum, item) => sum + item.$1.pointsCost * Decimal.fromInt(item.$2),
   );
 
+  bool exceeds(Decimal points) => total > points;
+
   int quantityOf(Product product) => _products[product.id]?.$2 ?? 0;
 
   RedemptionCart withQuantity(Product product, int quantity) {

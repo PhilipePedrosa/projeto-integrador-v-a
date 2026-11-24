@@ -119,4 +119,28 @@ void main() {
 
     await store.close();
   });
+
+  test('keeps the order that the customer builds with products and '
+      'discounts, and clears it (HU37 criterion 2)', () async {
+    final store = cubit(wallet: sampleWallet)..load();
+    await pumpEventQueue();
+    final cap = product('Boné', '250');
+    final discount = store.state.availableDiscounts.single;
+
+    store
+      ..changeQuantity(cap, 2)
+      ..changeQuantity(cap, -1)
+      ..toggle(discount);
+
+    expect(store.state.order.quantityOf(cap), 1);
+    expect(store.state.order.discounts.single.id, discount.id);
+    expect(store.state.order.total, Decimal.fromInt(250));
+    expect(store.state.exceedsBalance, isTrue);
+
+    store.clearOrder();
+
+    expect(store.state.order.isEmpty, isTrue);
+
+    await store.close();
+  });
 }

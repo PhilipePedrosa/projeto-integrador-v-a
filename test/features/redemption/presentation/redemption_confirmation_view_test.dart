@@ -3,6 +3,7 @@ import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/redemption/domain/become_visible.dart';
 import 'package:conecta/features/redemption/domain/confirm_redemption.dart';
 import 'package:conecta/features/redemption/domain/confirmation_result.dart';
+import 'package:conecta/features/redemption/presentation/confirm_redemption_sheet.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
 import 'package:conecta/features/redemption/presentation/redemption_confirmation_cubit.dart';
 import 'package:conecta/features/redemption/presentation/redemption_confirmation_view.dart';
@@ -33,6 +34,7 @@ void main() {
             BlocProvider(
               create: (_) => ReadyToRedeemCubit(
                 becomeVisible: BecomeVisible(repository, FakePresenceBeacon()),
+                order: sampleOrder,
               )..start(),
             ),
             BlocProvider(
@@ -46,6 +48,7 @@ void main() {
           ],
           child: RedemptionConfirmationView(
             biometricKind: kind,
+            order: sampleOrder,
             onClose: () {},
             onFinished: results.add,
           ),
@@ -64,11 +67,16 @@ void main() {
     await pumpView(tester);
 
     expect(find.text('Confirmar resgate'), findsOneWidget);
-    expect(find.text('João P. solicitou um resgate'), findsOneWidget);
-    expect(find.text('Lavagem simples'), findsOneWidget);
-    expect(find.text('80,00 pts'), findsWidgets);
-    expect(find.text('Desconto de R\$ 20,00, gasolina comum'), findsOneWidget);
-    expect(find.text('Desconto'), findsOneWidget);
+    expect(find.text('João P. vai entregar os itens abaixo'), findsOneWidget);
+    Finder inSheet(String text) => find.descendant(
+      of: find.byType(ConfirmRedemptionSheet),
+      matching: find.text(text),
+    );
+
+    expect(inSheet('Lavagem simples'), findsOneWidget);
+    expect(inSheet('80,00 pts'), findsWidgets);
+    expect(inSheet('Desconto de R\$ 20,00, gasolina comum'), findsOneWidget);
+    expect(inSheet('Desconto'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
     expect(find.text('Saldo após o resgate'), findsOneWidget);
     expect(find.text('168,50 pts'), findsOneWidget);
@@ -79,26 +87,17 @@ void main() {
   testWidgets('names the biometrics of Android', (tester) async {
     await pumpView(tester, kind: BiometricKind.deviceBiometrics);
 
-    expect(find.text('Confirmar com biometria'), findsOneWidget);
+    expect(find.text('Confirmar com a biometria'), findsOneWidget);
   });
 
-  testWidgets('asks to turn on the biometrics when the device has none', (
-    tester,
-  ) async {
+  testWidgets('confirms with the code of the device when the device has no '
+      'biometrics (HU37 criterion 7)', (tester) async {
     await pumpView(tester, kind: null);
 
-    expect(
-      tester
-          .widget<CupertinoButton>(
-            find.widgetWithText(CupertinoButton, 'Confirmar com biometria'),
-          )
-          .onPressed,
-      isNull,
-    );
-    expect(
-      find.text('Ative a biometria do aparelho para confirmar o resgate.'),
-      findsOneWidget,
-    );
+    await tester.tap(find.text('Confirmar com o código do aparelho'));
+    await tester.pump();
+
+    expect(results, [Completed(sampleReceipt)]);
   });
 
   testWidgets('confirms and finishes with the receipt (HU32 criterion 1)', (

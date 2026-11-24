@@ -1,5 +1,6 @@
 import 'package:conecta/features/redemption/domain/presence.dart';
 import 'package:conecta/features/redemption/domain/presence_beacon.dart';
+import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/domain/redemption_repository.dart';
 
 class BecomeVisible {
@@ -8,8 +9,8 @@ class BecomeVisible {
   final RedemptionRepository _repository;
   final PresenceBeacon _beacon;
 
-  Future<Presence> start() async {
-    final presence = await _repository.publishPresence();
+  Future<Presence> start(RedemptionCart order) async {
+    final presence = await _repository.publishPresence(order);
 
     try {
       await _beacon.start(presence.token);

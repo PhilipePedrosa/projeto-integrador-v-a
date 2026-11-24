@@ -4,6 +4,7 @@ import 'package:conecta/features/redemption/domain/become_visible.dart';
 import 'package:conecta/features/redemption/domain/confirm_redemption.dart';
 import 'package:conecta/features/redemption/domain/confirmation_result.dart';
 import 'package:conecta/features/redemption/domain/prepare_redemption.dart';
+import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/presentation/prepare_redemption_cubit.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
 import 'package:conecta/features/redemption/presentation/receipt_page.dart';
@@ -14,7 +15,11 @@ import 'package:conecta/features/redemption/presentation/redemption_preparation.
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-void openCustomerRedemption(BuildContext context) {
+void openCustomerRedemption(
+  BuildContext context,
+  RedemptionCart order, {
+  required VoidCallback onCompleted,
+}) {
   final dependencies = context.read<AppDependencies>();
   final navigator = Navigator.of(context, rootNavigator: true);
 
@@ -36,8 +41,13 @@ void openCustomerRedemption(BuildContext context) {
             await navigator.pushReplacement(
               CupertinoPageRoute<void>(
                 fullscreenDialog: true,
-                builder: (_) =>
-                    _confirmation(dependencies, navigator, biometricKind),
+                builder: (_) => _confirmation(
+                  dependencies,
+                  navigator,
+                  biometricKind,
+                  order,
+                  onCompleted,
+                ),
               ),
             );
           },
@@ -52,6 +62,8 @@ Widget _confirmation(
   AppDependencies dependencies,
   NavigatorState navigator,
   BiometricKind? biometricKind,
+  RedemptionCart order,
+  VoidCallback onCompleted,
 ) {
   return MultiBlocProvider(
     providers: [
@@ -61,6 +73,7 @@ Widget _confirmation(
             dependencies.redemptionRepository,
             dependencies.presenceBeacon,
           ),
+          order: order,
         )..start(),
       ),
       BlocProvider(
@@ -74,22 +87,29 @@ Widget _confirmation(
     ],
     child: RedemptionConfirmationView(
       biometricKind: biometricKind,
+      order: order,
       onClose: navigator.pop,
-      onFinished: (result) => navigator.pushReplacement(
-        CupertinoPageRoute<void>(
-          builder: (_) => switch (result) {
-            Completed(:final receipt) => ReceiptPage(
-              receipt: receipt,
-              onDone: navigator.pop,
-            ),
-            NotCompleted(:final reason) => RedemptionNotCompletedPage(
-              reason: reason,
-              actionLabel: 'Concluir',
-              onAction: navigator.pop,
-            ),
-          },
-        ),
-      ),
+      onFinished: (result) {
+        if (result is Completed) {
+          onCompleted();
+        }
+
+        navigator.pushReplacement(
+          CupertinoPageRoute<void>(
+            builder: (_) => switch (result) {
+              Completed(:final receipt) => ReceiptPage(
+                receipt: receipt,
+                onDone: navigator.pop,
+              ),
+              NotCompleted(:final reason) => RedemptionNotCompletedPage(
+                reason: reason,
+                actionLabel: 'Concluir',
+                onAction: navigator.pop,
+              ),
+            },
+          ),
+        );
+      },
     ),
   );
 }

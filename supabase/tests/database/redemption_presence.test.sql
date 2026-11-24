@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(16);
 
 insert into auth.users (id) values
   ('c1000000-0000-4000-8000-000000000001'),
@@ -18,11 +18,31 @@ select create_company_customer('c3000000-0000-4000-8000-000000000003', '11444777
 select create_operator('c4000000-0000-4000-8000-000000000004', 'joao.frentista', 'João Pereira',
   '11144477735', 3::smallint);
 update wallets set points = 248.50 where user_id = 'c1000000-0000-4000-8000-000000000001';
+insert into fuels (id, name, price_per_liter, points_per_liter) values
+  ('f1000000-0000-4000-8000-000000000001', 'Gasolina comum', 6.29, 1);
+insert into discount_types (id, fuel_id, amount, milestone_liters, validity_days, non_cumulative)
+values ('e1000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001',
+  20, 200, 30, false);
+insert into discounts (id, wallet_id, discount_type_id, fuel_id, amount, valid_until)
+values
+  ('d1000000-0000-4000-8000-000000000001', 'c1000000-0000-4000-8000-000000000001',
+    'e1000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001',
+    20, now() + interval '5 days'),
+  ('d2000000-0000-4000-8000-000000000002', 'c2000000-0000-4000-8000-000000000002',
+    'e1000000-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001',
+    20, now() + interval '5 days');
+insert into products (id, name, image_path, price, points_cost, deleted_at) values
+  ('a1000000-0000-4000-8000-000000000001', 'Lavagem simples', 'lavagem.png', 40, 80, null),
+  ('a3000000-0000-4000-8000-000000000003', 'Boné antigo', 'bone.png', 30, 50, now());
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c1000000-0000-4000-8000-000000000001"}', true);
 
-create temporary table published on commit drop as select publish_presence() as presence;
+create temporary table published on commit drop as
+select publish_presence('[
+  {"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 2},
+  {"discount_id": "d1000000-0000-4000-8000-000000000001"}
+]'::jsonb) as presence;
 
 select matches(
   (select presence ->> 'token' from published),
@@ -44,8 +64,42 @@ select results_eq(
   'the server keeps the identifier for 10 minutes'
 );
 
+select results_eq(
+  $$select items from redemption_presences$$,
+  $$values ('[
+    {"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 2},
+    {"discount_id": "d1000000-0000-4000-8000-000000000001"}
+  ]'::jsonb)$$,
+  'the presence keeps the order that the customer built in the store (HU37 criterion 4)'
+);
+
 set local role authenticated;
-select publish_presence();
+
+select throws_ok(
+  $$select publish_presence('[]')$$,
+  '22023',
+  'the order has no item',
+  'the customer becomes visible only with an order'
+);
+
+select throws_ok(
+  $$select publish_presence('[{"product_id": "a3000000-0000-4000-8000-000000000003", "quantity": 1}]')$$,
+  '22023',
+  'an item of the order is not available',
+  'a deleted product does not enter the order'
+);
+
+select throws_ok(
+  $$select publish_presence('[{"discount_id": "d2000000-0000-4000-8000-000000000002"}]')$$,
+  '22023',
+  'an item of the order is not available',
+  'the discount of another customer does not enter the order (RN32)'
+);
+
+reset role;
+
+set local role authenticated;
+select publish_presence('[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]');
 reset role;
 
 select results_eq(
@@ -69,7 +123,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c2000000-0000-4000-8000-000000000002"}', true);
 
 select is(
-  publish_presence() ->> 'name',
+  publish_presence('[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]') ->> 'name',
   'Cerrado Log',
   'a company appears by the trade name (RN23)'
 );
@@ -77,7 +131,7 @@ select is(
 select set_config('request.jwt.claims', '{"sub": "c3000000-0000-4000-8000-000000000003"}', true);
 
 select is(
-  publish_presence() ->> 'name',
+  publish_presence('[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]') ->> 'name',
   'Posto Exemplo Ltda.',
   'a company without a trade name appears by the legal name (RN23)'
 );
@@ -85,7 +139,7 @@ select is(
 select set_config('request.jwt.claims', '{"sub": "c4000000-0000-4000-8000-000000000004"}', true);
 
 select throws_ok(
-  $$select publish_presence()$$,
+  $$select publish_presence('[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]')$$,
   '42501',
   'only a customer becomes visible for the redemption',
   'an operator does not become visible for the redemption'
@@ -100,7 +154,7 @@ select is(
 );
 
 select is(
-  has_function_privilege('anon', 'publish_presence()', 'execute'),
+  has_function_privilege('anon', 'publish_presence(jsonb)', 'execute'),
   false,
   'an anonymous request does not become visible'
 );

@@ -33,8 +33,9 @@ values
     now(), null),
   ('c1000000-0000-4000-8000-000000000001', 'a1000000-0000-4000-8000-000000000001', 2, 50,
     now() - interval '2 days', now() - interval '2 days');
-insert into redemption_presences (token, customer_id, expires_at) values
-  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes');
+insert into redemption_presences (token, customer_id, expires_at, items) values
+  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes',
+    '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]');
 
 select results_eq(
   $$select identifier, role, active from users where id = 'a0000000-0000-4000-8000-000000000009'$$,
@@ -76,8 +77,7 @@ select is(
   'the station follows the redemptions, so that the new ones reach the list (HU34 criterion 2)'
 );
 select throws_ok(
-  $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa',
-      '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]')$$,
+  $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa')$$,
   '42501',
   null,
   'the station does not ask for a redemption in its own name'

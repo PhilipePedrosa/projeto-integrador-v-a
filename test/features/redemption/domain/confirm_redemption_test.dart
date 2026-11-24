@@ -8,14 +8,13 @@ import '../../../support/redemption_fakes.dart';
 
 void main() {
   late FakeRedemptionRepository repository;
+  late FakeBiometricAuthenticator biometrics;
 
   ConfirmRedemption confirm({bool recognizes = true}) {
     repository = FakeRedemptionRepository();
+    biometrics = FakeBiometricAuthenticator(recognizes: recognizes);
 
-    return ConfirmRedemption(
-      repository,
-      FakeBiometricAuthenticator(recognizes: recognizes),
-    );
+    return ConfirmRedemption(repository, biometrics);
   }
 
   test('confirms with the biometrics and gives the receipt (HU32 criterion '
@@ -24,6 +23,14 @@ void main() {
 
     expect(repository.confirmed, ['redemption-1']);
     expect((result as Completed).receipt, sampleReceipt);
+  });
+
+  test('confirms the owner with the biometrics or the code of the device, '
+      'and not with the biometrics only (HU37 criterion 7)', () async {
+    await confirm().confirm('redemption-1');
+
+    expect(biometrics.ownerConfirmations, 1);
+    expect(biometrics.prompts, 0);
   });
 
   test('does not confirm when the biometrics fails (RN40)', () async {

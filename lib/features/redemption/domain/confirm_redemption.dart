@@ -20,7 +20,7 @@ class ConfirmRedemption {
   }
 
   Future<ConfirmationResult> confirm(String id) async {
-    if (!await _biometrics.authenticate()) {
+    if (!await _biometrics.confirmOwner()) {
       throw const BiometricsNotRecognized();
     }
 

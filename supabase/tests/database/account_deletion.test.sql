@@ -35,15 +35,15 @@ insert into refuelings (sale_number, sales_import_id, sold_at, document, fuel_id
 values ('3001', 'b1000000-0000-4000-8000-000000000001', now() - interval '2 days',
   '52998224725', 'f1000000-0000-4000-8000-000000000001', 40, 251.60, 6.29,
   'c1000000-0000-4000-8000-000000000001');
-insert into redemption_presences (token, customer_id, expires_at) values
-  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes');
+insert into redemption_presences (token, customer_id, expires_at, items) values
+  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes',
+    '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
+      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c3000000-0000-4000-8000-000000000003"}', true);
 create temporary table requested on commit drop as
-select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa', '[
-  {"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
-  {"discount_id": "d1000000-0000-4000-8000-000000000001"}]') as id;
+select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa') as id;
 select set_config('request.jwt.claims', '{"sub": "c1000000-0000-4000-8000-000000000001"}', true);
 select confirm_redemption((select id from requested));
 reset role;

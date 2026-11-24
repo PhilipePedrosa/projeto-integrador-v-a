@@ -52,6 +52,7 @@ class WalletModel {
 
   static Discount _discount(Json json, DiscountTypeModel type) {
     return Discount(
+      id: json['id']! as String,
       type: type.toEntity(),
       amount: _decimal(json['amount']),
       earnedAt: DateTime.parse(json['earned_at']! as String),

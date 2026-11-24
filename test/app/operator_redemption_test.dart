@@ -69,13 +69,21 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('HU31 criterion 1: the items chosen go to the customer, and '
-      'the app waits for the confirmation', (tester) async {
+  testWidgets('HU37 criterion 5: the operator sees the order of the customer, '
+      'without changing it', (tester) async {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
-    await tester.pumpAndSettle();
+    expect(find.text('Pedido de Maria S.'), findsOneWidget);
+    expect(find.text('Lavagem simples'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Mais 1')), findsNothing);
+  });
+
+  testWidgets('HU37 criterion 6: the order goes to the customer, and the app '
+      'waits for the confirmation', (tester) async {
+    await openHome(tester, const AdminTabBar(), ana.id);
+    await reachItems(tester);
+
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
 
@@ -88,8 +96,6 @@ void main() {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
     await tester.tap(find.text('Cancelar resgate'));
@@ -110,13 +116,33 @@ void main() {
     expect(find.text('Gestão'), findsOneWidget);
   });
 
+  testWidgets('T50: the operator goes back home when the server did not '
+      'complete the order, which only the customer can change', (tester) async {
+    await openHome(tester, const AdminTabBar(), ana.id);
+    await reachItems(tester);
+
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await settle(tester);
+    redemptions.outcomes.add(
+      const RedemptionOutcome(
+        status: RedemptionStatus.notCompleted,
+        reason: 'insufficient_points',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Voltar aos itens'), findsNothing);
+
+    await tester.tapButton('Voltar ao início');
+
+    expect(find.text('Gestão'), findsOneWidget);
+  });
+
   testWidgets('HU32 criterion 1: the device of the operator shows the '
       'receipt once the customer confirms', (tester) async {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
     redemptions.outcomes.add(
@@ -139,8 +165,6 @@ void main() {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
     redemptions.outcomes.add(
@@ -173,8 +197,6 @@ void main() {
     scanner.see(mariaToken, -60);
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
@@ -216,8 +238,6 @@ void main() {
     scanner.see(mariaToken, -60);
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);

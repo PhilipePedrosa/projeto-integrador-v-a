@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:conecta/core/domain/discount.dart';
 import 'package:conecta/core/domain/discount_type.dart';
+import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/core/domain/wallet.dart';
 import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
 import 'package:conecta/features/catalog/presentation/store_state.dart';
+import 'package:conecta/features/redemption/domain/customer_discount.dart';
+import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/wallet/domain/wallet_repository.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -69,6 +73,33 @@ class StoreCubit extends Cubit<StoreState> {
       ),
     );
   }
+
+  void changeQuantity(Product product, int change) {
+    final order = state.order;
+
+    emit(
+      state.copyWith(
+        order: order.withQuantity(product, order.quantityOf(product) + change),
+      ),
+    );
+  }
+
+  void toggle(Discount discount) {
+    emit(
+      state.copyWith(
+        order: state.order.toggle(
+          CustomerDiscount(
+            id: discount.id,
+            amount: discount.amount,
+            fuelName: discount.type.fuel.name,
+            validUntil: discount.validUntil,
+          ),
+        ),
+      ),
+    );
+  }
+
+  void clearOrder() => emit(state.copyWith(order: const RedemptionCart()));
 
   static DiscountProgress _progress(DiscountType type, Decimal liters) {
     final litersToNext = type.litersToNext(liters);

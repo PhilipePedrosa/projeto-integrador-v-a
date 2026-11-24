@@ -27,8 +27,9 @@ void main() {
         home: BlocProvider(
           create: (_) => ReadyToRedeemCubit(
             becomeVisible: BecomeVisible(FakeRedemptionRepository(), beacon),
+            order: sampleOrder,
           )..start(),
-          child: ReadyToRedeemPage(onClose: () => closed++),
+          child: ReadyToRedeemPage(order: sampleOrder, onClose: () => closed++),
         ),
       ),
     );
@@ -53,6 +54,16 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(ReadyToRedeemPage.wavesKey), findsOneWidget);
+  });
+
+  testWidgets('shows the items of the order with the total (T21, HU37 '
+      'criterion 4)', (tester) async {
+    await pumpPage(tester);
+
+    expect(find.text('Lavagem simples'), findsOneWidget);
+    expect(find.text('Desconto de R\$ 20,00, gasolina comum'), findsOneWidget);
+    expect(find.text('Total do pedido'), findsOneWidget);
+    expect(find.text('80,00 pts'), findsNWidgets(2));
   });
 
   testWidgets('closes from "Fechar"', (tester) async {

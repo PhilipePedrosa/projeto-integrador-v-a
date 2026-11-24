@@ -13,7 +13,10 @@ void main() {
     repository = FakeRedemptionRepository(failure: failure);
     beacon = FakePresenceBeacon(failure: beaconFailure);
 
-    return ReadyToRedeemCubit(becomeVisible: BecomeVisible(repository, beacon));
+    return ReadyToRedeemCubit(
+      becomeVisible: BecomeVisible(repository, beacon),
+      order: sampleOrder,
+    );
   }
 
   test('becomes visible with the name and the points of the customer '
@@ -24,6 +27,7 @@ void main() {
 
     expect(ready.state.presence, samplePresence);
     expect(ready.state.failure, isNull);
+    expect(repository.publishedOrders, [sampleOrder]);
   });
 
   test(

@@ -13,6 +13,7 @@ void main() {
 
   Discount discount({required DateTime validUntil, DateTime? usedAt}) {
     return Discount(
+      id: 'discount-1',
       type: discountType(gasoline),
       amount: Decimal.fromInt(20),
       earnedAt: DateTime.utc(2026, 10, 1),

@@ -1,5 +1,4 @@
 import 'package:conecta/app/app_dependencies.dart';
-import 'package:conecta/features/catalog/domain/get_products.dart';
 import 'package:conecta/features/redemption/domain/choose_redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/find_nearby_customers.dart';
 import 'package:conecta/features/redemption/domain/list_my_redemptions.dart';
@@ -12,13 +11,13 @@ import 'package:conecta/features/redemption/domain/request_redemption.dart';
 import 'package:conecta/features/redemption/presentation/awaiting_confirmation_cubit.dart';
 import 'package:conecta/features/redemption/presentation/awaiting_confirmation_page.dart';
 import 'package:conecta/features/redemption/presentation/choose_operator_cubit.dart';
+import 'package:conecta/features/redemption/presentation/customer_order_cubit.dart';
+import 'package:conecta/features/redemption/presentation/customer_order_page.dart';
 import 'package:conecta/features/redemption/presentation/nearby_customers_cubit.dart';
 import 'package:conecta/features/redemption/presentation/nearby_customers_page.dart';
 import 'package:conecta/features/redemption/presentation/operator_choice_sheet.dart';
 import 'package:conecta/features/redemption/presentation/prepare_redemption_cubit.dart';
 import 'package:conecta/features/redemption/presentation/receipt_page.dart';
-import 'package:conecta/features/redemption/presentation/redemption_items_cubit.dart';
-import 'package:conecta/features/redemption/presentation/redemption_items_page.dart';
 import 'package:conecta/features/redemption/presentation/redemption_not_completed_page.dart';
 import 'package:conecta/features/redemption/presentation/redemption_preparation.dart';
 import 'package:conecta/features/redemption/presentation/select_operator_page.dart';
@@ -47,7 +46,6 @@ class _OperatorRedemption {
 
   final AppDependencies _dependencies;
   final NavigatorState _navigator;
-  Route<void>? _itemsRoute;
 
   RequestRedemption get _requestRedemption =>
       RequestRedemption(_dependencies.redemptionRepository);
@@ -147,7 +145,7 @@ class _OperatorRedemption {
           )..start(),
           child: NearbyCustomersPage(
             operatorName: operator.name,
-            onChosen: (customer) => _chooseItems(operator, customer),
+            onChosen: (customer) => _showOrder(operator, customer),
             onCancel: _backHome,
           ),
         ),
@@ -155,24 +153,22 @@ class _OperatorRedemption {
     );
   }
 
-  void _chooseItems(RedemptionOperator operator, NearbyCustomer customer) {
-    final route = CupertinoPageRoute<void>(
-      builder: (_) => BlocProvider(
-        create: (_) => RedemptionItemsCubit(
-          getProducts: GetProducts(_dependencies.catalogRepository),
-          requestRedemption: _requestRedemption,
-          operator: operator,
-          customer: customer,
-        )..load(),
-        child: RedemptionItemsPage(
-          customer: customer,
-          onSent: (id, total) => _await(operator, customer, id, total),
+  void _showOrder(RedemptionOperator operator, NearbyCustomer customer) {
+    _navigator.push(
+      CupertinoPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) => CustomerOrderCubit(
+            requestRedemption: _requestRedemption,
+            operator: operator,
+            customer: customer,
+          ),
+          child: CustomerOrderPage(
+            customer: customer,
+            onSent: (id, total) => _await(operator, customer, id, total),
+          ),
         ),
       ),
     );
-
-    _itemsRoute = route;
-    _navigator.push(route);
   }
 
   void _await(
@@ -214,16 +210,12 @@ class _OperatorRedemption {
       return;
     }
 
-    final backToItems = outcome.status == RedemptionStatus.notCompleted;
-
     await _navigator.push(
       CupertinoPageRoute<void>(
         builder: (_) => RedemptionNotCompletedPage(
           reason: outcome.reason,
-          actionLabel: backToItems ? 'Voltar aos itens' : 'Voltar ao início',
-          onAction: backToItems
-              ? () => _navigator.popUntil((route) => route == _itemsRoute)
-              : _backHome,
+          actionLabel: 'Voltar ao início',
+          onAction: _backHome,
         ),
       ),
     );

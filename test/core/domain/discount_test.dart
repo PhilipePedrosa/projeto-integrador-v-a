@@ -9,6 +9,7 @@ void main() {
 
   Discount discount({DateTime? usedAt}) {
     return Discount(
+      id: 'discount-1',
       type: discountType(fuel('Gasolina comum', '6.29')),
       amount: Decimal.fromInt(20),
       earnedAt: DateTime.utc(2026, 10, 31, 12),

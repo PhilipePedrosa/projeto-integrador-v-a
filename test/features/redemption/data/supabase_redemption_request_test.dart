@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:conecta/features/redemption/data/supabase_redemption_repository.dart';
-import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/domain/redemption_errors.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
 import 'package:conecta/features/redemption/domain/redemption_status.dart';
@@ -12,7 +11,6 @@ import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide Presence;
 
-import '../../../support/catalog_fakes.dart';
 import '../../../support/redemption_fakes.dart';
 
 class MockSupabaseClient extends Mock implements SupabaseClient {}
@@ -72,36 +70,21 @@ void main() {
     );
   });
 
-  final cart = const RedemptionCart()
-      .withQuantity(product('Lavagem simples', '80'), 2)
-      .toggle(gasolineDiscount);
+  test('requests the redemption of the order of the customer, without sending '
+      'items (sd20, HU37 criterion 6)', () async {
+    final id = await SupabaseRedemptionRepository(client)
+        .requestRedemption(joao, mariaToken);
 
-  test(
-    'requests the redemption with the products and the discounts (sd20)',
-    () async {
-      final id = await SupabaseRedemptionRepository(client)
-          .requestRedemption(joao, mariaToken, cart);
-
-      expect(requests.single.url.path, '/rest/v1/rpc/request_redemption');
-      expect(jsonDecode(requests.single.body), {
-        'p_token': mariaToken,
-        'p_items': [
-          {'product_id': 'id-Lavagem simples', 'quantity': 2},
-          {'discount_id': 'discount-1'},
-        ],
-      });
-      expect(requests.single.headers['Authorization'], 'Bearer signed-in');
-      expect(id, 'redemption-1');
-    },
-  );
+    expect(requests.single.url.path, '/rest/v1/rpc/request_redemption');
+    expect(jsonDecode(requests.single.body), {'p_token': mariaToken});
+    expect(requests.single.headers['Authorization'], 'Bearer signed-in');
+    expect(id, 'redemption-1');
+  });
 
   test('requests in the name of the other operator with the access of that '
       'operator (HU33 criterion 2)', () async {
-    await SupabaseRedemptionRepository(client).requestRedemption(
-      joao.withAccessToken('token-of-joao'),
-      mariaToken,
-      cart,
-    );
+    await SupabaseRedemptionRepository(client)
+        .requestRedemption(joao.withAccessToken('token-of-joao'), mariaToken);
 
     expect(requests.single.headers['Authorization'], 'Bearer token-of-joao');
     expect(requests.single.headers['apikey'], 'publishable');
@@ -127,8 +110,7 @@ void main() {
     );
 
     await expectLater(
-      SupabaseRedemptionRepository(client)
-          .requestRedemption(joao, mariaToken, cart),
+      SupabaseRedemptionRepository(client).requestRedemption(joao, mariaToken),
       throwsA(isA<CustomerGone>()),
     );
   });
