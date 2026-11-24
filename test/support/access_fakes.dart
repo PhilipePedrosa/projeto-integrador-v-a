@@ -191,6 +191,7 @@ class FakeBiometricAuthenticator implements BiometricAuthenticator {
   final BiometricKind? kind;
   final bool recognizes;
   var prompts = 0;
+  var ownerConfirmations = 0;
 
   @override
   Future<BiometricKind?> availableKind() async => kind;
@@ -198,6 +199,13 @@ class FakeBiometricAuthenticator implements BiometricAuthenticator {
   @override
   Future<bool> authenticate() async {
     prompts++;
+
+    return recognizes;
+  }
+
+  @override
+  Future<bool> confirmOwner() async {
+    ownerConfirmations++;
 
     return recognizes;
   }

@@ -1,10 +1,8 @@
-import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
 import 'package:conecta/features/redemption/domain/redemption_status.dart';
 import 'package:conecta/features/redemption/domain/request_redemption.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../support/catalog_fakes.dart';
 import '../../../support/redemption_fakes.dart';
 
 void main() {
@@ -16,22 +14,19 @@ void main() {
     request = RequestRedemption(repository);
   });
 
-  test('sends the items to the customer in the name of the chosen operator '
-      '(HU31 criterion 1, HU33 criterion 2)', () async {
-    final cart = const RedemptionCart().withQuantity(
-      product('Lavagem simples', '80'),
-      1,
-    );
+  test(
+    'sends the order of the customer in the name of the chosen operator, '
+    'without choosing the items (HU37 criterion 6, HU33 criterion 2)',
+    () async {
+      final id = await request.send(
+        joao.withAccessToken('token-of-joao'),
+        mariaToken,
+      );
 
-    final id = await request.send(
-      joao.withAccessToken('token-of-joao'),
-      mariaToken,
-      cart,
-    );
-
-    expect(id, 'redemption-1');
-    expect(repository.requests, [('token-of-joao', mariaToken, cart)]);
-  });
+      expect(id, 'redemption-1');
+      expect(repository.requests, [('token-of-joao', mariaToken)]);
+    },
+  );
 
   test('cancels the pending redemption (HU31 criterion 3)', () async {
     await request.cancel(joao, 'redemption-1');

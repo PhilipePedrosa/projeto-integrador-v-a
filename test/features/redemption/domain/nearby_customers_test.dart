@@ -1,4 +1,5 @@
 import 'package:conecta/features/redemption/domain/nearby_customers.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/redemption_fakes.dart';
@@ -18,7 +19,8 @@ void main() {
 
     expect(customers.single.token, mariaToken);
     expect(customers.single.name, 'Maria S.');
-    expect(customers.single.discounts, [gasolineDiscount]);
+    expect(customers.single.items, sampleItems);
+    expect(customers.single.total, Decimal.fromInt(80));
   });
 
   test('puts the strongest signal first, by the average of the last '

@@ -24,6 +24,7 @@ final sampleWallet = Wallet(
   ],
   discounts: [
     Discount(
+      id: 'discount-1',
       type: everyTwoHundredLiters,
       amount: Decimal.fromInt(20),
       earnedAt: DateTime(2026, 10, 12, 9),
@@ -31,6 +32,7 @@ final sampleWallet = Wallet(
       usedAt: null,
     ),
     Discount(
+      id: 'discount-2',
       type: everyTwoHundredLiters,
       amount: Decimal.fromInt(20),
       earnedAt: DateTime(2026, 8, 1, 9),

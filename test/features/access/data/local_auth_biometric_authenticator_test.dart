@@ -83,6 +83,32 @@ void main() {
       },
     );
 
+    test('confirms the owner with the biometrics or, without it, with the '
+        'code of the device (HU37 criterion 7, RN40)', () async {
+      respondWith(() async => true);
+
+      expect(await authenticator().confirmOwner(), isTrue);
+      verify(
+        () => localAuth.authenticate(
+          localizedReason: 'Confirme o resgate no Conecta.',
+          biometricOnly: false,
+        ),
+      ).called(1);
+    });
+
+    test(
+      'treats a cancelled confirmation of the owner as not confirmed',
+      () async {
+        respondWith(
+          () async => throw const LocalAuthException(
+            code: LocalAuthExceptionCode.userCanceled,
+          ),
+        );
+
+        expect(await authenticator().confirmOwner(), isFalse);
+      },
+    );
+
     test('treats a cancellation or an error as not recognized', () async {
       respondWith(() async => false);
 
