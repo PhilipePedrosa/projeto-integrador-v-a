@@ -1,3 +1,5 @@
+import 'package:conecta/core/presentation/components/bar_button.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/features/operators/presentation/operator_form_fields.dart';
 import 'package:conecta/features/operators/presentation/operator_registration_cubit.dart';
 import 'package:conecta/features/operators/presentation/operator_registration_state.dart';
@@ -24,14 +26,9 @@ class AdminRegistrationPage extends StatelessWidget {
         final cubit = context.read<OperatorRegistrationCubit>();
 
         return CupertinoPageScaffold(
-          navigationBar: CupertinoNavigationBar(
-            middle: const Text('Cadastrar administrador'),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size.square(48),
-              onPressed: onSignOut,
-              child: const Text('Sair'),
-            ),
+          navigationBar: ConectaNavigationBar(
+            title: 'Cadastrar administrador',
+            actions: [BarButton.text('Sair', onPressed: onSignOut)],
           ),
           child: SafeArea(
             child: ListView(

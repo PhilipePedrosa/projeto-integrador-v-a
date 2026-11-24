@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/customer_account/domain/profile_repository.dart';
@@ -26,9 +27,7 @@ class ProfileEditPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: const CupertinoNavigationBar(
-            middle: Text('Editar dados'),
-          ),
+          navigationBar: const ConectaNavigationBar(title: 'Editar dados'),
           child: SafeArea(
             child: ListView(
               children: [

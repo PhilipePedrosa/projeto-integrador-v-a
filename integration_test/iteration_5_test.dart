@@ -1,6 +1,7 @@
 import 'package:conecta/app/admin_tab_bar.dart';
 import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/routes.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/network_proof.dart';
 import 'package:conecta/features/access/presentation/sign_in_page.dart';
@@ -94,7 +95,7 @@ void main() {
 
     expect(find.text('12 resgates'), findsOneWidget);
 
-    await tester.tap(find.byType(CupertinoNavigationBarBackButton));
+    await tester.tap(find.byType(ConectaBackButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Relatório de movimentação'));
     await tester.pumpAndSettle();
@@ -102,7 +103,7 @@ void main() {
 
     expect(sharer.files.single.mimeType, 'application/pdf');
 
-    await tester.tap(find.byType(CupertinoNavigationBarBackButton));
+    await tester.tap(find.byType(ConectaBackButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Usuários').last);
     await tester.pumpAndSettle();

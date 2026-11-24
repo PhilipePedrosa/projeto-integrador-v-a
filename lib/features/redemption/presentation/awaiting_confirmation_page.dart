@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
@@ -28,9 +29,9 @@ class AwaitingConfirmationPage extends StatelessWidget {
       builder: (context, state) => PopScope(
         canPop: false,
         child: CupertinoPageScaffold(
-          navigationBar: const CupertinoNavigationBar(
+          navigationBar: const ConectaNavigationBar(
             automaticallyImplyLeading: false,
-            middle: Text('Resgatar pontos'),
+            title: 'Resgatar pontos',
           ),
           child: SafeArea(
             child: Padding(

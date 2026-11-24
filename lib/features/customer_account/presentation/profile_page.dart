@@ -1,3 +1,5 @@
+import 'package:conecta/core/presentation/components/bar_button.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -29,16 +31,12 @@ class ProfilePage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: CupertinoNavigationBar(
-            middle: const Text('Perfil'),
-            trailing: account == null
-                ? null
-                : CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size.square(48),
-                    onPressed: () => onEdit(account),
-                    child: const Text('Editar'),
-                  ),
+          navigationBar: ConectaNavigationBar(
+            title: 'Perfil',
+            actions: [
+              if (account != null)
+                BarButton.text('Editar', onPressed: () => onEdit(account)),
+            ],
           ),
           child: SafeArea(
             child: ListView(

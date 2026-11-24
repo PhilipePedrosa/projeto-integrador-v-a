@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/large_title_scaffold.dart';
 import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -14,23 +15,26 @@ class AttendantHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
+    return LargeTitleScaffold(
+      title: 'Início',
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      child: BlocBuilder<AttendantHomeCubit, AttendantHomeState>(
-        builder: (context, state) => CustomScrollView(
-          slivers: [
-            const CupertinoSliverNavigationBar(largeTitle: Text('Início')),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: RedeemButton(onPressed: onRedeem),
-              ),
+      builder: (context, scrollController, largeTitle) =>
+          BlocBuilder<AttendantHomeCubit, AttendantHomeState>(
+            builder: (context, state) => CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                largeTitle,
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: RedeemButton(onPressed: onRedeem),
+                  ),
+                ),
+                if (state.redemptions case final redemptions?)
+                  SliverToBoxAdapter(child: _TodaysRedemptions(redemptions)),
+              ],
             ),
-            if (state.redemptions case final redemptions?)
-              SliverToBoxAdapter(child: _TodaysRedemptions(redemptions)),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }

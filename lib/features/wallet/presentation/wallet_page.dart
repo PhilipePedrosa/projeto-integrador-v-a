@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/refueling.dart';
 import 'package:conecta/core/domain/transaction_type.dart';
 import 'package:conecta/core/domain/wallet_transaction.dart';
+import 'package:conecta/core/presentation/components/large_title_scaffold.dart';
 import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
@@ -25,35 +26,41 @@ class WalletPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
+    return LargeTitleScaffold(
+      title: 'Saldo',
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      child: BlocBuilder<WalletCubit, WalletState>(
-        builder: (context, state) => NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification.metrics.extentAfter < _loadMoreDistance) {
-              _loadMore(context.read<WalletCubit>(), state.segment);
-            }
+      builder: (context, scrollController, largeTitle) =>
+          BlocBuilder<WalletCubit, WalletState>(
+            builder: (context, state) =>
+                NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.metrics.extentAfter < _loadMoreDistance) {
+                      _loadMore(context.read<WalletCubit>(), state.segment);
+                    }
 
-            return false;
-          },
-          child: CustomScrollView(
-            slivers: [
-              const CupertinoSliverNavigationBar(largeTitle: Text('Saldo')),
-              if (state.isOffline)
-                SliverToBoxAdapter(child: _OfflineNotice(state)),
-              if (state.wallet != null)
-                SliverToBoxAdapter(
-                  child: _BalanceCard(state, onRedeem: onRedeem),
+                    return false;
+                  },
+                  child: CustomScrollView(
+                    controller: scrollController,
+                    slivers: [
+                      largeTitle,
+                      if (state.isOffline)
+                        SliverToBoxAdapter(child: _OfflineNotice(state)),
+                      if (state.wallet != null)
+                        SliverToBoxAdapter(
+                          child: _BalanceCard(state, onRedeem: onRedeem),
+                        ),
+                      SliverToBoxAdapter(child: _SegmentControl(state.segment)),
+                      ...switch (state.segment) {
+                        WalletSegment.history => _history(state.transactions),
+                        WalletSegment.refuelings => _refuelings(
+                          state.refuelings,
+                        ),
+                      },
+                    ],
+                  ),
                 ),
-              SliverToBoxAdapter(child: _SegmentControl(state.segment)),
-              ...switch (state.segment) {
-                WalletSegment.history => _history(state.transactions),
-                WalletSegment.refuelings => _refuelings(state.refuelings),
-              },
-            ],
           ),
-        ),
-      ),
     );
   }
 

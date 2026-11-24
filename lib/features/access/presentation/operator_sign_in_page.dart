@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_cubit.dart';
 import 'package:conecta/features/access/presentation/operator_sign_in_state.dart';
@@ -20,8 +21,8 @@ class OperatorSignInPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: const CupertinoNavigationBar(
-            middle: Text('Entrar como operador'),
+          navigationBar: const ConectaNavigationBar(
+            title: 'Entrar como operador',
           ),
           child: SafeArea(
             child: ListView(

@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
@@ -26,7 +27,7 @@ class SettingsPage extends StatelessWidget {
 
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: const CupertinoNavigationBar(middle: Text('Ajustes')),
+      navigationBar: const ConectaNavigationBar(title: 'Ajustes'),
       child: SafeArea(
         child: Column(
           children: [

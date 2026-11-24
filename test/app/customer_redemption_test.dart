@@ -1,6 +1,7 @@
 import 'package:conecta/app/customer_tab_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/biometric_kind.dart';
+import 'package:conecta/features/catalog/presentation/store_page.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_page.dart';
 import 'package:decimal/decimal.dart';
@@ -13,6 +14,8 @@ import '../support/catalog_fakes.dart';
 import '../support/redemption_fakes.dart';
 import '../support/sign_up_driver.dart';
 import '../support/wallet_fakes.dart';
+
+final _store = find.byType(StorePage);
 
 void main() {
   late FakePreferencesRepository preferences;
@@ -80,7 +83,7 @@ void main() {
 
     await tester.tapButton('Resgatar pontos');
 
-    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(_store, findsOneWidget);
     expect(redemptions.published, 0);
   });
 
@@ -148,7 +151,7 @@ void main() {
 
     expect(beacon.stopped, 1);
     expect(redemptions.withdrawn, 1);
-    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(_store, findsOneWidget);
   });
 
   Future<void> receiveRequest(
@@ -181,7 +184,7 @@ void main() {
     await tester.tap(find.text('Concluir'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(_store, findsOneWidget);
     expect(find.text('1 item · 80,00 pontos'), findsNothing);
     expect(redemptions.withdrawn, 1);
   });
@@ -209,6 +212,6 @@ void main() {
     await tester.tap(find.text('Concluir'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(_store, findsOneWidget);
   });
 }

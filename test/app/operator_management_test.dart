@@ -1,4 +1,5 @@
 import 'package:conecta/app/admin_tab_bar.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,7 +24,7 @@ void main() {
   }
 
   Future<void> goBack(WidgetTester tester) async {
-    await tester.tap(find.byType(CupertinoNavigationBarBackButton));
+    await tester.tap(find.byType(ConectaBackButton));
     await tester.pumpAndSettle();
   }
 

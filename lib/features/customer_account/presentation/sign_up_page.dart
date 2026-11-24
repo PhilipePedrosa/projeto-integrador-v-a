@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/person_type.dart';
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/customer_account/domain/company_data.dart';
@@ -24,11 +25,11 @@ class SignUpPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: CupertinoNavigationBar(
-            middle: const Text('Criar conta'),
+          navigationBar: ConectaNavigationBar(
+            title: 'Criar conta',
             leading: state.step == SignUpStep.document
                 ? null
-                : CupertinoNavigationBarBackButton(onPressed: cubit.goBack),
+                : ConectaBackButton(onPressed: cubit.goBack),
           ),
           child: SafeArea(
             child: Column(

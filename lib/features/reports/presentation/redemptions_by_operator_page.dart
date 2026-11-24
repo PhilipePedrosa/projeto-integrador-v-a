@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/components/period_section.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -16,8 +17,8 @@ class RedemptionsByOperatorPage extends StatelessWidget {
     return BlocBuilder<RedemptionsByOperatorCubit, RedemptionsByOperatorState>(
       builder: (context, state) => CupertinoPageScaffold(
         backgroundColor: CupertinoColors.systemGroupedBackground,
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Resgates por operador'),
+        navigationBar: const ConectaNavigationBar(
+          title: 'Resgates por operador',
         ),
         child: SafeArea(
           child: ListView(

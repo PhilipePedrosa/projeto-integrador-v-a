@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:flutter/cupertino.dart';
 
 class TemporaryPasswordPage extends StatelessWidget {
@@ -23,9 +24,9 @@ class TemporaryPasswordPage extends StatelessWidget {
     final textTheme = CupertinoTheme.of(context).textTheme;
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
+      navigationBar: const ConectaNavigationBar(
         automaticallyImplyLeading: false,
-        middle: Text('Senha temporária'),
+        title: 'Senha temporária',
       ),
       child: SafeArea(
         child: Padding(

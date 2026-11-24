@@ -4,6 +4,7 @@ import 'package:conecta/app/customer_tab_bar.dart';
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/catalog/presentation/store_page.dart';
 import 'package:conecta/features/redemption/domain/operator_redemption.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
@@ -113,7 +114,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(redemptions.withdrawn, 1);
-    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(find.byType(StorePage), findsOneWidget);
   });
 
   testWidgets('an attendant finds the customer, sends the items and sees '

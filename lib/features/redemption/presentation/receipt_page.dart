@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/redemption/domain/receipt.dart';
@@ -21,9 +22,9 @@ class ReceiptPage extends StatelessWidget {
       canPop: false,
       child: CupertinoPageScaffold(
         backgroundColor: CupertinoColors.systemGroupedBackground,
-        navigationBar: const CupertinoNavigationBar(
+        navigationBar: const ConectaNavigationBar(
           automaticallyImplyLeading: false,
-          middle: Text('Resgate concluído'),
+          title: 'Resgate concluído',
         ),
         child: SafeArea(
           child: Padding(

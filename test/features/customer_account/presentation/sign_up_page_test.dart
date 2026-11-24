@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/customer_account/domain/register_customer.dart';
 import 'package:conecta/features/customer_account/domain/registration_errors.dart';
@@ -74,7 +75,7 @@ void main() {
 
     await tester.fill('CPF', '529.982.247-25');
     await tester.tapButton('Continuar');
-    await tester.tap(find.byType(CupertinoNavigationBarBackButton));
+    await tester.tap(find.byType(ConectaBackButton));
     await tester.pumpAndSettle();
 
     expect(find.text('529.982.247-25'), findsOneWidget);

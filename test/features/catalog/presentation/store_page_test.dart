@@ -1,6 +1,7 @@
 import 'package:conecta/core/domain/fuel_volume.dart';
 import 'package:conecta/core/domain/product.dart';
 import 'package:conecta/core/domain/wallet.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
@@ -54,7 +55,13 @@ void main() {
       'points cost, without any value in reais (T15, RN34)', (tester) async {
     await pumpPage(tester, products);
 
-    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ConectaLargeTitle),
+        matching: find.text('Loja de pontos'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(GridView), findsOneWidget);
     expect(find.text('Boné'), findsOneWidget);
     expect(find.text('250,00 pontos'), findsOneWidget);
@@ -134,12 +141,19 @@ void main() {
     String name, {
     int more = 0,
   }) async {
-    await tester.ensureVisible(find.text(name));
+    await Scrollable.ensureVisible(
+      tester.element(find.text(name)),
+      alignment: 0.5,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(name));
     await tester.pumpAndSettle();
     for (var i = 0; i < more; i++) {
-      await tester.ensureVisible(find.byIcon(CupertinoIcons.plus_circle));
+      await tester.scrollUntilVisible(
+        find.byIcon(CupertinoIcons.plus_circle),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(CupertinoIcons.plus_circle));
       await tester.pump();

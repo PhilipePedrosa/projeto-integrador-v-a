@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/access/presentation/change_password_cubit.dart';
 import 'package:conecta/features/access/presentation/change_password_state.dart';
@@ -20,9 +21,9 @@ class ChangePasswordPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: const CupertinoNavigationBar(
+          navigationBar: const ConectaNavigationBar(
             automaticallyImplyLeading: false,
-            middle: Text('Trocar a senha'),
+            title: 'Trocar a senha',
           ),
           child: SafeArea(
             child: ListView(

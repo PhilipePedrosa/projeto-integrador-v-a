@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/components/period_section.dart';
 import 'package:conecta/features/reports/domain/report_format.dart';
@@ -15,8 +16,8 @@ class ActivityReportPage extends StatelessWidget {
     return BlocBuilder<ActivityReportCubit, ActivityReportState>(
       builder: (context, state) => CupertinoPageScaffold(
         backgroundColor: CupertinoColors.systemGroupedBackground,
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Relatório de movimentação'),
+        navigationBar: const ConectaNavigationBar(
+          title: 'Relatório de movimentação',
         ),
         child: SafeArea(
           child: ListView(
