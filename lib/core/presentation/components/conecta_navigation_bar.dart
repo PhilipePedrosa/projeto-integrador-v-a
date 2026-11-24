@@ -13,7 +13,7 @@ class ConectaNavigationBar extends StatelessWidget
     super.key,
   });
 
-  static const _height = 52.0;
+  static const _height = 56.0;
   static const _maxTextScale = 1.235;
   static const _blurSigma = 12.0;
   static const _transparent = Color(0x00000000);
@@ -80,16 +80,17 @@ class ConectaNavigationBar extends StatelessWidget
 }
 
 class ConectaBackButton extends StatelessWidget {
-  const ConectaBackButton({this.closes = false, super.key});
+  const ConectaBackButton({this.closes = false, this.onPressed, super.key});
 
   final bool closes;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     return BarButton.icon(
       closes ? CupertinoIcons.xmark : CupertinoIcons.chevron_back,
       label: closes ? 'Fechar' : 'Voltar',
-      onPressed: () => Navigator.maybePop(context),
+      onPressed: onPressed ?? () => Navigator.maybePop(context),
     );
   }
 }

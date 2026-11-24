@@ -12,7 +12,7 @@ class BarButton extends StatelessWidget {
     super.key,
   });
 
-  static const size = 44.0;
+  static const size = 48.0;
   static const _fontSize = 17.0;
   static const _textPadding = 14.0;
   static const _stretch = 0.15;
