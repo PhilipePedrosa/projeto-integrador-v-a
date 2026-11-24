@@ -1,3 +1,5 @@
+import 'package:conecta/core/presentation/components/bar_button.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
@@ -26,15 +28,10 @@ class ReadyToRedeemPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: CupertinoNavigationBar(
+      navigationBar: ConectaNavigationBar(
         automaticallyImplyLeading: false,
-        middle: const Text('Resgatar pontos'),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size.square(48),
-          onPressed: onClose,
-          child: const Text('Fechar'),
-        ),
+        title: 'Resgatar pontos',
+        actions: [BarButton.text('Fechar', onPressed: onClose)],
       ),
       child: SafeArea(
         child: BlocBuilder<ReadyToRedeemCubit, ReadyToRedeemState>(

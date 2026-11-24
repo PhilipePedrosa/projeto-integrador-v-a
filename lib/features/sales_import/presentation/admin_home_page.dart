@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/large_title_scaffold.dart';
 import 'package:conecta/core/presentation/components/redeem_button.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/brand_colors.dart';
@@ -25,53 +26,59 @@ class AdminHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
+    return LargeTitleScaffold(
+      title: 'Início',
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      child: BlocBuilder<AdminHomeCubit, AdminHomeState>(
-        builder: (context, state) => CustomScrollView(
-          slivers: [
-            const CupertinoSliverNavigationBar(largeTitle: Text('Início')),
-            if (state.missingWeek case final week?)
-              SliverToBoxAdapter(
-                child: _ImportWarning(week: week, onImport: onOpenSalesImport),
-              ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: RedeemButton(onPressed: onRedeem),
-              ),
+      builder: (context, scrollController, largeTitle) =>
+          BlocBuilder<AdminHomeCubit, AdminHomeState>(
+            builder: (context, state) => CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                largeTitle,
+                if (state.missingWeek case final week?)
+                  SliverToBoxAdapter(
+                    child: _ImportWarning(
+                      week: week,
+                      onImport: onOpenSalesImport,
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: RedeemButton(onPressed: onRedeem),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: CupertinoListSection.insetGrouped(
+                    header: const Text('Gestão'),
+                    children: [
+                      CupertinoListTile(
+                        padding: _rowPadding,
+                        leading: const Icon(CupertinoIcons.tray_arrow_down),
+                        title: const Text('Importação de vendas'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: onOpenSalesImport,
+                      ),
+                      CupertinoListTile(
+                        padding: _rowPadding,
+                        leading: const Icon(CupertinoIcons.person_2),
+                        title: const Text('Resgates por operador'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: onOpenRedemptionsByOperator,
+                      ),
+                      CupertinoListTile(
+                        padding: _rowPadding,
+                        leading: const Icon(CupertinoIcons.doc_text),
+                        title: const Text('Relatório de movimentação'),
+                        trailing: const CupertinoListTileChevron(),
+                        onTap: onOpenActivityReport,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            SliverToBoxAdapter(
-              child: CupertinoListSection.insetGrouped(
-                header: const Text('Gestão'),
-                children: [
-                  CupertinoListTile(
-                    padding: _rowPadding,
-                    leading: const Icon(CupertinoIcons.tray_arrow_down),
-                    title: const Text('Importação de vendas'),
-                    trailing: const CupertinoListTileChevron(),
-                    onTap: onOpenSalesImport,
-                  ),
-                  CupertinoListTile(
-                    padding: _rowPadding,
-                    leading: const Icon(CupertinoIcons.person_2),
-                    title: const Text('Resgates por operador'),
-                    trailing: const CupertinoListTileChevron(),
-                    onTap: onOpenRedemptionsByOperator,
-                  ),
-                  CupertinoListTile(
-                    padding: _rowPadding,
-                    leading: const Icon(CupertinoIcons.doc_text),
-                    title: const Text('Relatório de movimentação'),
-                    trailing: const CupertinoListTileChevron(),
-                    onTap: onOpenActivityReport,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
     );
   }
 }

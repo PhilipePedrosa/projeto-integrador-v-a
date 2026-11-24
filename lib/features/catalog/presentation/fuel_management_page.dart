@@ -1,4 +1,6 @@
 import 'package:conecta/core/domain/fuel.dart';
+import 'package:conecta/core/presentation/components/bar_button.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/features/catalog/presentation/totem_cubit.dart';
 import 'package:conecta/features/catalog/presentation/totem_state.dart';
@@ -14,17 +16,15 @@ class FuelManagementPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('Totem'),
-        trailing: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size.square(48),
-          onPressed: () => onOpen(null),
-          child: const Icon(
+      navigationBar: ConectaNavigationBar(
+        title: 'Totem',
+        actions: [
+          BarButton.icon(
             CupertinoIcons.add,
-            semanticLabel: 'Adicionar combustível',
+            label: 'Adicionar combustível',
+            onPressed: () => onOpen(null),
           ),
-        ),
+        ],
       ),
       child: SafeArea(
         child: BlocBuilder<TotemCubit, TotemState>(

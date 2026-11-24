@@ -1,3 +1,5 @@
+import 'package:conecta/core/presentation/components/bar_button.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/components/initials_avatar.dart';
@@ -32,14 +34,14 @@ class OperatorDetailPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: CupertinoNavigationBar(
-            middle: const Text('Detalhe do operador'),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size.square(48),
-              onPressed: state.isBusy ? null : () => onEdit(operator),
-              child: const Text('Editar'),
-            ),
+          navigationBar: ConectaNavigationBar(
+            title: 'Detalhe do operador',
+            actions: [
+              BarButton.text(
+                'Editar',
+                onPressed: state.isBusy ? null : () => onEdit(operator),
+              ),
+            ],
           ),
           child: SafeArea(
             child: ListView(

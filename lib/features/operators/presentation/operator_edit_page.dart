@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/role.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/features/operators/domain/operator.dart';
 import 'package:conecta/features/operators/presentation/operator_edit_cubit.dart';
@@ -23,9 +24,7 @@ class OperatorEditPage extends StatelessWidget {
 
         return CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
-          navigationBar: const CupertinoNavigationBar(
-            middle: Text('Editar operador'),
-          ),
+          navigationBar: const ConectaNavigationBar(title: 'Editar operador'),
           child: SafeArea(
             child: ListView(
               children: [

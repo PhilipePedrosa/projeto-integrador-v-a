@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 
@@ -30,9 +31,9 @@ class RedemptionNotCompletedPage extends StatelessWidget {
     return PopScope(
       canPop: false,
       child: CupertinoPageScaffold(
-        navigationBar: const CupertinoNavigationBar(
+        navigationBar: const ConectaNavigationBar(
           automaticallyImplyLeading: false,
-          middle: Text('Resgatar pontos'),
+          title: 'Resgatar pontos',
         ),
         child: SafeArea(
           child: Padding(

@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/sales_import/domain/check_weekly_import.dart';
 import 'package:conecta/features/sales_import/domain/import_week.dart';
@@ -57,7 +58,13 @@ void main() {
   ) async {
     await pumpPage(tester, imported: true);
 
-    expect(find.text('Início'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ConectaLargeTitle),
+        matching: find.text('Início'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Gestão'), findsOneWidget);
 
     await tester.tap(find.text('Importação de vendas'));

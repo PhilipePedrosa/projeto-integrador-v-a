@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/features/redemption/domain/nearby_customer.dart';
 import 'package:conecta/features/redemption/presentation/customer_order_cubit.dart';
 import 'package:conecta/features/redemption/presentation/redemption_summary.dart';
@@ -23,10 +24,7 @@ class CustomerOrderPage extends StatelessWidget {
       listener: (context, state) => onSent(state.sentId!, customer.total),
       builder: (context, state) => CupertinoPageScaffold(
         backgroundColor: CupertinoColors.systemGroupedBackground,
-        navigationBar: const CupertinoNavigationBar(
-          previousPageTitle: 'Clientes',
-          middle: Text('Resgatar pontos'),
-        ),
+        navigationBar: const ConectaNavigationBar(title: 'Resgatar pontos'),
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(16),

@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/role.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/features/operators/presentation/operator_form_fields.dart';
 import 'package:conecta/features/operators/presentation/operator_registration_cubit.dart';
 import 'package:conecta/features/operators/presentation/operator_registration_state.dart';
@@ -20,9 +21,7 @@ class OperatorRegistrationPage extends StatelessWidget {
         final cubit = context.read<OperatorRegistrationCubit>();
 
         return CupertinoPageScaffold(
-          navigationBar: const CupertinoNavigationBar(
-            middle: Text('Novo operador'),
-          ),
+          navigationBar: const ConectaNavigationBar(title: 'Novo operador'),
           child: SafeArea(
             child: ListView(
               children: [

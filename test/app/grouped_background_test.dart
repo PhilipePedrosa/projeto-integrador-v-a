@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+final _scaffold = RegExp(r'(CupertinoPageScaffold|LargeTitleScaffold)\(');
+
 void main() {
   test('every page made of inset grouped lists paints the whole page with '
       'the grouped background, so the lists blend with it (RNF02)', () {
@@ -11,18 +13,17 @@ void main() {
         .where((file) => file.path.endsWith('.dart'))
         .where((file) {
           final source = file.readAsStringSync();
-          return source.contains('insetGrouped') &&
-              source.contains('CupertinoPageScaffold(');
+          return source.contains('insetGrouped') && _scaffold.hasMatch(source);
         })
         .toList();
 
     expect(pages, isNotEmpty);
     for (final page in pages) {
       final source = page.readAsStringSync();
-      final scaffolds = 'CupertinoPageScaffold('.allMatches(source).length;
+      final scaffolds = _scaffold.allMatches(source).length;
       final groupedBackgrounds = RegExp(
-        r'CupertinoPageScaffold\(\s*backgroundColor: '
-        r'CupertinoColors\.systemGroupedBackground,',
+        r'(CupertinoPageScaffold\(|LargeTitleScaffold\(\s*title: [^,]+,)'
+        r'\s*backgroundColor: CupertinoColors\.systemGroupedBackground,',
       ).allMatches(source).length;
 
       expect(groupedBackgrounds, scaffolds, reason: page.path);

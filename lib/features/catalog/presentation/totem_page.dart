@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/features/catalog/presentation/totem_cubit.dart';
 import 'package:conecta/features/catalog/presentation/totem_state.dart';
@@ -11,9 +12,7 @@ class TotemPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Totem de preços'),
-      ),
+      navigationBar: const ConectaNavigationBar(title: 'Totem de preços'),
       child: SafeArea(
         child: BlocBuilder<TotemCubit, TotemState>(
           builder: (context, state) => switch (state.fuels) {

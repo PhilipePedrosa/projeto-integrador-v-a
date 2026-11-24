@@ -1,4 +1,5 @@
 import 'package:conecta/core/domain/role.dart';
+import 'package:conecta/core/presentation/components/bar_button.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/operators/domain/operator_errors.dart';
 import 'package:conecta/features/operators/domain/register_operator.dart';
@@ -58,7 +59,7 @@ void main() {
     }
 
     expect(find.widgetWithText(CupertinoButton, 'Cadastrar'), findsOne);
-    expect(find.widgetWithText(CupertinoButton, 'Sair'), findsOne);
+    expect(find.widgetWithText(BarButton, 'Sair'), findsOne);
     expect(find.byType(CupertinoSlidingSegmentedControl<Role>), findsNothing);
   });
 

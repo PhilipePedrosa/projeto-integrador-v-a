@@ -11,6 +11,7 @@ import 'package:conecta/features/redemption/domain/redemption_status.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../support/access_fakes.dart';
 import '../support/app_dependencies.dart';
@@ -82,7 +83,7 @@ void main() {
     await enterMode(tester);
 
     expect(find.byType(HotPetroModePage), findsOneWidget);
-    expect(find.byType(CupertinoTabBar), findsNothing);
+    expect(find.byType(GlassTabBar), findsNothing);
     expect(
       tester.getTopLeft(find.text('Ricardo A.')).dy,
       lessThan(tester.getTopLeft(find.text('Maria S.')).dy),
