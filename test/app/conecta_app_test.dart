@@ -75,4 +75,32 @@ void main() {
 
     expect(currentTheme(tester).primaryColor, BrandColors.green);
   });
+
+  int defaultTextColor(WidgetTester tester) {
+    final style = DefaultTextStyle.of(
+      tester.element(find.byType(CustomerTabBar)),
+    ).style;
+
+    return style.color!.toARGB32();
+  }
+
+  testWidgets('the text without its own color, as in the segmented '
+      'controls, follows the light theme chosen by the user on a dark device '
+      '(RF47, RNF02)', (tester) async {
+    setDeviceBrightness(tester, Brightness.dark);
+    await tester.pumpWidget(app(initialTheme: AppTheme.light));
+
+    expect(defaultTextColor(tester), CupertinoColors.label.color.toARGB32());
+  });
+
+  testWidgets('the text without its own color follows the dark theme chosen '
+      'by the user on a light device (RF47, RNF02)', (tester) async {
+    setDeviceBrightness(tester, Brightness.light);
+    await tester.pumpWidget(app(initialTheme: AppTheme.dark));
+
+    expect(
+      defaultTextColor(tester),
+      CupertinoColors.label.darkColor.toARGB32(),
+    );
+  });
 }
