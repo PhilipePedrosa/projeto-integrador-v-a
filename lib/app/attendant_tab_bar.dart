@@ -2,7 +2,7 @@ import 'package:conecta/app/app_dependencies.dart';
 import 'package:conecta/app/operator_redemption.dart';
 import 'package:conecta/app/operator_settings_entry.dart';
 import 'package:conecta/app/totem_entry.dart';
-import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/core/presentation/components/glass_tab_scaffold.dart';
 import 'package:conecta/features/redemption/domain/list_my_redemptions.dart';
 import 'package:conecta/features/redemption/presentation/attendant_home_cubit.dart';
 import 'package:conecta/features/redemption/presentation/attendant_home_page.dart';
@@ -14,25 +14,12 @@ class AttendantTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoTabScaffold(
-      tabBar: CupertinoTabBar(
-        iconSize: ConectaTheme.tabIconSize,
-        inactiveColor: ConectaTheme.inactiveTabColor,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.house),
-            label: 'Início',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.gauge),
-            label: 'Totem',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.gear),
-            label: 'Ajustes',
-          ),
-        ],
-      ),
+    return GlassTabScaffold(
+      items: const [
+        GlassTabItem(icon: CupertinoIcons.house, label: 'Início'),
+        GlassTabItem(icon: CupertinoIcons.gauge, label: 'Totem'),
+        GlassTabItem(icon: CupertinoIcons.gear, label: 'Ajustes'),
+      ],
       tabBuilder: (context, index) => switch (index) {
         1 => const TotemEntry(),
         2 => const OperatorSettingsEntry(),

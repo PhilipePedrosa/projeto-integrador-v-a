@@ -3,7 +3,7 @@ import 'package:conecta/app/fuel_management_entry.dart';
 import 'package:conecta/app/operator_settings_entry.dart';
 import 'package:conecta/app/store_management_entry.dart';
 import 'package:conecta/app/users_entry.dart';
-import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/core/presentation/components/glass_tab_scaffold.dart';
 import 'package:flutter/cupertino.dart';
 
 class AdminTabBar extends StatelessWidget {
@@ -11,33 +11,14 @@ class AdminTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoTabScaffold(
-      tabBar: CupertinoTabBar(
-        iconSize: ConectaTheme.tabIconSize,
-        inactiveColor: ConectaTheme.inactiveTabColor,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.house),
-            label: 'Início',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.person_2),
-            label: 'Usuários',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.bag),
-            label: 'Loja',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.gauge),
-            label: 'Totem',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.gear),
-            label: 'Ajustes',
-          ),
-        ],
-      ),
+    return GlassTabScaffold(
+      items: const [
+        GlassTabItem(icon: CupertinoIcons.house, label: 'Início'),
+        GlassTabItem(icon: CupertinoIcons.person_2, label: 'Usuários'),
+        GlassTabItem(icon: CupertinoIcons.bag, label: 'Loja'),
+        GlassTabItem(icon: CupertinoIcons.gauge, label: 'Totem'),
+        GlassTabItem(icon: CupertinoIcons.gear, label: 'Ajustes'),
+      ],
       tabBuilder: (context, index) => switch (index) {
         1 => const UsersEntry(),
         2 => const StoreManagementEntry(),
