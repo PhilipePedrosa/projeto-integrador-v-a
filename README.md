@@ -58,9 +58,18 @@ No computador do posto, com o Windows:
    3. Copie a chave para o `STATION_KEY` do `conecta.env` e registre o segredo com `supabase secrets set STATION_KEY=<chave>`. Um aplicativo gerado com outra chave não reconhece o posto.
 3. Fixe o endereço IP desse computador no roteador. Esse endereço é o `STATION_SERVER_HOST`.
 4. No PowerShell 7 aberto como administrador, libere a porta 80 na rede privada com `New-NetFirewallRule -DisplayName "Conecta - servidor do posto" -Direction Inbound -Protocol TCP -LocalPort 80 -Profile Private -Action Allow`.
-5. No Agendador de Tarefas, crie uma tarefa que rode `pwsh -NoProfile -File C:\ConectaStation\station-server.ps1` na inicialização do computador, com a conta SYSTEM.
+5. Na mesma janela, registre e inicie a tarefa que mantém o servidor ligado:
 
-A rede Wi-Fi da loja precisa estar marcada como privada no Windows.
+   ```powershell
+   $acao = New-ScheduledTaskAction -Execute 'C:\Program Files\PowerShell\7\pwsh.exe' -Argument '-NoProfile -File C:\ConectaStation\station-server.ps1'
+   $gatilho = New-ScheduledTaskTrigger -AtStartup
+   $conta = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+   $ajustes = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+   Register-ScheduledTask -TaskName 'Conecta - servidor do posto' -Action $acao -Trigger $gatilho -Principal $conta -Settings $ajustes
+   Start-ScheduledTask -TaskName 'Conecta - servidor do posto'
+   ```
+
+A tarefa roda em segundo plano e volta a rodar sempre que o computador é ligado. A rede Wi-Fi da loja precisa estar marcada como privada no Windows.
 
 ## Testes
 
