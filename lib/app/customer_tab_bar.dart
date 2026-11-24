@@ -13,6 +13,7 @@ class CustomerTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoTabScaffold(
       tabBar: CupertinoTabBar(
+        iconSize: ConectaTheme.tabIconSize,
         inactiveColor: ConectaTheme.inactiveTabColor,
         items: const [
           BottomNavigationBarItem(

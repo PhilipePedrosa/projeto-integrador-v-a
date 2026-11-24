@@ -7,6 +7,8 @@ abstract final class ConectaTheme {
     darkColor: Color(0xFF8E8E93),
   );
 
+  static const tabIconSize = 24.0;
+
   static const secondaryTextColor = CupertinoDynamicColor.withBrightness(
     color: Color(0xFF6C6C70),
     darkColor: Color(0xFF8E8E93),

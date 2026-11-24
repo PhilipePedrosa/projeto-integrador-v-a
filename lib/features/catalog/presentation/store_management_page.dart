@@ -41,8 +41,8 @@ class StoreManagementPage extends StatelessWidget {
                       trailing: const CupertinoListTileChevron(),
                       onTap: () => onOpenProduct(product),
                     ),
-                  SizedBox(
-                    height: 48,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: CupertinoListTile(
                       leading: const Icon(CupertinoIcons.add_circled),
                       title: const Text('Adicionar produto'),
@@ -83,8 +83,8 @@ class _DiscountTypesSection extends StatelessWidget {
             trailing: const CupertinoListTileChevron(),
             onTap: () => onOpen(type),
           ),
-        SizedBox(
-          height: 48,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: CupertinoListTile(
             leading: const Icon(CupertinoIcons.add_circled),
             title: const Text('Adicionar desconto'),

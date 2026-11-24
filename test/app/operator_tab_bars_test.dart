@@ -45,6 +45,20 @@ void main() {
       expect(positions, orderedEquals([...positions]..sort()));
     });
 
+    testWidgets('the $name tab bar draws the icons 20% smaller than the '
+        'system size', (tester) async {
+      await pump(tester, tabBar, ConectaTheme.light());
+
+      final icons = find.descendant(
+        of: find.byType(CupertinoTabBar),
+        matching: find.byType(Icon),
+      );
+      expect(icons, findsNWidgets(labels.length));
+      for (final icon in icons.evaluate()) {
+        expect(tester.getSize(find.byWidget(icon.widget)), const Size(24, 24));
+      }
+    });
+
     testWidgets('the $name tab bar opens on Início', (tester) async {
       await pump(tester, tabBar, ConectaTheme.light());
 
