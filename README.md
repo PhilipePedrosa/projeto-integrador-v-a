@@ -46,20 +46,21 @@ Use o mesmo `conecta.env`, com as chaves do Supabase publicado e do posto.
 
 No computador do posto, com o Windows:
 
-1. Crie na pasta `station` o arquivo `station.key`, com a chave do posto.
+1. Instale o PowerShell 7 e copie o `station/station-server.ps1` para a pasta `C:\ConectaStation`.
+2. Crie nessa pasta o arquivo `station.key`, com a chave do posto.
    1. A chave do posto é o segredo com que o servidor assina o desafio que o aplicativo envia para confirmar a rede da loja. O mesmo valor vai no `STATION_KEY` do `conecta.env` e no segredo `STATION_KEY` das Edge Functions do Supabase publicado.
-   2. Para gerar a chave, abra o PowerShell na pasta `station` e rode o comando abaixo. Ele grava no `station.key` uma chave aleatória de 64 caracteres hexadecimais.
+   2. Para gerar a chave, abra o PowerShell na pasta `C:\ConectaStation` e rode o comando abaixo. Ele grava no `station.key` uma chave aleatória de 64 caracteres hexadecimais.
 
       ```powershell
       $bytes = [byte[]]::new(32); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); -join ($bytes | ForEach-Object { $_.ToString('x2') }) | Set-Content -NoNewline station.key
       ```
 
    3. Copie a chave para o `STATION_KEY` do `conecta.env` e registre o segredo com `supabase secrets set STATION_KEY=<chave>`. Um aplicativo gerado com outra chave não reconhece o posto.
-2. Fixe o endereço IP desse computador no roteador. Esse endereço é o `STATION_SERVER_HOST`.
-3. No PowerShell aberto como administrador, libere a porta 80 no firewall com `New-NetFirewallRule -DisplayName "Conecta - servidor do posto" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow`.
-4. Na mesma janela, rode `powershell -ExecutionPolicy Bypass -File station\station-server.ps1`.
+3. Fixe o endereço IP desse computador no roteador. Esse endereço é o `STATION_SERVER_HOST`.
+4. No PowerShell 7 aberto como administrador, libere a porta 80 na rede privada com `New-NetFirewallRule -DisplayName "Conecta - servidor do posto" -Direction Inbound -Protocol TCP -LocalPort 80 -Profile Private -Action Allow`.
+5. No Agendador de Tarefas, crie uma tarefa que rode `pwsh -NoProfile -File C:\ConectaStation\station-server.ps1` na inicialização do computador, com a conta SYSTEM.
 
-O servidor fica ativo enquanto a janela estiver aberta.
+A rede Wi-Fi da loja precisa estar marcada como privada no Windows.
 
 ## Testes
 
