@@ -65,6 +65,7 @@ Future<void> main() async {
   final stationNetworkVerifier = HttpStationNetworkVerifier(
     http.Client(),
     key: const String.fromEnvironment('STATION_KEY'),
+    host: const String.fromEnvironment('STATION_SERVER_HOST'),
   );
   final dependencies = AppDependencies(
     authRepository: authRepository,
