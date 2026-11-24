@@ -166,7 +166,7 @@ void main() {
 
     expect(
       tester.getSemantics(find.bySemanticsLabel('Saldo').first),
-      containsSemantics(
+      isSemantics(
         label: 'Saldo',
         isButton: true,
         hasSelectedState: true,
@@ -175,7 +175,7 @@ void main() {
     );
     expect(
       tester.getSemantics(find.bySemanticsLabel('Loja').first),
-      containsSemantics(
+      isSemantics(
         label: 'Loja',
         isButton: true,
         hasSelectedState: true,

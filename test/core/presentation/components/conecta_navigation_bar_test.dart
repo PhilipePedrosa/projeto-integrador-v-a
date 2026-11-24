@@ -1,5 +1,6 @@
 import 'package:conecta/core/presentation/components/bar_button.dart';
 import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
+import 'package:conecta/core/presentation/components/large_title_scaffold.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -238,7 +239,25 @@ void main() {
 
   testWidgets('a large title scrolls away and the bar shows the title in its '
       'place', (tester) async {
-    await tester.pumpWidget(_app(const _LargeTitlePage()));
+    await tester.pumpWidget(
+      _app(
+        LargeTitleScaffold(
+          title: 'Saldo',
+          builder: (context, scrollController, largeTitle) => CustomScrollView(
+            controller: scrollController,
+            slivers: [
+              largeTitle,
+              SliverList.list(
+                children: [
+                  for (var row = 0; row < 30; row++)
+                    SizedBox(height: 44, child: Text('Linha $row')),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
 
     expect(find.text('Saldo'), findsWidgets);
     final largeTitle = find.descendant(
@@ -269,43 +288,4 @@ void main() {
     expect(find.byType(GlassAppBar), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-}
-
-class _LargeTitlePage extends StatefulWidget {
-  const _LargeTitlePage();
-
-  @override
-  State<_LargeTitlePage> createState() => _LargeTitlePageState();
-}
-
-class _LargeTitlePageState extends State<_LargeTitlePage> {
-  final _title = GlassLargeTitleController();
-
-  @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      navigationBar: ConectaNavigationBar(
-        title: 'Saldo',
-        largeTitleController: _title,
-      ),
-      child: CustomScrollView(
-        controller: _title.scrollController,
-        slivers: [
-          ConectaLargeTitle('Saldo', controller: _title),
-          SliverList.list(
-            children: [
-              for (var row = 0; row < 30; row++)
-                SizedBox(height: 44, child: Text('Linha $row')),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
