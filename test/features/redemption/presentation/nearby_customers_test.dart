@@ -148,7 +148,11 @@ void main() {
     await pumpPage(
       tester,
       present: {
-        mariaToken: const CounterCustomer(name: 'Cerrado Log', discounts: []),
+        mariaToken: CounterCustomer(
+          name: 'Cerrado Log',
+          items: maria.items,
+          total: maria.total,
+        ),
       },
     );
 

@@ -79,11 +79,18 @@ void main() {
           redemptionRepository: redemptions,
           presenceBeacon: beacon,
           biometricAuthenticator: FakeBiometricAuthenticator(),
+          catalogRepository: FakeCatalogRepository([], [
+            product('Lavagem simples', '80'),
+          ]),
         ),
         CupertinoApp(theme: ConectaTheme.light(), home: const CustomerTabBar()),
       ),
     );
     await tester.pumpAndSettle();
+    await tester.tapButton('Resgatar pontos');
+    await tester.tap(find.text('Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tapButton('Adicionar ao pedido');
     await tester.tapButton('Resgatar pontos');
     await tester.tapButton('Pular');
     await tester.tap(find.widgetWithText(CupertinoButton, 'Continuar'));
@@ -104,7 +111,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(redemptions.withdrawn, 1);
-    expect(find.text('Pontos disponíveis'), findsOneWidget);
+    expect(find.text('Loja de pontos'), findsOneWidget);
   });
 
   testWidgets('an attendant finds the customer, sends the items and sees '
@@ -143,8 +150,6 @@ void main() {
     scanner.see(mariaToken, -60);
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Mais 1 Lavagem simples'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);

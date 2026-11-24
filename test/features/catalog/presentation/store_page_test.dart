@@ -6,6 +6,7 @@ import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
 import 'package:conecta/features/catalog/presentation/store_cubit.dart';
 import 'package:conecta/features/catalog/presentation/store_page.dart';
+import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,7 +18,7 @@ import '../../../support/wallet_fakes.dart';
 
 void main() {
   final ethanolDiscount = discountType(ethanol);
-  var redemptions = 0;
+  var orders = <RedemptionCart>[];
 
   Future<void> pumpPage(
     WidgetTester tester,
@@ -40,7 +41,7 @@ void main() {
             walletRepository: FakeWalletRepository(stored: wallet),
             now: () => DateTime(2026, 11, 12, 20),
           )..load(),
-          child: StorePage(onRedeem: () => redemptions++),
+          child: StorePage(onRedeem: orders.add),
         ),
       ),
     );
@@ -111,26 +112,76 @@ void main() {
     expect(find.text('68,00 pts'), findsOneWidget);
     expect(
       find.text(
-        'O resgate é feito no posto. Toque em Resgatar pontos perto do '
-        'frentista e confirme no seu aparelho.',
+        'O resgate é feito no posto. Adicione o item ao pedido e toque em '
+        'Resgatar pontos, na loja, perto do frentista.',
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('starts the redemption from the item of the store (T16, HU29)', (
+  Future<void> addToOrder(
+    WidgetTester tester,
+    String name, {
+    int more = 0,
+  }) async {
+    await tester.ensureVisible(find.text(name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(name));
+    await tester.pumpAndSettle();
+    for (var i = 0; i < more; i++) {
+      await tester.tap(find.bySemanticsLabel('Aumentar a quantidade'));
+      await tester.pump();
+    }
+    await tester.tapButton('Adicionar ao pedido');
+  }
+
+  testWidgets('the customer chooses products and discounts, and the store '
+      'shows the total of the order and "Resgatar pontos" (HU37 criterion 2)', (
     tester,
   ) async {
-    redemptions = 0;
+    orders = [];
     await pumpPage(tester, products, wallet: sampleWallet);
 
-    await tester.ensureVisible(find.text('Caneca'));
+    await tester.tap(find.text('Disponível'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Caneca'));
-    await tester.pumpAndSettle();
+    await addToOrder(tester, 'Caneca');
+
+    expect(find.text('No pedido'), findsOneWidget);
+    expect(find.text('1× no pedido'), findsOneWidget);
+    expect(find.text('2 itens · 180,50 pontos'), findsOneWidget);
+
     await tester.tapButton('Resgatar pontos');
 
-    expect(redemptions, 1);
+    expect(orders.single.total, Decimal.parse('180.5'));
+    expect(orders.single.discounts, hasLength(1));
+  });
+
+  testWidgets('the item of the store changes the quantity before adding it '
+      'to the order (T16, HU37 criterion 2)', (tester) async {
+    await pumpPage(tester, products, wallet: sampleWallet);
+
+    await addToOrder(tester, 'Caneca', more: 1);
+
+    expect(find.text('2× no pedido'), findsOneWidget);
+    expect(find.text('2 itens · 361,00 pontos'), findsOneWidget);
+  });
+
+  testWidgets('disables "Resgatar pontos" and warns when the order passes '
+      'the balance (HU37 criterion 3, RN38A)', (tester) async {
+    orders = [];
+    await pumpPage(tester, products, wallet: sampleWallet);
+
+    await addToOrder(tester, 'Boné');
+
+    expect(
+      find.text('Os seus pontos não bastam para este pedido.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Resgatar pontos'));
+    await tester.pumpAndSettle();
+
+    expect(orders, isEmpty);
   });
 
   testWidgets('tells the points missing when the balance is not enough', (

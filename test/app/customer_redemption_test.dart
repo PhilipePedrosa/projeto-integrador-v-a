@@ -1,11 +1,14 @@
 import 'package:conecta/app/customer_tab_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
+import 'package:decimal/decimal.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/access_fakes.dart';
 import '../support/app_dependencies.dart';
+import '../support/catalog_fakes.dart';
 import '../support/redemption_fakes.dart';
 import '../support/sign_up_driver.dart';
 import '../support/wallet_fakes.dart';
@@ -20,6 +23,7 @@ void main() {
     WidgetTester tester, {
     bool tutorialSeen = false,
     PermissionState state = PermissionState.requestable,
+    BiometricKind? biometricKind = BiometricKind.faceId,
   }) async {
     preferences = FakePreferencesRepository(tutorialSeen: tutorialSeen);
     permissions = FakeRedemptionPermissions(state: state);
@@ -34,7 +38,12 @@ void main() {
           redemptionPermissions: permissions,
           redemptionRepository: redemptions,
           presenceBeacon: beacon,
-          biometricAuthenticator: FakeBiometricAuthenticator(),
+          biometricAuthenticator: FakeBiometricAuthenticator(
+            kind: biometricKind,
+          ),
+          catalogRepository: FakeCatalogRepository([], [
+            product('Lavagem simples', '80'),
+          ]),
         ),
         CupertinoApp(theme: ConectaTheme.light(), home: const CustomerTabBar()),
       ),
@@ -47,12 +56,38 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
+  Future<void> orderTheWash(WidgetTester tester) async {
+    await tester.tapButton('Resgatar pontos');
+    await tester.tap(find.text('Lavagem simples'));
+    await tester.pumpAndSettle();
+    await tester.tapButton('Adicionar ao pedido');
+  }
+
+  Future<void> redeem(WidgetTester tester) async {
+    await orderTheWash(tester);
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Resgatar pontos'));
+    await tester.pump();
+    await settle(tester);
+  }
+
+  testWidgets('HU37 criterion 1: "Resgatar pontos" in Saldo opens the store', (
+    tester,
+  ) async {
+    await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
+
+    await tester.tapButton('Resgatar pontos');
+
+    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(redemptions.published, 0);
+  });
+
   testWidgets('HU28 criterion 1 and 2: the first redemption shows the '
       'tutorial and the explanation before the request of the system', (
     tester,
   ) async {
     await openSaldo(tester);
 
+    await orderTheWash(tester);
     await tester.tapButton('Resgatar pontos');
     expect(find.text('Resgate por proximidade'), findsOneWidget);
 
@@ -75,44 +110,50 @@ void main() {
       state: PermissionState.permanentlyDenied,
     );
 
+    await orderTheWash(tester);
     await tester.tapButton('Resgatar pontos');
 
     expect(find.text('Permita o Bluetooth'), findsOneWidget);
     expect(find.text('Abrir Ajustes'), findsOneWidget);
   });
 
-  testWidgets('HU29 criterion 1: "Resgatar pontos" makes the device visible '
-      'with the waves', (tester) async {
+  testWidgets('HU29 criterion 1 and HU37 criterion 4: "Resgatar pontos" '
+      'makes the device visible with the waves and the order', (tester) async {
     await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Resgatar pontos'));
-    await tester.pump();
-    await settle(tester);
+    await redeem(tester);
 
     expect(beacon.started, [samplePresence.token]);
+    expect(redemptions.publishedOrders.single.total, Decimal.fromInt(80));
     expect(find.text('Aproxime-se do frentista'), findsOneWidget);
+    expect(find.text('Lavagem simples'), findsOneWidget);
+    expect(find.text('80,00 pts'), findsWidgets);
   });
 
   testWidgets('HU29 criterion 2: leaving the screen stops the announcement '
       'and invalidates the identifier', (tester) async {
     await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Resgatar pontos'));
-    await tester.pump();
-    await settle(tester);
+    await redeem(tester);
     await tester.tap(find.text('Fechar'));
     await tester.pumpAndSettle();
 
     expect(beacon.stopped, 1);
     expect(redemptions.withdrawn, 1);
-    expect(find.text('Pontos disponíveis'), findsOneWidget);
+    expect(find.text('Loja de pontos'), findsOneWidget);
   });
 
-  Future<void> receiveRequest(WidgetTester tester) async {
-    await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Resgatar pontos'));
-    await tester.pump();
-    await settle(tester);
+  Future<void> receiveRequest(
+    WidgetTester tester, {
+    BiometricKind? biometricKind = BiometricKind.faceId,
+  }) async {
+    await openSaldo(
+      tester,
+      tutorialSeen: true,
+      state: PermissionState.granted,
+      biometricKind: biometricKind,
+    );
+    await redeem(tester);
     redemptions.incoming.add('redemption-1');
     await settle(tester);
   }
@@ -121,7 +162,7 @@ void main() {
       'and sees the receipt', (tester) async {
     await receiveRequest(tester);
 
-    expect(find.text('João P. solicitou um resgate'), findsOneWidget);
+    expect(find.text('João P. vai entregar os itens abaixo'), findsOneWidget);
 
     await tester.tap(find.text('Confirmar com Face ID'));
     await settle(tester);
@@ -132,8 +173,19 @@ void main() {
     await tester.tap(find.text('Concluir'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pontos disponíveis'), findsOneWidget);
+    expect(find.text('Loja de pontos'), findsOneWidget);
+    expect(find.text('1 item · 80,00 pontos'), findsNothing);
     expect(redemptions.withdrawn, 1);
+  });
+
+  testWidgets('HU37 criterion 7: without the biometrics, the customer '
+      'confirms with the code of the device', (tester) async {
+    await receiveRequest(tester, biometricKind: null);
+
+    await tester.tap(find.text('Confirmar com o código do aparelho'));
+    await settle(tester);
+
+    expect(redemptions.confirmed, ['redemption-1']);
   });
 
   testWidgets('HU32 criterion 3: the refusal shows that the redemption was '
@@ -149,6 +201,6 @@ void main() {
     await tester.tap(find.text('Concluir'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pontos disponíveis'), findsOneWidget);
+    expect(find.text('Loja de pontos'), findsOneWidget);
   });
 }
