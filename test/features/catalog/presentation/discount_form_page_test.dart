@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/catalog_fakes.dart';
+import '../../../support/list_tile_alignment.dart';
 import '../../../support/sign_up_driver.dart';
 
 void main() {
@@ -46,6 +47,12 @@ void main() {
     await tester.tap(find.text('Gasolina comum').last);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('centers the title of each row (RNF02)', (tester) async {
+    await pumpPage(tester);
+
+    expectListTileTitlesCentered(tester);
+  });
 
   testWidgets('asks for the amount, the fuel, the milestone, the validity and '
       'the accumulation (T41)', (tester) async {

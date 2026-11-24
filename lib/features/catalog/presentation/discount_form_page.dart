@@ -38,8 +38,8 @@ class DiscountFormPage extends StatelessWidget {
                       keyboardType: _decimalKeyboard,
                       onChanged: cubit.enterAmount,
                     ),
-                    SizedBox(
-                      height: 48,
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
                       child: CupertinoListTile(
                         title: const Text('Combustível'),
                         additionalInfo: Text(state.fuelName ?? 'Escolher'),
@@ -60,8 +60,8 @@ class DiscountFormPage extends StatelessWidget {
                       onChanged: cubit.enterValidity,
                     ),
                     MergeSemantics(
-                      child: SizedBox(
-                        height: 48,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
                         child: CupertinoListTile(
                           title: const Text('Não acumula'),
                           trailing: CupertinoSwitch(

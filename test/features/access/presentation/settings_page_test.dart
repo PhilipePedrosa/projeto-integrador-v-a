@@ -15,6 +15,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/access_fakes.dart';
+import '../../../support/list_tile_alignment.dart';
 
 void main() {
   late SettingsCubit settings;
@@ -71,6 +72,12 @@ void main() {
       matching: find.byIcon(CupertinoIcons.check_mark),
     );
   }
+
+  testWidgets('centers the title of each row (RNF02)', (tester) async {
+    await pumpPage(tester);
+
+    expectListTileTitlesCentered(tester);
+  });
 
   testWidgets('offers the automatic, light and dark themes, with the '
       'automatic one chosen (RF47)', (tester) async {

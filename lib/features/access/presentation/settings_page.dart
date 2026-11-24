@@ -37,8 +37,8 @@ class SettingsPage extends StatelessWidget {
                     children: [
                       for (final MapEntry(key: theme, value: label)
                           in _themeLabels.entries)
-                        SizedBox(
-                          height: 48,
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
                           child: CupertinoListTile(
                             title: Text(label),
                             trailing: settings.state == theme
@@ -111,8 +111,8 @@ class _BiometricSectionState extends State<_BiometricSection> {
     return CupertinoListSection.insetGrouped(
       header: const Text('Login'),
       children: [
-        SizedBox(
-          height: 48,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
           child: CupertinoListTile(
             title: Text('Entrar com ${biometricName(kind)}'),
             trailing: CupertinoSwitch(
