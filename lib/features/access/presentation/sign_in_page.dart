@@ -30,6 +30,7 @@ class SignInPage extends StatelessWidget {
             state.operatorAccess && state.accessMode == AccessMode.operator;
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           child: SafeArea(
             child: Column(
               children: [

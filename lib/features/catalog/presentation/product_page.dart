@@ -34,6 +34,7 @@ class ProductPage extends StatelessWidget {
     );
 
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(middle: Text(product.name)),
       child: SafeArea(
         child: ListView(

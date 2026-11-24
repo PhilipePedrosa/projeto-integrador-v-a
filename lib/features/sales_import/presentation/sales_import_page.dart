@@ -43,6 +43,7 @@ class SalesImportPage extends StatelessWidget {
         );
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: const CupertinoNavigationBar(
             middle: Text('Importação'),
           ),

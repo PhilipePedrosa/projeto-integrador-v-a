@@ -31,6 +31,7 @@ class RedemptionItemsPage extends StatelessWidget {
         final cubit = context.read<RedemptionItemsCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: const CupertinoNavigationBar(
             previousPageTitle: 'Clientes',
             middle: Text('Resgatar pontos'),

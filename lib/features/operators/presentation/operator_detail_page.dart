@@ -31,6 +31,7 @@ class OperatorDetailPage extends StatelessWidget {
         final operator = state.operator;
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
             middle: const Text('Detalhe do operador'),
             trailing: CupertinoButton(

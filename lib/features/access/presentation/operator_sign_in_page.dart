@@ -19,6 +19,7 @@ class OperatorSignInPage extends StatelessWidget {
         final cubit = context.read<OperatorSignInCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: const CupertinoNavigationBar(
             middle: Text('Entrar como operador'),
           ),

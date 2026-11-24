@@ -26,6 +26,7 @@ class WalletPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       child: BlocBuilder<WalletCubit, WalletState>(
         builder: (context, state) => NotificationListener<ScrollNotification>(
           onNotification: (notification) {
