@@ -1,6 +1,6 @@
 # Conecta Hot Petro
 
-Aplicativo de fidelidade do Hot Petro Auto Posto, em Flutter, para o iOS 27 ou superior e o Android 14 ou superior. Projeto Integrador V-A do curso de Análise e Desenvolvimento de Sistemas da PUC Goiás.
+Aplicativo de fidelidade do Hot Petro Auto Posto, em Flutter, para o iOS 26 ou superior e o Android 14 ou superior. Projeto Integrador V-A do curso de Análise e Desenvolvimento de Sistemas da PUC Goiás.
 
 ## Pré-requisitos
 
