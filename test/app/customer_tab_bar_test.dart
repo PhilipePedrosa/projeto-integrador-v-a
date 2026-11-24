@@ -2,6 +2,7 @@ import 'package:conecta/app/customer_tab_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../support/app_dependencies.dart';
 import '../support/wallet_fakes.dart';
@@ -37,12 +38,15 @@ void main() {
     await tester.pumpWidget(_withTheme(ConectaTheme.light()));
 
     final icons = find.descendant(
-      of: find.byType(CupertinoTabBar),
+      of: find.byType(GlassTabBar),
       matching: find.byType(Icon),
     );
-    expect(icons, findsNWidgets(5));
+    expect(
+      icons.evaluate().map((icon) => (icon.widget as Icon).icon).toSet(),
+      hasLength(5),
+    );
     for (final icon in icons.evaluate()) {
-      expect(tester.getSize(find.byWidget(icon.widget)), const Size(24, 24));
+      expect(icon.size, const Size(24, 24));
     }
   });
 
@@ -50,7 +54,7 @@ void main() {
     await tester.pumpWidget(_withTheme(ConectaTheme.light()));
 
     expect(
-      tester.widget<CupertinoTabBar>(find.byType(CupertinoTabBar)).currentIndex,
+      tester.widget<GlassTabBar>(find.byType(GlassTabBar)).selectedIndex,
       0,
     );
   });
@@ -77,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<CupertinoTabBar>(find.byType(CupertinoTabBar)).currentIndex,
+      tester.widget<GlassTabBar>(find.byType(GlassTabBar)).selectedIndex,
       2,
     );
   });

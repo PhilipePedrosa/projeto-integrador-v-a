@@ -9,6 +9,7 @@ import 'package:conecta/features/access/presentation/sign_in_page.dart';
 import 'package:conecta/features/access/presentation/sign_in_state.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../support/access_fakes.dart';
 import '../support/app_dependencies.dart';
@@ -55,7 +56,7 @@ void main() {
     expect(auth.proofs, [same(proof)]);
     expect(find.byType(AttendantTabBar), findsOneWidget);
     expect(
-      tester.widget<CupertinoTabBar>(find.byType(CupertinoTabBar)).currentIndex,
+      tester.widget<GlassTabBar>(find.byType(GlassTabBar)).selectedIndex,
       0,
     );
   });

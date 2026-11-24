@@ -5,6 +5,7 @@ import 'package:conecta/features/access/domain/sign_in_errors.dart';
 import 'package:conecta/features/customer_account/presentation/sign_up_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../support/access_fakes.dart';
 import '../support/app_dependencies.dart';
@@ -41,7 +42,7 @@ void main() {
 
     expect(find.byType(CustomerTabBar), findsOneWidget);
     expect(
-      tester.widget<CupertinoTabBar>(find.byType(CupertinoTabBar)).currentIndex,
+      tester.widget<GlassTabBar>(find.byType(GlassTabBar)).selectedIndex,
       0,
     );
     expect(find.byType(CupertinoNavigationBarBackButton), findsNothing);
