@@ -31,6 +31,21 @@ void main() {
     },
   );
 
+  testWidgets('draws the tab icons 20% smaller than the system size', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_withTheme(ConectaTheme.light()));
+
+    final icons = find.descendant(
+      of: find.byType(CupertinoTabBar),
+      matching: find.byType(Icon),
+    );
+    expect(icons, findsNWidgets(5));
+    for (final icon in icons.evaluate()) {
+      expect(tester.getSize(find.byWidget(icon.widget)), const Size(24, 24));
+    }
+  });
+
   testWidgets('opens on the Saldo tab', (tester) async {
     await tester.pumpWidget(_withTheme(ConectaTheme.light()));
 
