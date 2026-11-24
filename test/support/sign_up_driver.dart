@@ -1,3 +1,4 @@
+import 'package:conecta/core/presentation/components/bar_button.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,7 +17,12 @@ extension SignUpDriver on WidgetTester {
   }
 
   Future<void> tapButton(String label) async {
-    final button = find.widgetWithText(CupertinoButton, label);
+    final button = find.ancestor(
+      of: find.text(label),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is CupertinoButton || widget is BarButton,
+      ),
+    );
 
     FocusManager.instance.primaryFocus?.unfocus();
     await pumpAndSettle();

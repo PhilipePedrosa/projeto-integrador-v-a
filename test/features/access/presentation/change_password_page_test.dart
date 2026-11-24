@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/role.dart';
 import 'package:conecta/core/domain/session.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/change_temporary_password.dart';
 import 'package:conecta/features/access/presentation/change_password_cubit.dart';
@@ -71,7 +72,7 @@ void main() {
     }
 
     expect(find.byType(CupertinoFormSection), findsNWidgets(2));
-    expect(find.byType(CupertinoNavigationBarBackButton), findsNothing);
+    expect(find.byType(ConectaBackButton), findsNothing);
   });
 
   testWidgets('reports the new session', (tester) async {

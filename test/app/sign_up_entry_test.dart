@@ -1,8 +1,8 @@
 import 'package:conecta/app/conecta_app.dart';
 import 'package:conecta/app/customer_tab_bar.dart';
 import 'package:conecta/app/routes.dart';
+import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/features/customer_account/domain/registration_errors.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -46,7 +46,7 @@ void main() {
       tester.widget<GlassTabBar>(find.byType(GlassTabBar)).selectedIndex,
       0,
     );
-    expect(find.byType(CupertinoNavigationBarBackButton), findsNothing);
+    expect(find.byType(ConectaBackButton), findsNothing);
   });
 
   testWidgets('HU08 criterion 4: the app tells that the CPF already has an '
