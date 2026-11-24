@@ -10,18 +10,9 @@ void main() {
   group('iOS (RNF22)', () {
     final plist = normalized('ios/Runner/Info.plist');
 
-    test('allows plain HTTP only to the station server', () {
-      expect(
-        plist,
-        contains(
-          '<key>NSAppTransportSecurity</key> <dict> '
-          '<key>NSExceptionDomains</key> <dict> '
-          '<key>10.1.1.22</key> <dict> '
-          '<key>NSExceptionAllowsInsecureHTTPLoads</key> <true/> '
-          '</dict> </dict> </dict>',
-        ),
-      );
-      expect(plist, isNot(contains('NSAllowsArbitraryLoads')));
+    test('keeps App Transport Security without exceptions, because it does '
+        'not apply to the IP address of the station server', () {
+      expect(plist, isNot(contains('NSAppTransportSecurity')));
     });
 
     test('explains the use of the local network', () {
@@ -37,6 +28,8 @@ void main() {
   });
 
   group('Android (RNF22)', () {
+    final gradle = normalized('android/app/build.gradle.kts');
+
     test('uses the network security config', () {
       expect(
         normalized('android/app/src/main/AndroidManifest.xml'),
@@ -46,17 +39,51 @@ void main() {
       );
     });
 
-    test('allows plain HTTP only to the station server', () {
+    test('keeps no fixed address of the station server in the resources', () {
       expect(
-        normalized('android/app/src/main/res/xml/network_security_config.xml'),
+        File('android/app/src/main/res/xml/network_security_config.xml')
+            .existsSync(),
+        isFalse,
+      );
+    });
+
+    test('allows plain HTTP only to the station server of the build '
+        'configuration', () {
+      expect(gradle, contains('dartDefines["STATION_SERVER_HOST"]'));
+      expect(
+        gradle,
         contains(
           '<network-security-config> '
           '<base-config cleartextTrafficPermitted="false" /> '
-          '<domain-config cleartextTrafficPermitted="true"> '
-          '<domain includeSubdomains="false">10.1.1.22</domain> '
-          '</domain-config> </network-security-config>',
+          '\$stationDomain</network-security-config>',
         ),
       );
+      expect(
+        gradle,
+        contains(
+          '<domain-config cleartextTrafficPermitted="true"> '
+          '<domain includeSubdomains="false">\$stationServerHost</domain> '
+          '</domain-config> ',
+        ),
+      );
+    });
+  });
+
+  group('Build configuration (RN19)', () {
+    test('lists the keys of the build in the example file', () {
+      expect(
+        File('conecta.env.example').readAsLinesSync(),
+        containsAll([
+          'SUPABASE_URL=',
+          'SUPABASE_PUBLISHABLE_KEY=',
+          'STATION_KEY=',
+          'STATION_SERVER_HOST=',
+        ]),
+      );
+    });
+
+    test('keeps the real configuration out of Git', () {
+      expect(File('.gitignore').readAsLinesSync(), contains('conecta.env'));
     });
   });
 }

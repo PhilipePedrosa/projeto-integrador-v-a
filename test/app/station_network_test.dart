@@ -23,6 +23,7 @@ void main() {
     final verifier = HttpStationNetworkVerifier(
       MockClient((request) => station(request.url.queryParameters['nonce']!)),
       key: key,
+      host: '192.0.2.10',
       timeout: const Duration(milliseconds: 50),
     );
 
