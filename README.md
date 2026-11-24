@@ -30,6 +30,7 @@ O `supabase start` aplica as migrações e o seed. No emulador do Android, troqu
 |---|---|---|
 | `admin` | Administrador | `123123` (trocada no primeiro login) |
 | `frentista` | Frentista | `123123` (trocada no primeiro login) |
+| `529.982.247-25` | Cliente | `123123` |
 
 Os operadores só entram com o servidor do posto ligado.
 
