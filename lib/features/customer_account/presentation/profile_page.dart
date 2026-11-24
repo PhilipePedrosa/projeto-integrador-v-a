@@ -28,6 +28,7 @@ class ProfilePage extends StatelessWidget {
         final account = context.watch<AccountCubit>().state.account;
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
             middle: const Text('Perfil'),
             trailing: account == null

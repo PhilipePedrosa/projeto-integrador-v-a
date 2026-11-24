@@ -24,6 +24,7 @@ class DiscountFormPage extends StatelessWidget {
         final cubit = context.read<DiscountFormCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
             middle: Text(state.editing ? 'Desconto' : 'Novo desconto'),
           ),

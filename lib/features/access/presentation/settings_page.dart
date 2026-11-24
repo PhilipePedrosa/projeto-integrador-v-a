@@ -25,6 +25,7 @@ class SettingsPage extends StatelessWidget {
     final settings = context.watch<SettingsCubit>();
 
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: const CupertinoNavigationBar(middle: Text('Ajustes')),
       child: SafeArea(
         child: Column(

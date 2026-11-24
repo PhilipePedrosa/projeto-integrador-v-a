@@ -19,6 +19,7 @@ class ChangePasswordPage extends StatelessWidget {
         final cubit = context.read<ChangePasswordCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: const CupertinoNavigationBar(
             automaticallyImplyLeading: false,
             middle: Text('Trocar a senha'),

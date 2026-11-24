@@ -15,6 +15,7 @@ class AttendantHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       child: BlocBuilder<AttendantHomeCubit, AttendantHomeState>(
         builder: (context, state) => CustomScrollView(
           slivers: [

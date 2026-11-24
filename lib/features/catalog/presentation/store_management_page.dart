@@ -20,6 +20,7 @@ class StoreManagementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: const CupertinoNavigationBar(middle: Text('Loja')),
       child: SafeArea(
         child: BlocBuilder<ProductsCubit, List<Product>?>(

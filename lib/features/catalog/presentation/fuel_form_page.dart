@@ -24,6 +24,7 @@ class FuelFormPage extends StatelessWidget {
         final cubit = context.read<FuelFormCubit>();
 
         return CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
             middle: Text(state.editing ? 'Combustível' : 'Novo combustível'),
           ),
