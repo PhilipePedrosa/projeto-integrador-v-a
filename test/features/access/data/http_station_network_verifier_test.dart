@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 const key = 'shared-station-key';
+const host = '192.0.2.10';
 
 String sign(String nonce) {
   return Hmac(sha256, utf8.encode(key)).convert(utf8.encode(nonce)).toString();
@@ -21,6 +22,7 @@ void main() {
   HttpStationNetworkVerifier verifier(
     Future<http.Response> Function(Uri uri) respond, {
     String stationKey = key,
+    String stationHost = host,
     Duration timeout = HttpStationNetworkVerifier.defaultTimeout,
   }) {
     requests.clear();
@@ -32,6 +34,7 @@ void main() {
         return respond(request.url);
       }),
       key: stationKey,
+      host: stationHost,
       random: Random(7),
       now: () => now,
       timeout: timeout,
@@ -39,15 +42,26 @@ void main() {
   }
 
   test('sends a nonce made of the timestamp and 32 random bytes to the '
-      'station server (RN19)', () async {
+      'configured station server (RN19)', () async {
     await verifier((uri) async => http.Response('', 404)).getProof();
 
     final uri = requests.single;
     final [timestamp, random] = uri.queryParameters['nonce']!.split('.');
 
-    expect(uri.replace(query: ''), Uri.parse('http://10.1.1.22/challenge?'));
+    expect(uri.replace(query: ''), Uri.parse('http://$host/challenge?'));
     expect(timestamp, '${now.millisecondsSinceEpoch}');
     expect(base64Url.decode('$random='), hasLength(32));
+  });
+
+  test('gives no proof and asks nothing without the station server address '
+      '(RN19)', () async {
+    final proof = await verifier(
+      (uri) async => http.Response(sign(uri.queryParameters['nonce']!), 200),
+      stationHost: '',
+    ).getProof();
+
+    expect(proof, isNull);
+    expect(requests, isEmpty);
   });
 
   test('gives the proof when the signature is valid (criterion 1)', () async {
