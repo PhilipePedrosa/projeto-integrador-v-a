@@ -9,8 +9,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/catalog_fakes.dart';
-import '../../../support/sign_up_driver.dart';
 import '../../../support/list_tile_alignment.dart';
+import '../../../support/sign_up_driver.dart';
 
 void main() {
   final gasoline = fuel('Gasolina comum', '6.49');
