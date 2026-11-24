@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/catalog_fakes.dart';
+import '../../../support/list_tile_alignment.dart';
 
 void main() {
   late List<Product?> opened;
@@ -58,6 +59,12 @@ void main() {
   }
 
   final products = [product('Boné', '250', price: '30')];
+
+  testWidgets('centers the title of each row (RNF02)', (tester) async {
+    await pumpPage(tester, products);
+
+    expectListTileTitlesCentered(tester);
+  });
 
   testWidgets('shows the products with the price and the points cost (T37)', (
     tester,
