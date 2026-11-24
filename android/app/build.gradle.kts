@@ -1,10 +1,39 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.map { String(Base64.getDecoder().decode(it)) }
+        ?.mapNotNull { define ->
+            define.split("=", limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
+        }
+        ?.toMap()
+        ?: emptyMap()
+
+val stationServerHost = dartDefines["STATION_SERVER_HOST"].orEmpty()
+val stationDomain =
+    if (stationServerHost.isEmpty()) {
+        ""
+    } else {
+        """<domain-config cleartextTrafficPermitted="true"> <domain includeSubdomains="false">$stationServerHost</domain> </domain-config> """
+    }
+val networkSecurityResources = layout.buildDirectory.dir("generated/res/network_security").get().asFile
+
+networkSecurityResources.resolve("xml").mkdirs()
+networkSecurityResources.resolve("xml/network_security_config.xml").writeText(
+    """<?xml version="1.0" encoding="utf-8"?>
+<network-security-config> <base-config cleartextTrafficPermitted="false" /> $stationDomain</network-security-config>
+""",
+)
+
 android {
+    sourceSets["main"].res.srcDir(networkSecurityResources)
     namespace = "br.com.hotpetro.conecta"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion

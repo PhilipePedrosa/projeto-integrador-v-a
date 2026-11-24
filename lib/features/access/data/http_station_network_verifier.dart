@@ -11,6 +11,7 @@ class HttpStationNetworkVerifier implements StationNetworkVerifier {
   HttpStationNetworkVerifier(
     this._client, {
     required this._key,
+    required this._host,
     Random? random,
     this._now = DateTime.now,
     this._timeout = defaultTimeout,
@@ -18,17 +19,17 @@ class HttpStationNetworkVerifier implements StationNetworkVerifier {
 
   static const defaultTimeout = Duration(seconds: 2);
   static const _randomBytes = 32;
-  static final _challenge = Uri.http('10.1.1.22', '/challenge');
 
   final http.Client _client;
   final String _key;
+  final String _host;
   final Random _random;
   final DateTime Function() _now;
   final Duration _timeout;
 
   @override
   Future<NetworkProof?> getProof() async {
-    if (_key.isEmpty) {
+    if (_key.isEmpty || _host.isEmpty) {
       return null;
     }
 
@@ -36,7 +37,7 @@ class HttpStationNetworkVerifier implements StationNetworkVerifier {
 
     try {
       final response = await _client
-          .get(_challenge.replace(queryParameters: {'nonce': nonce}))
+          .get(Uri.http(_host, '/challenge', {'nonce': nonce}))
           .timeout(_timeout);
       final signature = response.body.trim();
 
