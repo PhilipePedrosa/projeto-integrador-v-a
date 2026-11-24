@@ -33,18 +33,19 @@ insert into products (id, name, image_path, price, points_cost, deleted_at) valu
   ('a1000000-0000-4000-8000-000000000001', 'Lavagem simples', 'lavagem.png', 40, 80, null),
   ('a2000000-0000-4000-8000-000000000002', 'Café expresso', 'cafe.png', 8, 20, null),
   ('a3000000-0000-4000-8000-000000000003', 'Boné antigo', 'bone.png', 30, 50, now());
-insert into redemption_presences (token, customer_id, expires_at) values
-  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes');
+insert into redemption_presences (token, customer_id, expires_at, items) values
+  ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes',
+    '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
+      {"product_id": "a2000000-0000-4000-8000-000000000002", "quantity": 2},
+      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]'),
+  ('cccccccccccccccccccccccc', 'c2000000-0000-4000-8000-000000000002', now() + interval '5 minutes',
+    '[{"product_id": "a3000000-0000-4000-8000-000000000003", "quantity": 1}]');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c4000000-0000-4000-8000-000000000004"}', true);
 
 create temporary table requested on commit drop as
-select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa', '[
-  {"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
-  {"product_id": "a2000000-0000-4000-8000-000000000002", "quantity": 2},
-  {"discount_id": "d1000000-0000-4000-8000-000000000001"}
-]'::jsonb) as id;
+select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa') as id;
 
 select results_eq(
   $$select customer_id, operator_id, status, total_points from redemptions
@@ -62,7 +63,8 @@ select results_eq(
     ('Café expresso'::text, 2, 20.00::numeric(12,2)),
     ('Desconto de R$ 20,00, gasolina comum', 1, 0.00),
     ('Lavagem simples', 1, 80.00)$$,
-  'each item keeps the description, the quantity and the points of each unit (RF26)'
+  'the redemption gets the items of the order that the customer published, with the description, '
+    || 'the quantity and the points of each unit (HU37 criterion 6, RF26)'
 );
 
 select is(
@@ -72,34 +74,27 @@ select is(
 );
 
 select throws_ok(
-  $$select request_redemption('bbbbbbbbbbbbbbbbbbbbbbbb',
-    '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1}]')$$,
+  $$select request_redemption('bbbbbbbbbbbbbbbbbbbbbbbb')$$,
   'P0002',
   'the customer is no longer in the screen of the redemption',
   'a customer who left the screen does not receive the redemption'
 );
 
 select throws_ok(
-  $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa',
-    '[{"discount_id": "d2000000-0000-4000-8000-000000000002"}]')$$,
+  $$select request_redemption('cccccccccccccccccccccccc')$$,
   '22023',
   'an item of the redemption is not available',
-  'the discount of another customer is not available (RN32)'
+  'a product deleted after the order is not redeemed'
 );
 
-select throws_ok(
-  $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa',
-    '[{"product_id": "a3000000-0000-4000-8000-000000000003", "quantity": 1}]')$$,
-  '22023',
-  'an item of the redemption is not available',
-  'a deleted product is not available'
+select hasnt_function(
+  'public', 'request_redemption', array['text', 'jsonb'],
+  'the device of the operator does not send the items of the redemption (HU37 criterion 6, RN38)'
 );
 
-select throws_ok(
-  $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa', '[]')$$,
-  '22023',
-  'the redemption has no item',
-  'a redemption needs at least one item'
+select function_returns(
+  'public', 'request_redemption', array['text'], 'uuid',
+  'the operator sends only the identifier of the customer in the screen of the redemption'
 );
 
 select set_config('request.jwt.claims', '{"sub": "c1000000-0000-4000-8000-000000000001"}', true);
@@ -112,7 +107,7 @@ select results_eq(
 );
 
 select throws_ok(
-  $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa', '[]')$$,
+  $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa')$$,
   '42501',
   'only an active operator requests a redemption',
   'a customer does not request a redemption'
