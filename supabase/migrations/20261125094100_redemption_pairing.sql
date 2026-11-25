@@ -3,6 +3,7 @@ alter table public.redemption_presences
   add column operator_name text,
   add column paired_at timestamptz,
   add column acknowledged_at timestamptz,
+  add column requested_at timestamptz,
   add column customer_seen_at timestamptz not null default now(),
   add column operator_seen_at timestamptz;
 
@@ -47,6 +48,7 @@ begin
     operator_name = abbreviated_operator_name(auth.uid()),
     paired_at = now(),
     acknowledged_at = null,
+    requested_at = null,
     operator_seen_at = now()
   where token = p_token;
 
@@ -167,6 +169,8 @@ begin
     select sum(points * quantity) from redemption_items where redemption_id = v_redemption_id
   )
   where id = v_redemption_id;
+
+  update redemption_presences set requested_at = now() where token = p_token;
 
   return v_redemption_id;
 end;
