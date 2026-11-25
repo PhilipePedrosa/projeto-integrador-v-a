@@ -137,6 +137,11 @@ void main() {
   }
 
   Future<void> openItem(WidgetTester tester, String name) async {
+    await tester.scrollUntilVisible(
+      find.text(name),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     await Scrollable.ensureVisible(
       tester.element(find.text(name)),
       alignment: 0.5,
