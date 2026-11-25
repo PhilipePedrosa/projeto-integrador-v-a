@@ -158,7 +158,7 @@ class _Visible extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: SizedBox(
               width: double.infinity,
-              child: CupertinoButton.tinted(
+              child: CupertinoButton(
                 onPressed: onCancel,
                 child: Text(
                   'Cancelar resgate',
