@@ -1,5 +1,6 @@
 import 'package:conecta/core/domain/discount_type.dart';
 import 'package:conecta/core/domain/product.dart';
+import 'package:conecta/core/presentation/components/product_image.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/catalog/domain/get_discount_types.dart';
 import 'package:conecta/features/catalog/domain/get_products.dart';
@@ -64,6 +65,22 @@ void main() {
     await pumpPage(tester, products);
 
     expectListTileTitlesCentered(tester);
+  });
+
+  testWidgets('keeps a margin of 8 points above and below the image of each '
+      'product (telas, principle 10)', (tester) async {
+    await pumpPage(tester, products);
+
+    final tile = tester.getRect(find.widgetWithText(CupertinoListTile, 'Boné'));
+    final image = tester.getRect(
+      find.descendant(
+        of: find.widgetWithText(CupertinoListTile, 'Boné'),
+        matching: find.byType(ProductImage),
+      ),
+    );
+
+    expect(image.top - tile.top, greaterThanOrEqualTo(8));
+    expect(tile.bottom - image.bottom, greaterThanOrEqualTo(8));
   });
 
   testWidgets('shows the products with the price and the points cost (T37)', (
