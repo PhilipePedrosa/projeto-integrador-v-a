@@ -103,6 +103,7 @@ Widget _confirmation(
               ),
               NotCompleted(:final reason) => RedemptionNotCompletedPage(
                 reason: reason,
+                forCustomer: true,
                 actionLabel: 'Concluir',
                 onAction: navigator.pop,
               ),
