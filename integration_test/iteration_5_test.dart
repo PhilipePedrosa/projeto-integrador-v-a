@@ -162,6 +162,11 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
+    redemptions.pairings.add(
+      pairingWith(operatorId: ana.id, acknowledged: true),
+    );
+    await tester.pump();
+    await tester.pump();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
     redemptions.outcomes.add(

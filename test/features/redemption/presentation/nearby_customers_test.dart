@@ -4,9 +4,11 @@ import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/redemption/domain/counter_customer.dart';
 import 'package:conecta/features/redemption/domain/find_nearby_customers.dart';
 import 'package:conecta/features/redemption/domain/nearby_customer.dart';
+import 'package:conecta/features/redemption/domain/pairing_stage.dart';
 import 'package:conecta/features/redemption/domain/redemption_errors.dart';
 import 'package:conecta/features/redemption/presentation/nearby_customers_cubit.dart';
 import 'package:conecta/features/redemption/presentation/nearby_customers_page.dart';
+import 'package:conecta/features/redemption/presentation/pairing_label.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -249,4 +251,37 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('shows the search for the customers in the label (T29, HU38 '
+      'criterion 2)', (tester) async {
+    await pumpPage(tester);
+
+    final label = tester.widget<PairingLabel>(find.byType(PairingLabel));
+    expect(label.stage, PairingStage.searching);
+    expect(label.text, 'Procurando clientes');
+  });
+
+  testWidgets('tells why the operator came back to the list (T29, HU38 '
+      'criterion 6)', (tester) async {
+    await pumpPage(tester);
+
+    tester
+        .element(find.byType(NearbyCustomersPage))
+        .read<NearbyCustomersCubit>()
+        .notify('Maria S. saiu do resgate. Nada foi debitado.');
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.text('Maria S. saiu do resgate. Nada foi debitado.'),
+      findsOneWidget,
+    );
+
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(
+      find.text('Maria S. saiu do resgate. Nada foi debitado.'),
+      findsOneWidget,
+    );
+  });
 }

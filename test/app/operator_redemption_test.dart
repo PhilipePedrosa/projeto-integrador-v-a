@@ -56,6 +56,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> pair(WidgetTester tester, String operatorId) async {
+    redemptions.pairings.add(
+      pairingWith(operatorId: operatorId, acknowledged: true),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
   Future<void> reachItems(WidgetTester tester) async {
     await tester.tapButton('Resgatar pontos');
     await tester.tap(find.text('Continuar como Ana Lima'));
@@ -67,6 +75,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
+    await pair(tester, ana.id);
   }
 
   testWidgets('HU37 criterion 5: the operator sees the order of the customer, '
@@ -198,6 +207,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
+    await pair(tester, joao.id);
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
     redemptions
@@ -239,6 +249,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
+    await pair(tester, joao.id);
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
 
