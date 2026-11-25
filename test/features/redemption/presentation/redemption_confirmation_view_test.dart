@@ -3,6 +3,7 @@ import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/redemption/domain/become_visible.dart';
 import 'package:conecta/features/redemption/domain/confirm_redemption.dart';
 import 'package:conecta/features/redemption/domain/confirmation_result.dart';
+import 'package:conecta/features/redemption/domain/follow_pairing.dart';
 import 'package:conecta/features/redemption/presentation/confirm_redemption_sheet.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
 import 'package:conecta/features/redemption/presentation/redemption_confirmation_cubit.dart';
@@ -34,6 +35,7 @@ void main() {
             BlocProvider(
               create: (_) => ReadyToRedeemCubit(
                 becomeVisible: BecomeVisible(repository, FakePresenceBeacon()),
+                followPairing: FollowPairing(repository),
                 order: sampleOrder,
               )..start(),
             ),

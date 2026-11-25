@@ -102,6 +102,12 @@ void main() {
     expect(permissions.requests, 1);
     expect(beacon.started, [samplePresence.token]);
 
+    redemptions.pairings.add(pairingWith());
+    await settle(tester);
+
+    expect(find.text('João P. está conferindo o seu pedido'), findsOneWidget);
+    expect(redemptions.acknowledgedPairings, greaterThan(0));
+
     redemptions.incoming.add('redemption-1');
     await settle(tester);
     await tester.tap(find.text('Confirmar com Face ID'));
@@ -154,6 +160,11 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
+    redemptions.pairings.add(
+      pairingWith(operatorId: joao.id, acknowledged: true),
+    );
+    await tester.pump();
+    await tester.pump();
     await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
     await settle(tester);
 

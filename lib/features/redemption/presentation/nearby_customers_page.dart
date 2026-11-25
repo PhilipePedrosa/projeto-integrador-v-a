@@ -6,7 +6,9 @@ import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/components/initials_avatar.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/redemption/domain/nearby_customer.dart';
+import 'package:conecta/features/redemption/domain/pairing_stage.dart';
 import 'package:conecta/features/redemption/presentation/nearby_customers_cubit.dart';
+import 'package:conecta/features/redemption/presentation/pairing_label.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -56,6 +58,16 @@ class NearbyCustomersPage extends StatelessWidget {
                       'Operador: $operatorName',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
+                    const SizedBox(height: 12),
+                    const PairingLabel(
+                      stage: PairingStage.searching,
+                      text: 'Procurando clientes',
+                    ),
+                    if (state.notice case final notice?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(notice, style: secondary),
+                      ),
                     const SizedBox(height: 12),
                     if (state.bluetoothOff)
                       const ErrorMessage(

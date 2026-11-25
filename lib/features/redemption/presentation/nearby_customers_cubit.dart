@@ -22,13 +22,19 @@ class NearbyCustomersCubit extends Cubit<NearbyCustomersState> {
   final _nearby = NearbyCustomers();
   StreamSubscription<PresenceSighting>? _sightings;
   Timer? _timer;
+  String? _notice;
+
+  void notify(String notice) {
+    _notice = notice;
+    _show();
+  }
 
   void start() {
     _sightings = _findNearbyCustomers.sightings().listen(
       _see,
       onError: (Object error) {
         if (error is BluetoothUnavailable) {
-          emit(const NearbyCustomersState(bluetoothOff: true));
+          emit(NearbyCustomersState(bluetoothOff: true, notice: _notice));
         }
       },
     );
@@ -51,7 +57,9 @@ class NearbyCustomersCubit extends Cubit<NearbyCustomersState> {
 
   void _show() {
     if (!isClosed) {
-      emit(NearbyCustomersState(customers: _nearby.list(_now())));
+      emit(
+        NearbyCustomersState(customers: _nearby.list(_now()), notice: _notice),
+      );
     }
   }
 

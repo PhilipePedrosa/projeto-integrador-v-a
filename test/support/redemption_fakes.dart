@@ -10,6 +10,7 @@ import 'package:conecta/features/redemption/domain/operator_redemption.dart';
 import 'package:conecta/features/redemption/domain/permission_state.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
 import 'package:conecta/features/redemption/domain/presence_beacon.dart';
+import 'package:conecta/features/redemption/domain/presence_pairing.dart';
 import 'package:conecta/features/redemption/domain/presence_scanner.dart';
 import 'package:conecta/features/redemption/domain/presence_sighting.dart';
 import 'package:conecta/features/redemption/domain/receipt.dart';
@@ -179,6 +180,46 @@ class FakeRedemptionRepository implements RedemptionRepository {
   @override
   Future<void> withdrawPresence() async => withdrawn++;
 
+  final paired = <(String?, String)>[];
+  final unpaired = <(String?, String)>[];
+  final touchedPairings = <String>[];
+  var acknowledgedPairings = 0;
+  var releasedPairings = 0;
+  var touchedPresences = 0;
+  Exception? pairFailure;
+  final pairings = StreamController<PresencePairing?>.broadcast();
+
+  @override
+  Future<void> pairPresence(RedemptionOperator operator, String token) async {
+    if (pairFailure case final failure?) {
+      throw failure;
+    }
+
+    paired.add((operator.accessToken, token));
+  }
+
+  @override
+  Future<void> unpairPresence(RedemptionOperator operator, String token) async {
+    unpaired.add((operator.accessToken, token));
+  }
+
+  @override
+  Future<void> touchPairing(RedemptionOperator operator, String token) async {
+    touchedPairings.add(token);
+  }
+
+  @override
+  Future<void> acknowledgePairing() async => acknowledgedPairings++;
+
+  @override
+  Future<void> releasePairing() async => releasedPairings++;
+
+  @override
+  Future<void> touchPresence() async => touchedPresences++;
+
+  @override
+  Stream<PresencePairing?> watchPresence(String token) => pairings.stream;
+
   @override
   Future<String> requestRedemption(
     RedemptionOperator operator,
@@ -336,4 +377,23 @@ class FakePresenceScanner implements PresenceScanner {
   }
 
   void fail(Exception error) => _controller!.addError(error);
+}
+
+PresencePairing pairingWith({
+  String? operatorId = 'op-joao',
+  String? operatorName = 'João P.',
+  bool acknowledged = false,
+  bool requested = false,
+  Duration customerAhead = Duration.zero,
+}) {
+  final noon = DateTime.utc(2026, 11, 25, 12);
+
+  return PresencePairing(
+    operatorId: operatorId,
+    operatorName: operatorId == null ? null : operatorName,
+    acknowledged: acknowledged,
+    requested: requested,
+    customerSeenAt: noon.add(customerAhead),
+    operatorSeenAt: operatorId == null ? null : noon,
+  );
 }

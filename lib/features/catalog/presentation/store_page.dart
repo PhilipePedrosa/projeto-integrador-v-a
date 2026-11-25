@@ -44,7 +44,12 @@ class StorePage extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (!state.order.isEmpty) _OrderBar(state, onRedeem),
+                if (!state.order.isEmpty)
+                  _OrderBar(
+                    state,
+                    onRedeem: onRedeem,
+                    onClear: context.read<StoreCubit>().clearOrder,
+                  ),
               ],
             ),
           ),
@@ -335,10 +340,13 @@ class _ProductCard extends StatelessWidget {
 }
 
 class _OrderBar extends StatelessWidget {
-  const _OrderBar(this.state, this.onRedeem);
+  static const _clearWidth = 64.0;
+
+  const _OrderBar(this.state, {required this.onRedeem, required this.onClear});
 
   final StoreState state;
   final ValueChanged<RedemptionCart> onRedeem;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -357,11 +365,30 @@ class _OrderBar extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '$count ${count == 1 ? 'item' : 'itens'} · '
-              '${formatDecimal(order.total)} pontos',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+            Row(
+              children: [
+                const SizedBox(width: _clearWidth),
+                Expanded(
+                  child: Text(
+                    '$count ${count == 1 ? 'item' : 'itens'} · '
+                    '${formatDecimal(order.total)} pontos',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                SizedBox(
+                  width: _clearWidth,
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(_clearWidth, 44),
+                    onPressed: onClear,
+                    child: const Text(
+                      'Limpar',
+                      style: TextStyle(color: CupertinoColors.destructiveRed),
+                    ),
+                  ),
+                ),
+              ],
             ),
             if (state.exceedsBalance)
               const ErrorMessage('Os seus pontos não bastam para este pedido.'),

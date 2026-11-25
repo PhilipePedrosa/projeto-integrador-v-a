@@ -146,12 +146,31 @@ void main() {
     await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
 
     await redeem(tester);
-    await tester.tap(find.text('Fechar'));
+    await tester.ensureVisible(find.text('Cancelar resgate'));
+    await tester.tap(find.text('Cancelar resgate'));
     await tester.pumpAndSettle();
 
     expect(beacon.stopped, 1);
     expect(redemptions.withdrawn, 1);
     expect(_store, findsOneWidget);
+  });
+
+  testWidgets('HU39 criterion 3: "Cancelar resgate" goes back to the store '
+      'with the order kept', (tester) async {
+    await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
+
+    await redeem(tester);
+    await tester.ensureVisible(find.text('Cancelar resgate'));
+    await tester.tap(find.text('Cancelar resgate'));
+    await tester.pumpAndSettle();
+
+    expect(beacon.stopped, 1);
+    expect(_store, findsOneWidget);
+    expect(find.text('1 item · 80,00 pontos'), findsOneWidget);
+    expect(
+      find.widgetWithText(CupertinoButton, 'Resgatar pontos'),
+      findsOneWidget,
+    );
   });
 
   Future<void> receiveRequest(
