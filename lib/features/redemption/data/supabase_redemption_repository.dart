@@ -5,6 +5,7 @@ import 'package:conecta/features/redemption/domain/counter_customer.dart';
 import 'package:conecta/features/redemption/domain/incoming_redemption.dart';
 import 'package:conecta/features/redemption/domain/operator_redemption.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
+import 'package:conecta/features/redemption/domain/presence_pairing.dart';
 import 'package:conecta/features/redemption/domain/receipt.dart';
 import 'package:conecta/features/redemption/domain/receipt_item.dart';
 import 'package:conecta/features/redemption/domain/redemption_cart.dart';
@@ -20,6 +21,7 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   const SupabaseRedemptionRepository(this._client);
 
   static const _customerGone = 'P0002';
+  static const _pairingRefused = 'P0003';
 
   final SupabaseClient _client;
 
@@ -67,6 +69,83 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   }
 
   @override
+  Future<void> pairPresence(RedemptionOperator operator, String token) async {
+    try {
+      await _rest(operator)
+          .rpc<dynamic>('pair_presence', params: {'p_token': token});
+    } on PostgrestException catch (error) {
+      throw switch (error.code) {
+        _customerGone => const CustomerGone(),
+        _pairingRefused => const CustomerBusy(),
+        _ => error,
+      };
+    }
+  }
+
+  @override
+  Future<void> unpairPresence(RedemptionOperator operator, String token) {
+    return _rest(operator)
+        .rpc<void>('unpair_presence', params: {'p_token': token});
+  }
+
+  @override
+  Future<void> touchPairing(RedemptionOperator operator, String token) {
+    return _rest(operator)
+        .rpc<void>('touch_pairing', params: {'p_token': token});
+  }
+
+  @override
+  Future<void> acknowledgePairing() {
+    return _client.rest.rpc<void>('acknowledge_pairing');
+  }
+
+  @override
+  Future<void> releasePairing() => _client.rest.rpc<void>('release_pairing');
+
+  @override
+  Future<void> touchPresence() => _client.rest.rpc<void>('touch_presence');
+
+  @override
+  Stream<PresencePairing?> watchPresence(String token) {
+    late StreamSubscription<List<Map<String, dynamic>>> changes;
+    late final StreamController<PresencePairing?> pairings;
+
+    pairings = StreamController(
+      onListen: () {
+        changes = _client
+            .from('redemption_presences')
+            .stream(primaryKey: ['token'])
+            .eq('token', token)
+            .listen(
+              (rows) => pairings.add(switch (rows.firstOrNull) {
+                final row? => _pairing(row),
+                null => null,
+              }),
+              onError: pairings.addError,
+              onDone: pairings.close,
+            );
+      },
+      onCancel: () => changes.cancel(),
+    );
+
+    return pairings.stream;
+  }
+
+  static PresencePairing _pairing(Map<String, dynamic> row) {
+    return PresencePairing(
+      operatorId: row['operator_id'] as String?,
+      operatorName: row['operator_name'] as String?,
+      acknowledged: row['acknowledged_at'] != null,
+      requested: row['requested_at'] != null,
+      customerSeenAt: DateTime.parse(row['customer_seen_at']! as String),
+      operatorSeenAt: switch (row['operator_seen_at']) {
+        final String seen => DateTime.parse(seen),
+        _ => null,
+      },
+    );
+  }
+
+  @override
   Future<String> requestRedemption(
     RedemptionOperator operator,
     String token,
@@ -77,6 +156,10 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
     } on PostgrestException catch (error) {
       if (error.code == _customerGone) {
         throw const CustomerGone();
+      }
+
+      if (error.code == _pairingRefused) {
+        throw const NotPaired();
       }
 
       rethrow;
