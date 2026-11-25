@@ -1,6 +1,7 @@
 import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/confirmation_dialog.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
+import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/access/domain/app_theme.dart';
 import 'package:conecta/features/access/presentation/biometric_names.dart';
 import 'package:conecta/features/access/presentation/biometric_setting_cubit.dart';
@@ -148,7 +149,12 @@ class _SignOutSection extends StatelessWidget {
                   onPressed: state.isBusy
                       ? null
                       : context.read<SignOutCubit>().signOut,
-                  child: const Text('Sair'),
+                  child: Text(
+                    'Sair',
+                    style: TextStyle(
+                      color: ConectaTheme.errorColor.resolveFrom(context),
+                    ),
+                  ),
                 ),
               ],
             ),
