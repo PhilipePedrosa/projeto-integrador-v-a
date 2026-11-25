@@ -58,7 +58,12 @@ class ConectaApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         builder: (context, child) => CupertinoTheme(
           data: ConectaTheme.forBrightness(_brightness(context)),
-          child: child!,
+          child: Builder(
+            builder: (context) => DefaultTextStyle(
+              style: CupertinoTheme.of(context).textTheme.textStyle,
+              child: child!,
+            ),
+          ),
         ),
         initialRoute: initialRoute,
         routes: {
