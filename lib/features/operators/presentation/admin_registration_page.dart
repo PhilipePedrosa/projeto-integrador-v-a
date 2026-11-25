@@ -28,7 +28,9 @@ class AdminRegistrationPage extends StatelessWidget {
         return CupertinoPageScaffold(
           navigationBar: ConectaNavigationBar(
             title: 'Cadastrar administrador',
-            actions: [BarButton.text('Sair', onPressed: onSignOut)],
+            actions: [
+              BarButton.text('Sair', onPressed: onSignOut, destructive: true),
+            ],
           ),
           child: SafeArea(
             child: ListView(

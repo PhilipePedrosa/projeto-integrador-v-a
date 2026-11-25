@@ -1,16 +1,21 @@
+import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class BarButton extends StatelessWidget {
-  const BarButton.text(this.label, {required this.onPressed, super.key})
-    : icon = null;
+  const BarButton.text(
+    this.label, {
+    required this.onPressed,
+    this.destructive = false,
+    super.key,
+  }) : icon = null;
 
   const BarButton.icon(
     IconData this.icon, {
     required this.label,
     required this.onPressed,
     super.key,
-  });
+  }) : destructive = false;
 
   static const size = 48.0;
   static const _fontSize = 17.0;
@@ -20,12 +25,15 @@ class BarButton extends StatelessWidget {
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
+  final bool destructive;
 
   @override
   Widget build(BuildContext context) {
-    final color = onPressed == null
-        ? CupertinoColors.inactiveGray.resolveFrom(context)
-        : CupertinoTheme.of(context).primaryColor;
+    final color = switch ((onPressed, destructive)) {
+      (null, _) => CupertinoColors.inactiveGray.resolveFrom(context),
+      (_, true) => ConectaTheme.errorColor.resolveFrom(context),
+      _ => CupertinoTheme.of(context).primaryColor,
+    };
 
     if (icon case final icon?) {
       return GlassButton(
