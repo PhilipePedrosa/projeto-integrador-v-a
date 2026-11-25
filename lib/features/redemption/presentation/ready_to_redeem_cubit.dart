@@ -52,30 +52,32 @@ class ReadyToRedeemCubit extends Cubit<ReadyToRedeemState> {
       return;
     }
 
-    if (pairing.isPaired && !pairing.requested && pairing.operatorSilent) {
+    if (!pairing.isPaired) {
+      _lose();
+    } else if (!pairing.requested && pairing.operatorSilent) {
       _followPairing.release();
+    } else {
+      _show(pairing);
+    }
+  }
 
-      return;
+  void _show(PresencePairing pairing) {
+    if (!pairing.acknowledged) {
+      _followPairing.acknowledge();
     }
 
-    if (pairing.isPaired) {
-      if (!pairing.acknowledged) {
-        _followPairing.acknowledge();
-      }
+    emit(
+      ReadyToRedeemState(
+        presence: state.presence,
+        stage: pairing.acknowledged
+            ? PairingStage.paired
+            : PairingStage.pairing,
+        operatorName: pairing.operatorName,
+      ),
+    );
+  }
 
-      emit(
-        ReadyToRedeemState(
-          presence: state.presence,
-          stage: pairing.acknowledged
-              ? PairingStage.paired
-              : PairingStage.pairing,
-          operatorName: pairing.operatorName,
-        ),
-      );
-
-      return;
-    }
-
+  void _lose() {
     emit(
       ReadyToRedeemState(
         presence: state.presence,
