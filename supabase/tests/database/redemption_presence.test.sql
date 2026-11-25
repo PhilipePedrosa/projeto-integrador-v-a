@@ -148,9 +148,9 @@ select throws_ok(
 reset role;
 
 select is(
-  has_table_privilege('authenticated', 'redemption_presences', 'select'),
+  has_table_privilege('authenticated', 'redemption_presences', 'insert, update, delete'),
   false,
-  'a user does not read the presences directly'
+  'a user only changes the presences through the functions of the redemption (HU38)'
 );
 
 select is(

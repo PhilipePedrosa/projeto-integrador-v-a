@@ -35,10 +35,11 @@ insert into refuelings (sale_number, sales_import_id, sold_at, document, fuel_id
 values ('3001', 'b1000000-0000-4000-8000-000000000001', now() - interval '2 days',
   '52998224725', 'f1000000-0000-4000-8000-000000000001', 40, 251.60, 6.29,
   'c1000000-0000-4000-8000-000000000001');
-insert into redemption_presences (token, customer_id, expires_at, items) values
+insert into redemption_presences (token, customer_id, expires_at, items, operator_id,
+  acknowledged_at) values
   ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes',
     '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
-      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]');
+      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]', 'c3000000-0000-4000-8000-000000000003', now());
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c3000000-0000-4000-8000-000000000003"}', true);
