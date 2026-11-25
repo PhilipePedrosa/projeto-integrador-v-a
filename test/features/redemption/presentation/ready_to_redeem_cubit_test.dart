@@ -1,4 +1,6 @@
 import 'package:conecta/features/redemption/domain/become_visible.dart';
+import 'package:conecta/features/redemption/domain/follow_pairing.dart';
+import 'package:conecta/features/redemption/domain/pairing_stage.dart';
 import 'package:conecta/features/redemption/domain/redemption_errors.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +17,9 @@ void main() {
 
     return ReadyToRedeemCubit(
       becomeVisible: BecomeVisible(repository, beacon),
+      followPairing: FollowPairing(repository),
       order: sampleOrder,
+      heartbeat: const Duration(milliseconds: 10),
     );
   }
 
@@ -85,4 +89,93 @@ void main() {
 
     expect(failures.first, isNull);
   });
+
+  test('searches for the operator and tells the server that the device is '
+      'still in the redemption (HU38 criterion 1, RN40A)', () async {
+    final ready = cubit();
+
+    await ready.start();
+    await Future<void>.delayed(const Duration(milliseconds: 35));
+    await ready.close();
+    final touches = repository.touchedPresences;
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+
+    expect(ready.state.stage, PairingStage.searching);
+    expect(touches, greaterThanOrEqualTo(2));
+    expect(repository.touchedPresences, touches);
+  });
+
+  test('confirms the pairing of the operator and shows it as paired (HU38 '
+      'criteria 3 and 4)', () async {
+    final ready = cubit();
+    await ready.start();
+
+    repository.pairings.add(pairingWith());
+    await pumpEventQueue();
+
+    expect(repository.acknowledgedPairings, 1);
+    expect(ready.state.stage, PairingStage.pairing);
+    expect(ready.state.operatorName, 'João P.');
+
+    repository.pairings.add(pairingWith(acknowledged: true));
+    await pumpEventQueue();
+
+    expect(repository.acknowledgedPairings, 1);
+    expect(ready.state.stage, PairingStage.paired);
+    await ready.close();
+  });
+
+  test('when the operator leaves, tells it and searches again (HU38 '
+      'criterion 7)', () async {
+    final ready = cubit();
+    await ready.start();
+
+    repository.pairings.add(pairingWith(acknowledged: true));
+    await pumpEventQueue();
+    repository.pairings.add(pairingWith(operatorId: null));
+    await pumpEventQueue();
+
+    expect(ready.state.stage, PairingStage.searching);
+    expect(ready.state.operatorName, isNull);
+    expect(ready.state.notice, 'João P. saiu do resgate. Nada foi debitado.');
+    await ready.close();
+  });
+
+  test('releases an operator silent for more than 10 seconds (HU38 '
+      'criterion 8)', () async {
+    final ready = cubit();
+    await ready.start();
+
+    repository.pairings.add(
+      pairingWith(
+        acknowledged: true,
+        customerAhead: const Duration(seconds: 11),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(repository.releasedPairings, 1);
+    await ready.close();
+  });
+
+  test(
+    'keeps the operator while the sent order waits for the confirmation',
+    () async {
+      final ready = cubit();
+      await ready.start();
+
+      repository.pairings.add(
+        pairingWith(
+          acknowledged: true,
+          requested: true,
+          customerAhead: const Duration(seconds: 30),
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(repository.releasedPairings, 0);
+      expect(ready.state.stage, PairingStage.paired);
+      await ready.close();
+    },
+  );
 }

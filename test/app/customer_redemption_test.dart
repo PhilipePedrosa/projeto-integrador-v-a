@@ -146,7 +146,8 @@ void main() {
     await openSaldo(tester, tutorialSeen: true, state: PermissionState.granted);
 
     await redeem(tester);
-    await tester.tap(find.text('Fechar'));
+    await tester.ensureVisible(find.text('Cancelar resgate'));
+    await tester.tap(find.text('Cancelar resgate'));
     await tester.pumpAndSettle();
 
     expect(beacon.stopped, 1);

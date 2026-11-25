@@ -1,6 +1,9 @@
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
 import 'package:conecta/features/redemption/domain/become_visible.dart';
+import 'package:conecta/features/redemption/domain/follow_pairing.dart';
+import 'package:conecta/features/redemption/domain/pairing_stage.dart';
 import 'package:conecta/features/redemption/domain/redemption_errors.dart';
+import 'package:conecta/features/redemption/presentation/pairing_label.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_page.dart';
 import 'package:flutter/cupertino.dart';
@@ -11,6 +14,7 @@ import '../../../support/redemption_fakes.dart';
 
 void main() {
   late FakePresenceBeacon beacon;
+  late FakeRedemptionRepository repository;
   late int closed;
 
   Future<void> pumpPage(
@@ -19,6 +23,7 @@ void main() {
     CupertinoThemeData? theme,
   }) async {
     beacon = FakePresenceBeacon(failure: beaconFailure);
+    repository = FakeRedemptionRepository();
     closed = 0;
 
     await tester.pumpWidget(
@@ -26,7 +31,8 @@ void main() {
         theme: theme ?? ConectaTheme.light(),
         home: BlocProvider(
           create: (_) => ReadyToRedeemCubit(
-            becomeVisible: BecomeVisible(FakeRedemptionRepository(), beacon),
+            becomeVisible: BecomeVisible(repository, beacon),
+            followPairing: FollowPairing(repository),
             order: sampleOrder,
           )..start(),
           child: ReadyToRedeemPage(order: sampleOrder, onClose: () => closed++),
@@ -66,10 +72,13 @@ void main() {
     expect(find.text('80,00 pts'), findsNWidgets(2));
   });
 
-  testWidgets('closes from "Fechar"', (tester) async {
+  testWidgets('cancels the redemption from "Cancelar resgate", in place of '
+      '"Fechar" (T21, HU39 criterion 3)', (tester) async {
     await pumpPage(tester);
 
-    await tester.tap(find.text('Fechar'));
+    expect(find.text('Fechar'), findsNothing);
+    await tester.ensureVisible(find.text('Cancelar resgate'));
+    await tester.tap(find.text('Cancelar resgate'));
 
     expect(closed, 1);
   });
@@ -104,4 +113,46 @@ void main() {
       semantics.dispose();
     });
   }
+
+  PairingLabel label(WidgetTester tester) {
+    return tester.widget<PairingLabel>(find.byType(PairingLabel));
+  }
+
+  testWidgets('shows the search for the operator in the label (T21, HU38 '
+      'criterion 1)', (tester) async {
+    await pumpPage(tester);
+
+    expect(label(tester).stage, PairingStage.searching);
+    expect(label(tester).text, 'Procurando o frentista');
+  });
+
+  testWidgets('shows the operator who checks the order once paired (T21, '
+      'HU38 criterion 4)', (tester) async {
+    await pumpPage(tester);
+
+    repository.pairings.add(pairingWith(acknowledged: true));
+    await tester.pump();
+
+    expect(label(tester).stage, PairingStage.paired);
+    expect(label(tester).text, 'Conectado com João P.');
+    expect(find.text('João P. está conferindo o seu pedido'), findsOneWidget);
+    expect(find.text('Aproxime-se do frentista'), findsNothing);
+  });
+
+  testWidgets('tells that the operator left and searches again (T21, HU38 '
+      'criterion 7)', (tester) async {
+    await pumpPage(tester);
+
+    repository.pairings.add(pairingWith(acknowledged: true));
+    await tester.pump();
+    repository.pairings.add(pairingWith(operatorId: null));
+    await tester.pump();
+
+    expect(label(tester).stage, PairingStage.searching);
+    expect(
+      find.text('João P. saiu do resgate. Nada foi debitado.'),
+      findsOneWidget,
+    );
+    expect(find.text('Aproxime-se do frentista'), findsOneWidget);
+  });
 }
