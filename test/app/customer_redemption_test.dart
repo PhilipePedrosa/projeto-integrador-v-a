@@ -207,7 +207,7 @@ void main() {
     await settle(tester);
 
     expect(redemptions.refused, ['redemption-1']);
-    expect(find.text('O cliente recusou o resgate.'), findsOneWidget);
+    expect(find.text('Você recusou o resgate.'), findsOneWidget);
 
     await tester.tap(find.text('Concluir'));
     await tester.pumpAndSettle();
