@@ -33,9 +33,13 @@ class _ProductPageState extends State<ProductPage> {
 
   static const _imageSize = 240.0;
 
-  late var _quantity = widget.quantity > 0 ? widget.quantity : 1;
+  late var _quantity = _inOrder ? widget.quantity : 1;
 
   Product get product => widget.product;
+
+  bool get _inOrder => widget.quantity > 0;
+
+  bool get _removes => _quantity == 0;
 
   @override
   Widget build(BuildContext context) {
@@ -102,16 +106,20 @@ class _ProductPageState extends State<ProductPage> {
             ),
             _QuantityControl(
               quantity: _quantity,
+              minimum: _inOrder ? 0 : 1,
               onChanged: (quantity) => setState(() => _quantity = quantity),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: CupertinoButton.filled(
+                color: _removes ? CupertinoColors.destructiveRed : null,
                 onPressed: () {
                   widget.onAdd(_quantity);
                   Navigator.of(context).pop();
                 },
-                child: const Text('Adicionar ao pedido'),
+                child: Text(
+                  _removes ? 'Remover do pedido' : 'Adicionar ao pedido',
+                ),
               ),
             ),
           ],
@@ -145,9 +153,14 @@ class _ProductPageState extends State<ProductPage> {
 }
 
 class _QuantityControl extends StatelessWidget {
-  const _QuantityControl({required this.quantity, required this.onChanged});
+  const _QuantityControl({
+    required this.quantity,
+    required this.minimum,
+    required this.onChanged,
+  });
 
   final int quantity;
+  final int minimum;
   final ValueChanged<int> onChanged;
 
   @override
@@ -163,7 +176,9 @@ class _QuantityControl extends StatelessWidget {
             excludeSemantics: true,
             child: CupertinoButton(
               minimumSize: const Size.square(48),
-              onPressed: quantity > 1 ? () => onChanged(quantity - 1) : null,
+              onPressed: quantity > minimum
+                  ? () => onChanged(quantity - 1)
+                  : null,
               child: const Icon(CupertinoIcons.minus_circle),
             ),
           ),
