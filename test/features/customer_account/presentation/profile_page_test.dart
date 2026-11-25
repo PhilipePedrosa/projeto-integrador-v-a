@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/access_fakes.dart';
 import '../../../support/customer_account_fakes.dart';
 import '../../../support/sign_up_driver.dart';
+import '../../../support/text_color.dart';
 
 void main() {
   late FakeAuthRepository repository;
@@ -74,8 +75,15 @@ void main() {
     );
   }
 
-  testWidgets('signs out from "Sair" and reports it (T18)', (tester) async {
+  testWidgets('signs out from "Sair", painted in red, and reports it (T18, '
+      'telas, principle 4)', (tester) async {
     await pumpPage(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      textColorOf(tester, 'Sair'),
+      ConectaTheme.errorColor.color.toARGB32(),
+    );
 
     await tester.tapButton('Sair');
 
