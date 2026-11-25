@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(20);
 
 insert into auth.users (id) values
   ('c1000000-0000-4000-8000-000000000001'),
@@ -96,6 +96,13 @@ select set_config('request.jwt.claims', '{"sub": "c3000000-0000-4000-8000-000000
 select lives_ok(
   $$select request_redemption('aaaaaaaaaaaaaaaaaaaaaaaa')$$,
   'the paired operator sends the order after the confirmation of the customer (HU38 criterion 4)'
+);
+
+select isnt(
+  (select requested_at from redemption_presences where token = 'aaaaaaaaaaaaaaaaaaaaaaaa'),
+  null,
+  'the presence records the sent order, so that the customer stops watching the silence of the '
+    || 'operator while the confirmation is open'
 );
 
 reset role;
