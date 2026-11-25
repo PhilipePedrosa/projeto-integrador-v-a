@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/access_fakes.dart';
 import '../../../support/list_tile_alignment.dart';
+import '../../../support/text_color.dart';
 
 void main() {
   late SettingsCubit settings;
@@ -188,7 +189,8 @@ void main() {
     });
   });
 
-  testWidgets('signs the operator out from "Sair" (T46, RF08)', (tester) async {
+  testWidgets('signs the operator out from "Sair", painted in red (T46, RF08, '
+      'telas, principle 4)', (tester) async {
     final repository = FakeAuthRepository();
     var signedOut = 0;
 
@@ -222,6 +224,10 @@ void main() {
       ),
     );
 
+    expect(
+      textColorOf(tester, 'Sair'),
+      ConectaTheme.errorColor.color.toARGB32(),
+    );
     await tester.tap(find.widgetWithText(CupertinoButton, 'Sair'));
     await tester.pumpAndSettle();
 

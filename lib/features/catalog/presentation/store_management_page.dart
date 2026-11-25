@@ -15,6 +15,13 @@ class StoreManagementPage extends StatelessWidget {
     super.key,
   });
 
+  static const _productRowPadding = EdgeInsetsDirectional.fromSTEB(
+    20,
+    8,
+    14,
+    8,
+  );
+
   final ValueChanged<Product?> onOpenProduct;
   final ValueChanged<DiscountType?> onOpenDiscountType;
 
@@ -33,6 +40,7 @@ class StoreManagementPage extends StatelessWidget {
                 children: [
                   for (final product in products ?? const <Product>[])
                     CupertinoListTile(
+                      padding: _productRowPadding,
                       leadingSize: 48,
                       leading: ProductImage(product.imageUrl),
                       title: Text(product.name),

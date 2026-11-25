@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/operators_fakes.dart';
 import '../../../support/sign_up_driver.dart';
+import '../../../support/text_color.dart';
 
 void main() {
   late List<String> registered;
@@ -84,8 +85,15 @@ void main() {
     expect(find.text('Este CPF já pertence a outro operador.'), findsOneWidget);
   });
 
-  testWidgets('signs out from "Sair"', (tester) async {
+  testWidgets('signs out from "Sair", painted in red (telas, principle 4)', (
+    tester,
+  ) async {
     await pumpPage(tester);
+
+    expect(
+      textColorOf(tester, 'Sair'),
+      ConectaTheme.errorColor.color.toARGB32(),
+    );
 
     await tester.tapButton('Sair');
 

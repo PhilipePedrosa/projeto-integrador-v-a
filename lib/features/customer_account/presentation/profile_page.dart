@@ -53,7 +53,12 @@ class ProfilePage extends StatelessWidget {
                       onPressed: state.isBusy
                           ? null
                           : context.read<ProfileCubit>().signOut,
-                      child: const Text('Sair'),
+                      child: Text(
+                        'Sair',
+                        style: TextStyle(
+                          color: ConectaTheme.errorColor.resolveFrom(context),
+                        ),
+                      ),
                     ),
                   ],
                 ),

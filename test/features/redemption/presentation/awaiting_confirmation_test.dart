@@ -50,11 +50,32 @@ void main() {
     expect(find.text('Aguardando o cliente'), findsOneWidget);
     expect(
       find.text(
-        'Maria S. precisa confirmar o resgate de 80,00 pontos no próprio '
-        'aparelho.',
+        'Maria S. precisa confirmar o resgate de 80,00 pontos.',
+        findRichText: true,
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('paints the name of the customer and the points in the green '
+      'of the theme (T31)', (tester) async {
+    await pumpPage(tester);
+
+    final message = tester
+        .widgetList<Text>(find.byType(Text))
+        .firstWhere(
+          (text) =>
+              text.textSpan?.toPlainText() ==
+              'Maria S. precisa confirmar o resgate de 80,00 pontos.',
+        );
+    final green = ConectaTheme.light().primaryColor.toARGB32();
+    final highlighted = [
+      for (final span
+          in (message.textSpan! as TextSpan).children!.cast<TextSpan>())
+        if (span.style?.color?.toARGB32() == green) span.text,
+    ];
+
+    expect(highlighted, ['Maria S.', '80,00 pontos']);
   });
 
   testWidgets('cancels the pending redemption and shows the outcome '

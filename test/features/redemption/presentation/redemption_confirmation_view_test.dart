@@ -61,6 +61,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
+  testWidgets('the sheet reaches the bottom edge, with square bottom corners '
+      'and the buttons inside the safe area, so the rounded screen never '
+      'cuts it (T22)', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 102);
+    addTearDown(tester.view.resetPadding);
+    await pumpView(tester);
+
+    final screen = tester.getRect(find.byType(RedemptionConfirmationView));
+    final sheet = find.byType(ConfirmRedemptionSheet);
+    final box = tester.widget<Container>(
+      find.descendant(of: sheet, matching: find.byType(Container)).first,
+    );
+    final radius = (box.decoration! as BoxDecoration).borderRadius!.resolve(
+      TextDirection.ltr,
+    );
+
+    expect(tester.getRect(sheet).bottom, screen.bottom);
+    expect(radius.bottomLeft, Radius.zero);
+    expect(radius.bottomRight, Radius.zero);
+    expect(
+      tester.getRect(find.text('Recusar')).bottom,
+      lessThanOrEqualTo(screen.bottom - 34),
+    );
+  });
+
   testWidgets('asks to confirm the request of the operator (T22, RF27)', (
     tester,
   ) async {
