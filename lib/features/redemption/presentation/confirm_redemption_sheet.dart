@@ -24,11 +24,10 @@ class ConfirmRedemptionSheet extends StatelessWidget {
     final request = state.request!;
 
     return Container(
-      margin: const EdgeInsets.all(8),
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
       decoration: BoxDecoration(
         color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
         top: false,

@@ -7,6 +7,7 @@ class RedemptionNotCompletedPage extends StatelessWidget {
     required this.reason,
     required this.actionLabel,
     required this.onAction,
+    this.forCustomer = false,
     super.key,
   });
 
@@ -21,6 +22,15 @@ class RedemptionNotCompletedPage extends StatelessWidget {
   final String? reason;
   final String actionLabel;
   final VoidCallback onAction;
+  final bool forCustomer;
+
+  String get _message {
+    if (forCustomer && reason == 'refused') {
+      return 'Você recusou o resgate.';
+    }
+
+    return _messages[reason] ?? 'O resgate não pôde ser concluído.';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +77,7 @@ class RedemptionNotCompletedPage extends StatelessWidget {
                       .copyWith(fontSize: 26),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  _messages[reason] ?? 'O resgate não pôde ser concluído.',
-                  style: secondary,
-                ),
+                Text(_message, style: secondary),
                 const SizedBox(height: 16),
                 Text('Nada foi debitado.', style: secondary),
                 const Spacer(),

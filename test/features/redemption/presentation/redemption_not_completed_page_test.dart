@@ -10,6 +10,7 @@ void main() {
     WidgetTester tester,
     String? reason, {
     CupertinoThemeData? theme,
+    bool forCustomer = false,
   }) async {
     acted = 0;
 
@@ -18,6 +19,7 @@ void main() {
         theme: theme ?? ConectaTheme.light(),
         home: RedemptionNotCompletedPage(
           reason: reason,
+          forCustomer: forCustomer,
           actionLabel: 'Voltar aos itens',
           onAction: () => acted++,
         ),
@@ -44,6 +46,14 @@ void main() {
       expect(find.text('Nada foi debitado.'), findsOneWidget);
     });
   }
+
+  testWidgets('tells the customer who refused that the refusal was theirs '
+      '(T50)', (tester) async {
+    await pumpPage(tester, 'refused', forCustomer: true);
+
+    expect(find.text('Você recusou o resgate.'), findsOneWidget);
+    expect(find.text('O cliente recusou o resgate.'), findsNothing);
+  });
 
   testWidgets('runs the action of the button', (tester) async {
     await pumpPage(tester, 'cancelled');

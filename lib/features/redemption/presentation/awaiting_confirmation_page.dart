@@ -49,15 +49,7 @@ class AwaitingConfirmationPage extends StatelessWidget {
                         .copyWith(fontSize: 26),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    '$customerName precisa confirmar o resgate de '
-                    '${formatDecimal(total)} pontos no próprio aparelho.',
-                    style: TextStyle(
-                      color: ConectaTheme.secondaryTextColor.resolveFrom(
-                        context,
-                      ),
-                    ),
-                  ),
+                  _Message(customerName: customerName, total: total),
                   const Spacer(),
                   CupertinoButton.tinted(
                     onPressed: state.isCancelling
@@ -75,6 +67,35 @@ class AwaitingConfirmationPage extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({required this.customerName, required this.total});
+
+  final String customerName;
+  final Decimal total;
+
+  @override
+  Widget build(BuildContext context) {
+    final highlight = TextStyle(
+      color: CupertinoTheme.of(context).primaryColor,
+      fontWeight: FontWeight.w600,
+    );
+
+    return Text.rich(
+      TextSpan(
+        style: TextStyle(
+          color: ConectaTheme.secondaryTextColor.resolveFrom(context),
+        ),
+        children: [
+          TextSpan(text: customerName, style: highlight),
+          const TextSpan(text: ' precisa confirmar o resgate de '),
+          TextSpan(text: '${formatDecimal(total)} pontos', style: highlight),
+          const TextSpan(text: '.'),
+        ],
       ),
     );
   }
