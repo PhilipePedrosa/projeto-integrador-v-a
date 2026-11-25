@@ -6,8 +6,10 @@ class NearbyCustomersState {
   const NearbyCustomersState({
     this.customers = const [],
     this.bluetoothOff = false,
+    this.notice,
   });
 
   final List<NearbyCustomer> customers;
   final bool bluetoothOff;
+  final String? notice;
 }

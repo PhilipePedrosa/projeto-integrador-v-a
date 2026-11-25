@@ -1,11 +1,12 @@
-import 'package:conecta/core/presentation/components/bar_button.dart';
 import 'package:conecta/core/presentation/components/conecta_navigation_bar.dart';
 import 'package:conecta/core/presentation/components/error_message.dart';
 import 'package:conecta/core/presentation/formats.dart';
 import 'package:conecta/core/presentation/theme/conecta_theme.dart';
+import 'package:conecta/features/redemption/domain/pairing_stage.dart';
 import 'package:conecta/features/redemption/domain/presence.dart';
 import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/presentation/order_items.dart';
+import 'package:conecta/features/redemption/presentation/pairing_label.dart';
 import 'package:conecta/features/redemption/presentation/ready_to_redeem_cubit.dart';
 import 'package:conecta/features/redemption/presentation/receipt_lines.dart';
 import 'package:conecta/features/redemption/presentation/redemption_waves.dart';
@@ -28,15 +29,19 @@ class ReadyToRedeemPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: ConectaNavigationBar(
+      navigationBar: const ConectaNavigationBar(
         automaticallyImplyLeading: false,
         title: 'Resgatar pontos',
-        actions: [BarButton.text('Fechar', onPressed: onClose)],
       ),
       child: SafeArea(
         child: BlocBuilder<ReadyToRedeemCubit, ReadyToRedeemState>(
           builder: (context, state) => switch (state) {
-            ReadyToRedeemState(:final presence?) => _Visible(presence, order),
+            ReadyToRedeemState(:final presence?) => _Visible(
+              presence,
+              order,
+              state: state,
+              onCancel: onClose,
+            ),
             ReadyToRedeemState(:final failure?) => _Failure(failure),
             _ => const Center(child: CupertinoActivityIndicator()),
           },
@@ -47,12 +52,30 @@ class ReadyToRedeemPage extends StatelessWidget {
 }
 
 class _Visible extends StatelessWidget {
-  const _Visible(this.presence, this.order);
+  const _Visible(
+    this.presence,
+    this.order, {
+    required this.state,
+    required this.onCancel,
+  });
 
   static const _wavesHeight = 220.0;
 
   final Presence presence;
   final RedemptionCart order;
+  final ReadyToRedeemState state;
+  final VoidCallback onCancel;
+
+  String get _label => switch ((state.stage, state.operatorName)) {
+    (PairingStage.paired, final name?) => 'Conectado com $name',
+    (PairingStage.pairing, final name?) => 'Conectando com $name',
+    _ => 'Procurando o frentista',
+  };
+
+  String get _heading => switch (state.operatorName) {
+    final name? => '$name está conferindo o seu pedido',
+    null => 'Aproxime-se do frentista',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +87,17 @@ class _Visible extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
+          const SizedBox(height: 8),
+          PairingLabel(stage: state.stage, text: _label),
+          if (state.notice case final notice?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                notice,
+                textAlign: TextAlign.center,
+                style: secondary,
+              ),
+            ),
           const SizedBox(
             height: _wavesHeight,
             child: Center(
@@ -71,7 +105,7 @@ class _Visible extends StatelessWidget {
             ),
           ),
           Text(
-            'Aproxime-se do frentista',
+            _heading,
             textAlign: TextAlign.center,
             style: CupertinoTheme.of(context).textTheme.navLargeTitleTextStyle
                 .copyWith(fontSize: 26),
@@ -115,12 +149,24 @@ class _Visible extends StatelessWidget {
               ),
             ],
           ),
+          Text(
+            'Mantenha esta tela aberta até concluir o resgate.',
+            textAlign: TextAlign.center,
+            style: secondary.copyWith(fontSize: 13),
+          ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
-              'Mantenha esta tela aberta até concluir o resgate.',
-              textAlign: TextAlign.center,
-              style: secondary.copyWith(fontSize: 13),
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: SizedBox(
+              width: double.infinity,
+              child: CupertinoButton(
+                onPressed: onCancel,
+                child: Text(
+                  'Cancelar resgate',
+                  style: TextStyle(
+                    color: ConectaTheme.errorColor.resolveFrom(context),
+                  ),
+                ),
+              ),
             ),
           ),
         ],

@@ -33,13 +33,14 @@ insert into products (id, name, image_path, price, points_cost, deleted_at) valu
   ('a1000000-0000-4000-8000-000000000001', 'Lavagem simples', 'lavagem.png', 40, 80, null),
   ('a2000000-0000-4000-8000-000000000002', 'Café expresso', 'cafe.png', 8, 20, null),
   ('a3000000-0000-4000-8000-000000000003', 'Boné antigo', 'bone.png', 30, 50, now());
-insert into redemption_presences (token, customer_id, expires_at, items) values
+insert into redemption_presences (token, customer_id, expires_at, items, operator_id,
+  acknowledged_at) values
   ('aaaaaaaaaaaaaaaaaaaaaaaa', 'c1000000-0000-4000-8000-000000000001', now() + interval '5 minutes',
     '[{"product_id": "a1000000-0000-4000-8000-000000000001", "quantity": 1},
       {"product_id": "a2000000-0000-4000-8000-000000000002", "quantity": 2},
-      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]'),
+      {"discount_id": "d1000000-0000-4000-8000-000000000001"}]', 'c4000000-0000-4000-8000-000000000004', now()),
   ('cccccccccccccccccccccccc', 'c2000000-0000-4000-8000-000000000002', now() + interval '5 minutes',
-    '[{"product_id": "a3000000-0000-4000-8000-000000000003", "quantity": 1}]');
+    '[{"product_id": "a3000000-0000-4000-8000-000000000003", "quantity": 1}]', 'c4000000-0000-4000-8000-000000000004', now());
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "c4000000-0000-4000-8000-000000000004"}', true);

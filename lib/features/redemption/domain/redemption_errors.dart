@@ -9,3 +9,11 @@ final class CustomerGone implements Exception {
 final class BiometricsNotRecognized implements Exception {
   const BiometricsNotRecognized();
 }
+
+final class CustomerBusy implements Exception {
+  const CustomerBusy();
+}
+
+final class NotPaired implements Exception {
+  const NotPaired();
+}

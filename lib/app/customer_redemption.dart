@@ -3,6 +3,7 @@ import 'package:conecta/features/access/domain/biometric_kind.dart';
 import 'package:conecta/features/redemption/domain/become_visible.dart';
 import 'package:conecta/features/redemption/domain/confirm_redemption.dart';
 import 'package:conecta/features/redemption/domain/confirmation_result.dart';
+import 'package:conecta/features/redemption/domain/follow_pairing.dart';
 import 'package:conecta/features/redemption/domain/prepare_redemption.dart';
 import 'package:conecta/features/redemption/domain/redemption_cart.dart';
 import 'package:conecta/features/redemption/presentation/prepare_redemption_cubit.dart';
@@ -73,6 +74,7 @@ Widget _confirmation(
             dependencies.redemptionRepository,
             dependencies.presenceBeacon,
           ),
+          followPairing: FollowPairing(dependencies.redemptionRepository),
           order: order,
         )..start(),
       ),

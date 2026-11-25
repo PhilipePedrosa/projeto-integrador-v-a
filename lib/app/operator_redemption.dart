@@ -3,6 +3,7 @@ import 'package:conecta/features/redemption/domain/choose_redemption_operator.da
 import 'package:conecta/features/redemption/domain/find_nearby_customers.dart';
 import 'package:conecta/features/redemption/domain/list_my_redemptions.dart';
 import 'package:conecta/features/redemption/domain/nearby_customer.dart';
+import 'package:conecta/features/redemption/domain/pair_with_customer.dart';
 import 'package:conecta/features/redemption/domain/prepare_redemption.dart';
 import 'package:conecta/features/redemption/domain/redemption_operator.dart';
 import 'package:conecta/features/redemption/domain/redemption_outcome.dart';
@@ -143,32 +144,50 @@ class _OperatorRedemption {
               _dependencies.redemptionRepository,
             ),
           )..start(),
-          child: NearbyCustomersPage(
-            operatorName: operator.name,
-            onChosen: (customer) => _showOrder(operator, customer),
-            onCancel: _backHome,
+          child: Builder(
+            builder: (context) => NearbyCustomersPage(
+              operatorName: operator.name,
+              onChosen: (customer) => _showOrder(
+                operator,
+                customer,
+                context.read<NearbyCustomersCubit>(),
+              ),
+              onCancel: _backHome,
+            ),
           ),
         ),
       ),
     );
   }
 
-  void _showOrder(RedemptionOperator operator, NearbyCustomer customer) {
-    _navigator.push(
-      CupertinoPageRoute<void>(
+  Future<void> _showOrder(
+    RedemptionOperator operator,
+    NearbyCustomer customer,
+    NearbyCustomersCubit nearby,
+  ) async {
+    final notice = await _navigator.push<String>(
+      CupertinoPageRoute(
         builder: (_) => BlocProvider(
           create: (_) => CustomerOrderCubit(
             requestRedemption: _requestRedemption,
+            pairWithCustomer: PairWithCustomer(
+              _dependencies.redemptionRepository,
+            ),
             operator: operator,
             customer: customer,
-          ),
+          )..start(),
           child: CustomerOrderPage(
             customer: customer,
             onSent: (id, total) => _await(operator, customer, id, total),
+            onExit: _navigator.pop,
           ),
         ),
       ),
     );
+
+    if (notice != null && !nearby.isClosed) {
+      nearby.notify(notice);
+    }
   }
 
   void _await(
