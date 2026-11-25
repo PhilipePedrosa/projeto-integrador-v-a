@@ -136,11 +136,7 @@ void main() {
     expect(find.text(text), findsOneWidget);
   }
 
-  Future<void> addToOrder(
-    WidgetTester tester,
-    String name, {
-    int more = 0,
-  }) async {
+  Future<void> openItem(WidgetTester tester, String name) async {
     await Scrollable.ensureVisible(
       tester.element(find.text(name)),
       alignment: 0.5,
@@ -148,6 +144,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(name));
     await tester.pumpAndSettle();
+  }
+
+  Future<void> lessOne(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.byIcon(CupertinoIcons.minus_circle),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(CupertinoIcons.minus_circle));
+    await tester.pump();
+  }
+
+  Future<void> addToOrder(
+    WidgetTester tester,
+    String name, {
+    int more = 0,
+  }) async {
+    await openItem(tester, name);
     for (var i = 0; i < more; i++) {
       await tester.scrollUntilVisible(
         find.byIcon(CupertinoIcons.plus_circle),
@@ -191,6 +206,54 @@ void main() {
     await addToOrder(tester, 'Caneca', more: 1);
     await reveal(tester, '2× no pedido');
     expect(find.text('2 itens · 361,00 pontos'), findsOneWidget);
+  });
+
+  testWidgets('HU39 criterion 1: the quantity goes to zero, the button '
+      'becomes "Remover do pedido", and the product leaves the order', (
+    tester,
+  ) async {
+    await pumpPage(tester, products, wallet: sampleWallet);
+
+    await addToOrder(tester, 'Caneca');
+    await openItem(tester, 'Caneca');
+    await lessOne(tester);
+
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Adicionar ao pedido'), findsNothing);
+
+    await tester.tapButton('Remover do pedido');
+
+    expect(find.text('1× no pedido'), findsNothing);
+    expect(
+      find.widgetWithText(CupertinoButton, 'Resgatar pontos'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the quantity of a product out of the order stays at one or '
+      'more (HU39 criterion 1)', (tester) async {
+    await pumpPage(tester, products, wallet: sampleWallet);
+
+    await openItem(tester, 'Caneca');
+    await lessOne(tester);
+
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Remover do pedido'), findsNothing);
+  });
+
+  testWidgets('HU39 criterion 2: "Limpar" in the bar of the order empties '
+      'the order, and the bar leaves', (tester) async {
+    await pumpPage(tester, products, wallet: sampleWallet);
+
+    await addToOrder(tester, 'Caneca', more: 1);
+    await tester.tapButton('Limpar');
+
+    expect(find.text('2 itens · 361,00 pontos'), findsNothing);
+    expect(find.text('2× no pedido'), findsNothing);
+    expect(
+      find.widgetWithText(CupertinoButton, 'Resgatar pontos'),
+      findsNothing,
+    );
   });
 
   testWidgets('disables "Resgatar pontos" and warns when the order passes '
