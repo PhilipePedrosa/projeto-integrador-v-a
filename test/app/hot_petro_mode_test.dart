@@ -131,7 +131,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
     redemptions.outcomes.add(
       const RedemptionOutcome(status: RedemptionStatus.completed),

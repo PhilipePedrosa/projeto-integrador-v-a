@@ -60,7 +60,7 @@ class CustomerOrderPage extends StatelessWidget {
                   actions: [
                     CupertinoButton.filled(
                       onPressed: state.canSend ? cubit.send : null,
-                      child: const Text('Enviar ao cliente'),
+                      child: const Text('Realizar resgate'),
                     ),
                     const SizedBox(height: 8),
                     CupertinoButton(

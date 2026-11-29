@@ -93,7 +93,7 @@ void main() {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
 
     expect(redemptions.requests.single.$2, mariaToken);
@@ -105,7 +105,7 @@ void main() {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
     await tester.tap(find.text('Cancelar resgate'));
     await tester.pump();
@@ -130,7 +130,7 @@ void main() {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
     redemptions.outcomes.add(
       const RedemptionOutcome(
@@ -152,7 +152,7 @@ void main() {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
     redemptions.outcomes.add(
       const RedemptionOutcome(status: RedemptionStatus.completed),
@@ -174,7 +174,7 @@ void main() {
     await openHome(tester, const AdminTabBar(), ana.id);
     await reachItems(tester);
 
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
     redemptions.outcomes.add(
       const RedemptionOutcome(
@@ -208,7 +208,7 @@ void main() {
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
     await pair(tester, joao.id);
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
     redemptions
       ..todays = [
@@ -250,7 +250,7 @@ void main() {
     await tester.tap(find.text('Maria S.'));
     await tester.pumpAndSettle();
     await pair(tester, joao.id);
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
 
     expect(redemptions.requests.single.$1, 'token-of-joao.frentista');
