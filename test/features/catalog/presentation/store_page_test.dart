@@ -213,6 +213,37 @@ void main() {
     expect(find.text('2 itens · 361,00 pontos'), findsOneWidget);
   });
 
+  testWidgets('the balance after the redemption counts every unit of the '
+      'item (T16, RN38A)', (tester) async {
+    await pumpPage(tester, products, wallet: sampleWallet);
+
+    await openItem(tester, 'Caneca');
+    await tester.scrollUntilVisible(
+      find.byIcon(CupertinoIcons.plus_circle),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.byIcon(CupertinoIcons.plus_circle));
+    await tester.pump();
+
+    expect(find.text('Pontos que faltam'), findsOneWidget);
+    expect(find.text('112,50 pts'), findsOneWidget);
+  });
+
+  testWidgets('the balance after the redemption discounts the other items '
+      'of the order (T16, RN38A)', (tester) async {
+    await pumpPage(tester, [
+      ...products,
+      product('Chaveiro', '20'),
+    ], wallet: sampleWallet);
+
+    await addToOrder(tester, 'Chaveiro');
+    await openItem(tester, 'Caneca');
+
+    expect(find.text('Saldo após o resgate'), findsOneWidget);
+    expect(find.text('48,00 pts'), findsOneWidget);
+  });
+
   testWidgets('HU39 criterion 1: the quantity goes to zero, the button '
       'becomes "Remover do pedido", and the product leaves the order', (
     tester,
