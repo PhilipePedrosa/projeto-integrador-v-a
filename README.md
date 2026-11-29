@@ -13,17 +13,16 @@ Aplicativo de fidelidade do Hot Petro Auto Posto, em Flutter, para o iOS 26 ou s
 
 ## Rodar localmente
 
-Copie o `conecta.env.example` para `conecta.env` e preencha as chaves. Na pilha local, o `SUPABASE_URL` é `http://127.0.0.1:54321`, e o `supabase status` mostra a `SUPABASE_PUBLISHABLE_KEY`.
-
 Cada comando roda em um terminal próprio, na raiz do repositório.
 
 ```sh
 supabase start
 supabase functions serve
-flutter run --dart-define-from-file=conecta.env
+python3 station/station.py --key-file station/local.key
+flutter run --dart-define-from-file=conecta.env.local
 ```
 
-O `supabase start` aplica as migrações e o seed. No emulador do Android, troque `127.0.0.1` por `10.0.2.2` no `conecta.env`.
+O `supabase start` aplica as migrações e o seed. O `conecta.env.local` já aponta para essa pilha local. No emulador do Android, troque `127.0.0.1` por `10.0.2.2` nesse arquivo.
 
 ## Usuários de teste
 
@@ -37,7 +36,7 @@ Os operadores só entram com o servidor do posto ligado.
 
 ## Instalar no aparelho
 
-Use o mesmo `conecta.env`, com as chaves do Supabase publicado e do posto.
+Copie o `conecta.env.example` para `conecta.env` e preencha as chaves do Supabase publicado e do posto.
 
 | Aparelho | Comando |
 |---|---|
