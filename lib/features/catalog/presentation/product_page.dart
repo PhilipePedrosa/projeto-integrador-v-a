@@ -13,6 +13,7 @@ class ProductPage extends StatefulWidget {
     required this.points,
     required this.quantity,
     required this.onAdd,
+    required this.otherItems,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class ProductPage extends StatefulWidget {
   final Decimal? points;
   final int quantity;
   final ValueChanged<int> onAdd;
+  final Decimal otherItems;
 
   @override
   State<ProductPage> createState() => _ProductPageState();
@@ -129,7 +131,10 @@ class _ProductPageState extends State<ProductPage> {
   }
 
   List<Widget> _balance(Decimal balance, TextStyle secondary) {
-    final after = balance - product.pointsCost;
+    final after =
+        balance -
+        widget.otherItems -
+        product.pointsCost * Decimal.fromInt(_quantity);
 
     return [
       CupertinoListTile(
