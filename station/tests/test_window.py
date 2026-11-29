@@ -4,10 +4,13 @@ from conecta_station.window import StationWindow
 
 
 class FakeServer:
-    def __init__(self):
+    def __init__(self, busy=False):
         self.running = False
+        self.busy = busy
 
     def start(self):
+        if self.busy:
+            raise OSError('port in use')
         self.running = True
 
     def stop(self):
@@ -87,3 +90,11 @@ class StationWindowTest(unittest.TestCase):
 
         self.assertTrue(server.running)
         self.assertEqual(view.shown, ('green', 'Ligado', 'Desligar'))
+
+
+    def test_stays_off_when_the_port_is_busy(self):
+        server, view = FakeServer(busy=True), FakeView()
+
+        StationWindow(server, FakeStartup(True), view).open()
+
+        self.assertEqual(view.shown, ('red', 'Desligado', 'Ligar'))

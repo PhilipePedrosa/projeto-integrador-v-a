@@ -1,6 +1,6 @@
 import unittest
 
-from conecta_station.startup import Startup
+from conecta_station.startup import Startup, WindowsRegistry, startup_for
 
 
 class FakeRegistry:
@@ -26,3 +26,14 @@ class StartupTest(unittest.TestCase):
 
         self.assertTrue(startup.registered())
         self.assertEqual(registry.values['Conecta Station'], r'"C:\Conecta\ConectaStation.exe"')
+
+
+    def test_uses_the_registry_of_windows_on_windows(self):
+        startup = startup_for('win32', r'C:\Conecta\ConectaStation.exe')
+
+        self.assertIsInstance(startup._registry, WindowsRegistry)
+
+    def test_never_asks_on_other_systems(self):
+        startup = startup_for('darwin', '/Applications/station.py')
+
+        self.assertTrue(startup.registered())
