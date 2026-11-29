@@ -82,7 +82,7 @@ void main() {
 
   CupertinoButton sendButton(WidgetTester tester) {
     return tester.widget<CupertinoButton>(
-      find.widgetWithText(CupertinoButton, 'Enviar ao cliente'),
+      find.widgetWithText(CupertinoButton, 'Realizar resgate'),
     );
   }
 
@@ -130,7 +130,7 @@ void main() {
     expect(label(tester).stage, PairingStage.paired);
     expect(label(tester).text, 'Conectado com Maria S.');
 
-    await tester.tapButton('Enviar ao cliente');
+    await tester.tapButton('Realizar resgate');
 
     expect(repository.requests, [(null, mariaToken)]);
     expect(sent, [('redemption-1', Decimal.fromInt(80))]);
@@ -214,7 +214,7 @@ void main() {
   testWidgets('tells that the customer left the screen', (tester) async {
     await pumpPage(tester, failure: const CustomerGone());
 
-    await tester.tapButton('Enviar ao cliente');
+    await tester.tapButton('Realizar resgate');
 
     expect(find.text(CustomerOrderCubit.customerGone), findsOneWidget);
     expect(sent, isEmpty);
@@ -223,7 +223,7 @@ void main() {
   testWidgets('tells when the server is not reachable', (tester) async {
     await pumpPage(tester, failure: Exception('offline'));
 
-    await tester.tapButton('Enviar ao cliente');
+    await tester.tapButton('Realizar resgate');
 
     expect(find.text(CustomerOrderCubit.sendFailed), findsOneWidget);
   });

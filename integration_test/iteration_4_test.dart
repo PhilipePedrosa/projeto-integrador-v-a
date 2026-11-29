@@ -165,7 +165,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.widgetWithText(CupertinoButton, 'Enviar ao cliente'));
+    await tester.tap(find.widgetWithText(CupertinoButton, 'Realizar resgate'));
     await settle(tester);
 
     expect(redemptions.requests.single.$2, mariaToken);
