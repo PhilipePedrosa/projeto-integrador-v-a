@@ -50,5 +50,9 @@ app.*.map.json
 # Build configuration with the keys of each environment
 conecta.env
 
-# Key of the station server
+# Key and build of the station server
 station/station.key
+station/dist/
+station/*.build/
+station/*.dist/
+station/*.onefile-build/

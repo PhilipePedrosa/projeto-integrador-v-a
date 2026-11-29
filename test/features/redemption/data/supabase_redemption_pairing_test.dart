@@ -149,6 +149,32 @@ void main() {
     ]);
   });
 
+  test('sends the requests that nobody waits for, as the heartbeats and the '
+      'confirmation of the pairing (HU38 criteria 4, 7 and 8)', () async {
+    final operator = joao.withAccessToken('token-of-joao');
+
+    unawaited(repository().touchPairing(operator, mariaToken));
+    unawaited(repository().unpairPresence(operator, mariaToken));
+    unawaited(repository().acknowledgePairing());
+    unawaited(repository().releasePairing());
+    unawaited(repository().touchPresence());
+    unawaited(repository().withdrawPresence());
+    unawaited(repository().cancelRedemption(operator, 'redemption-1'));
+    unawaited(repository().refuseRedemption('redemption-1'));
+    await pumpEventQueue();
+
+    expect(requests.map((request) => request.url.path), [
+      '/rest/v1/rpc/touch_pairing',
+      '/rest/v1/rpc/unpair_presence',
+      '/rest/v1/rpc/acknowledge_pairing',
+      '/rest/v1/rpc/release_pairing',
+      '/rest/v1/rpc/touch_presence',
+      '/rest/v1/rpc/withdraw_presence',
+      '/rest/v1/rpc/cancel_redemption',
+      '/rest/v1/rpc/refuse_redemption',
+    ]);
+  });
+
   test('follows the pairing of the presence by the Realtime (RNF21)', () async {
     final query = MockQueryBuilder();
     final stream = FakeStreamFilterBuilder();

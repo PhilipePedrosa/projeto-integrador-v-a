@@ -46,8 +46,8 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   }
 
   @override
-  Future<void> withdrawPresence() {
-    return _client.rest.rpc<void>('withdraw_presence');
+  Future<void> withdrawPresence() async {
+    await _client.rest.rpc<void>('withdraw_presence');
   }
 
   @override
@@ -83,27 +83,31 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   }
 
   @override
-  Future<void> unpairPresence(RedemptionOperator operator, String token) {
-    return _rest(operator)
+  Future<void> unpairPresence(RedemptionOperator operator, String token) async {
+    await _rest(operator)
         .rpc<void>('unpair_presence', params: {'p_token': token});
   }
 
   @override
-  Future<void> touchPairing(RedemptionOperator operator, String token) {
-    return _rest(operator)
+  Future<void> touchPairing(RedemptionOperator operator, String token) async {
+    await _rest(operator)
         .rpc<void>('touch_pairing', params: {'p_token': token});
   }
 
   @override
-  Future<void> acknowledgePairing() {
-    return _client.rest.rpc<void>('acknowledge_pairing');
+  Future<void> acknowledgePairing() async {
+    await _client.rest.rpc<void>('acknowledge_pairing');
   }
 
   @override
-  Future<void> releasePairing() => _client.rest.rpc<void>('release_pairing');
+  Future<void> releasePairing() async {
+    await _client.rest.rpc<void>('release_pairing');
+  }
 
   @override
-  Future<void> touchPresence() => _client.rest.rpc<void>('touch_presence');
+  Future<void> touchPresence() async {
+    await _client.rest.rpc<void>('touch_presence');
+  }
 
   @override
   Stream<PresencePairing?> watchPresence(String token) {
@@ -167,8 +171,8 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   }
 
   @override
-  Future<void> cancelRedemption(RedemptionOperator operator, String id) {
-    return _rest(operator).rpc<void>('cancel_redemption', params: {'p_id': id});
+  Future<void> cancelRedemption(RedemptionOperator operator, String id) async {
+    await _rest(operator).rpc<void>('cancel_redemption', params: {'p_id': id});
   }
 
   @override
@@ -265,8 +269,8 @@ class SupabaseRedemptionRepository implements RedemptionRepository {
   }
 
   @override
-  Future<void> refuseRedemption(String id) {
-    return _client.rest.rpc<void>('refuse_redemption', params: {'p_id': id});
+  Future<void> refuseRedemption(String id) async {
+    await _client.rest.rpc<void>('refuse_redemption', params: {'p_id': id});
   }
 
   @override

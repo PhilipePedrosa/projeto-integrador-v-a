@@ -105,6 +105,7 @@ class StorePage extends StatelessWidget {
           product: product,
           points: state.points,
           quantity: state.order.quantityOf(product),
+          otherItems: state.order.withQuantity(product, 0).total,
           onAdd: (quantity) => cubit.changeQuantity(
             product,
             quantity - cubit.state.order.quantityOf(product),

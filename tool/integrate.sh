@@ -79,15 +79,7 @@ run_edge_function_tests() {
 
 run_station_server_tests() {
   step 'Station server tests'
-  if command -v pwsh >/dev/null; then
-    pwsh -NoProfile -Command '
-      $config = New-PesterConfiguration
-      $config.Run.Path = "station"
-      $config.Run.Exit = $true
-      Invoke-Pester -Configuration $config'
-  else
-    echo 'Skipped: PowerShell 7 (pwsh) is not installed on this computer.'
-  fi
+  (cd station && python3 -m unittest discover -s tests -t .)
 }
 
 main() {
